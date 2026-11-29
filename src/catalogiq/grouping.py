@@ -94,14 +94,17 @@ def compute_listing_completeness(row: Dict[str, Any]) -> int:
 
 def select_suggested_canonical(
     member_indices: List[int],
-    df: pd.DataFrame,
+    df_or_records: Any,
 ) -> str:
     """Select the golden record with the highest completeness score.
 
     Ties broken deterministically by listing_id.
     """
     candidates = []
-    records = df.to_dict(orient="records")
+    if isinstance(df_or_records, list):
+        records = df_or_records
+    else:
+        records = df_or_records.to_dict(orient="records")
 
     for idx in member_indices:
         row = records[idx]
@@ -149,7 +152,7 @@ def _build_connected_components(
 def _split_component_hierarchical(
     indices: List[int],
     pair_score_dict: Dict[Tuple[int, int], PairScore],
-    df: pd.DataFrame,
+    records: List[Dict[str, Any]],
     cfg: RulesConfig,
 ) -> List[List[int]]:
     """Split a component using average-linkage hierarchical clustering."""
@@ -159,7 +162,6 @@ def _split_component_hierarchical(
 
     # Construct distance matrix D where D_uv = 1.0 - S(u, v)
     D = np.zeros((k, k), dtype=float)
-    records = df.to_dict(orient="records")
 
     for a_idx in range(k):
         for b_idx in range(a_idx + 1, k):
@@ -206,6 +208,7 @@ def form_candidate_groups(
 
     # Lookup map for rapid pair retrieval
     pair_dict = {(min(p.i, p.j), max(p.i, p.j)): p for p in scored_pairs}
+    records = df.to_dict(orient="records")
 
     # Step 1: Initial connected components
     raw_components = _build_connected_components(scored_pairs, threshold=low_thresh)
@@ -231,14 +234,13 @@ def form_candidate_groups(
         warning_flags = []
         if min_internal_score < chain_min or k > max_size:
             # Transitive drift detected: split with average-linkage hierarchical clustering
-            split_subs = _split_component_hierarchical(comp_indices, pair_dict, df, cfg)
+            split_subs = _split_component_hierarchical(comp_indices, pair_dict, records, cfg)
             for sub in split_subs:
                 final_clusters.append((sub, ["Chaining guard: hierarchical split applied"]))
         else:
             final_clusters.append((comp_indices, warning_flags))
 
     # Step 3: Instantiate CandidateGroup objects
-    records = df.to_dict(orient="records")
     groups: List[CandidateGroup] = []
 
     for group_idx, (member_idxs, flags) in enumerate(final_clusters, start=1):
@@ -278,7 +280,7 @@ def form_candidate_groups(
             band = "Low"
 
         # Golden record selection
-        canonical_id = select_suggested_canonical(member_idxs, df)
+        canonical_id = select_suggested_canonical(member_idxs, records)
 
         groups.append(
             CandidateGroup(

@@ -13,6 +13,12 @@ PAGES = [
     ("home", "http://localhost:8501/"),
     ("data", "http://localhost:8501/Data"),
     ("standardize", "http://localhost:8501/Standardize"),
+    ("groups", "http://localhost:8501/Groups"),
+    ("review", "http://localhost:8501/Review"),
+    ("impact", "http://localhost:8501/Impact"),
+    ("search", "http://localhost:8501/Search"),
+    ("rules_lab", "http://localhost:8501/Rules_Lab"),
+    ("how_it_works", "http://localhost:8501/How_It_Works"),
 ]
 
 VIEWPORTS = [

@@ -36,6 +36,121 @@ def page_header(title: str, subtitle: str, badge: Optional[str] = None):
         """,
         unsafe_allow_html=True,
     )
+    # Automatically render the interactive guided tour banner if active
+    render_guided_tour()
+
+
+def render_guided_tour():
+    """Render the 5-minute interactive viva guided tour banner if active."""
+    if not st.session_state.get("guided_tour_active", False):
+        return
+
+    step = st.session_state.get("guided_tour_step", 1)
+
+    tour_steps = [
+        (
+            1,
+            "1. The Multi-Seller Challenge",
+            "Home.py",
+            "Multi-seller marketplace listings arrive with conflicting titles, broken units, corrupted barcodes, and inconsistent categories. Duplicate products fragment gross sales reporting.",
+            "Demonstrate how messy feeds create duplicate entities across 10 competing sellers.",
+        ),
+        (
+            2,
+            "2. Raw Feed Health & Anomaly Rates",
+            "pages/1_Data.py",
+            "Our data profiler empirically quantifies 98.7% title noise, 24.4% missing/corrupt barcodes, and multi-seller listing distributions.",
+            "Show the examiner the exact breakdown of data defects CatalogIQ was built to resolve.",
+        ),
+        (
+            3,
+            "3. Deterministic Standardization",
+            "pages/2_Standardize.py",
+            "Our pure Python engine folds Unicode (NFKD), verifies GS1 Mod-10 barcodes, repairs Excel scientific notation, and parses fractional units (1/2 kg = 500.0 g).",
+            "Highlight the before/after diffs where 98.7% of titles and 59.3% of barcodes are standardized.",
+        ),
+        (
+            4,
+            "4. Multi-Blocker & Hard-Negative Defense",
+            "pages/3_Groups.py",
+            "A 4-pass blocker reduces 2.84M comparisons to 6,140 candidates (>99.7% reduction). Crucially, rule vetoes and chain guards isolate hard-negative product variants (e.g. 500g vs 1kg).",
+            "Point out that different sizes/models of the same brand are never falsely merged.",
+        ),
+        (
+            5,
+            "5. Human Confirmation Workbench",
+            "pages/4_Review.py",
+            "The analyst inspects side-by-side listing cards with amber diffs, per-rule score bars, and reasons. Merging generates an immutable golden record with full field-level provenance in SQLite.",
+            "Show the transparent evidence bars and demonstrate approving a group with 100% reversible undo.",
+        ),
+        (
+            6,
+            "6. Realized Business Impact",
+            "pages/5_Impact.py",
+            "Deduplication consolidates multi-seller gross sales volume, drops duplicate fragmentation to 2.1%, and restores top-selling products to their rightful sales ranks on the bump chart.",
+            "Demonstrate the commercial value: fragmented sales are unified under canonical products.",
+        ),
+        (
+            7,
+            "7. Hybrid Typo-Tolerant Search",
+            "pages/6_Search.py",
+            "A hybrid TF-IDF + RapidFuzz engine instantly matches misspelled queries (e.g. 'tat salt') to canonical items with '★ N Listings Merged' badges and expandable merchant feeds.",
+            "Type a deliberate typo and show how the unified product is retrieved in under 50ms.",
+        ),
+    ]
+
+    if step < 1 or step > len(tour_steps):
+        step = 1
+
+    curr_info = tour_steps[step - 1]
+    _, step_title, _, talking_point, exam_tip = curr_info
+
+    with st.container(border=True):
+        st.markdown(
+            f"""
+            <div style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%); color: #FFF; border-radius: 8px; padding: 12px 18px; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="background-color: var(--brand); color: #FFF; font-size: 0.6875rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">
+                            GUIDED TOUR • STEP {step} OF 7
+                        </span>
+                        <span style="font-size: 0.9375rem; font-weight: 700;">{html.escape(step_title)}</span>
+                    </div>
+                    <span style="font-size: 0.75rem; color: #A5B4FC;">DEVL Viva Presentation Mode (≤ 5 mins)</span>
+                </div>
+                <div style="font-size: 0.8125rem; color: #E0E7FF; line-height: 1.4; margin-bottom: 4px;">
+                    🎙️ <b>Presenter Script:</b> "{html.escape(talking_point)}"
+                </div>
+                <div style="font-size: 0.75rem; color: #86EFAC;">
+                    💡 <b>Viva Talking Point:</b> {html.escape(exam_tip)}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        b_col1, b_col2, b_col3, b_col4 = st.columns([1, 1, 1.2, 1.2])
+        with b_col1:
+            if step > 1:
+                if st.button("← Previous Step", use_container_width=True, key=f"tour_prev_{step}"):
+                    st.session_state["guided_tour_step"] = step - 1
+                    target_page = tour_steps[step - 2][2]
+                    st.switch_page(target_page)
+        with b_col2:
+            if step < 7:
+                if st.button("Next Step →", type="primary", use_container_width=True, key=f"tour_next_{step}"):
+                    st.session_state["guided_tour_step"] = step + 1
+                    target_page = tour_steps[step][2]
+                    st.switch_page(target_page)
+            else:
+                if st.button("✓ Finish Tour", type="primary", use_container_width=True, key="tour_finish"):
+                    st.session_state["guided_tour_active"] = False
+                    st.toast("Viva Guided Tour completed!", icon="🎉")
+                    st.rerun()
+        with b_col4:
+            if st.button("✕ Exit Tour Mode", use_container_width=True, key="tour_exit"):
+                st.session_state["guided_tour_active"] = False
+                st.rerun()
 
 
 # =====================================================================

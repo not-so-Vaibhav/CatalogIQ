@@ -9,6 +9,7 @@ import streamlit as st
 
 from app.ui.components import (
     kpi_card,
+    render_guided_tour,
     render_sidebar,
     stage_timeline,
 )
@@ -30,6 +31,7 @@ apply_theme()
 init_session_state()
 load_candidate_groups_if_needed()
 render_sidebar(active_page="Home")
+render_guided_tour()
 
 # Hero Section
 st.markdown(
@@ -149,7 +151,9 @@ with b2:
 with b3:
     if st.button("🧭 Start Guided Tour", use_container_width=True):
         st.session_state["guided_tour_active"] = True
-        st.toast("Guided Tour initialized! Starting at Step 1: Data.", icon="🚀")
+        st.session_state["guided_tour_step"] = 1
+        st.toast("Guided Tour initialized! Starting at Step 1.", icon="🚀")
+        st.rerun()
 
 with st.expander("⬆️ Upload Custom Listings CSV (Optional)"):
     uploaded = st.file_uploader(
