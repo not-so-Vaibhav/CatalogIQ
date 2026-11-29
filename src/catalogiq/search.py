@@ -149,8 +149,17 @@ class ProductSearchEngine:
 
         candidates: List[SearchResult] = []
 
-        # 2. Compute Fuzzy WRatio and Aggregate Scores
-        for idx, prod in enumerate(self.products):
+        # 2. Candidate Preselection for Sublinear Scalability
+        n_prods = len(self.products)
+        top_cand = 150
+        if n_prods > top_cand and self.tfidf_matrix is not None:
+            candidate_indices = np.argpartition(tfidf_sims, -top_cand)[-top_cand:]
+        else:
+            candidate_indices = range(n_prods)
+
+        # 3. Compute Fuzzy WRatio and Aggregate Scores across Candidates
+        for idx in candidate_indices:
+            prod = self.products[idx]
             # Apply Filters
             if brand_filter and str(prod.brand).lower() != brand_filter.lower():
                 continue
@@ -206,9 +215,6 @@ class ProductSearchEngine:
                 )
 
         # 3. Sort descending by hybrid score, then by 30-day sales volume (business tie-breaker)
-        candidates.sort(
-            key=lambda r: (-r.hybrid_score, -r.canonical_product.total_units_sold_30d)
-        )
+        candidates.sort(key=lambda r: (-r.hybrid_score, -r.canonical_product.total_units_sold_30d))
 
         return candidates[:limit]
-

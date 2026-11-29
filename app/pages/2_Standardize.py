@@ -59,13 +59,33 @@ cat_mapped = (df_std["category_std"] != "Uncategorised").sum()
 # Top KPI Strip
 m1, m2, m3, m4 = st.columns(4)
 with m1:
-    kpi_card("Cleaned Titles", f"{title_changes:,}", delta=f"{title_changes/n_total:.1%} Transformed", icon="📝")
+    kpi_card(
+        "Cleaned Titles",
+        f"{title_changes:,}",
+        delta=f"{title_changes / n_total:.1%} Transformed",
+        icon="📝",
+    )
 with m2:
-    kpi_card("Brand Normalization", f"{brand_coverage:,}", delta=f"{brand_coverage/n_total:.1%} Coverage", icon="🏷️")
+    kpi_card(
+        "Brand Normalization",
+        f"{brand_coverage:,}",
+        delta=f"{brand_coverage / n_total:.1%} Coverage",
+        icon="🏷️",
+    )
 with m3:
-    kpi_card("Unit Standardisation", f"{qty_parsed:,}", delta=f"{qty_parsed/n_total:.1%} Parsed", icon="⚖️")
+    kpi_card(
+        "Unit Standardisation",
+        f"{qty_parsed:,}",
+        delta=f"{qty_parsed / n_total:.1%} Parsed",
+        icon="⚖️",
+    )
 with m4:
-    kpi_card("Valid Barcodes (GTIN)", f"{gtin_valid:,}", delta=f"{gtin_valid/n_total:.1%} Verified", icon="🔍")
+    kpi_card(
+        "Valid Barcodes (GTIN)",
+        f"{gtin_valid:,}",
+        delta=f"{gtin_valid / n_total:.1%} Verified",
+        icon="🔍",
+    )
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
@@ -106,7 +126,9 @@ with tab_name:
     # Find 3 examples where title underwent major transformation
     diff_mask = df_raw["title"].astype(str) != df_std["title_clean"].astype(str)
     worst_diffs = df_raw[diff_mask].copy()
-    worst_diffs["len_diff"] = worst_diffs["title"].str.len() - df_std.loc[worst_diffs.index, "title_clean"].str.len()
+    worst_diffs["len_diff"] = (
+        worst_diffs["title"].str.len() - df_std.loc[worst_diffs.index, "title_clean"].str.len()
+    )
     worst_examples = worst_diffs.sort_values(by="len_diff", ascending=False).head(3)
 
     for idx, row in worst_examples.iterrows():
@@ -148,7 +170,9 @@ with tab_brand:
     )
 
     st.markdown("##### Worst Transformation Examples (Before vs After)")
-    brand_diff_mask = (df_raw["brand"].astype(str) != df_std["brand_std"].astype(str)) & df_raw["brand"].notna()
+    brand_diff_mask = (df_raw["brand"].astype(str) != df_std["brand_std"].astype(str)) & df_raw[
+        "brand"
+    ].notna()
     brand_diffs = df_raw[brand_diff_mask].head(3)
 
     for idx, row in brand_diffs.iterrows():
@@ -157,7 +181,7 @@ with tab_brand:
         st.markdown(
             f"""
             <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-input); padding: 10px 14px; margin-bottom: 8px; font-size: 0.8125rem;">
-                <div style="color: var(--muted);">Listing: {row.get('listing_id')} - <i>{str(row.get('title'))[:45]}...</i></div>
+                <div style="color: var(--muted);">Listing: {row.get("listing_id")} - <i>{str(row.get("title"))[:45]}...</i></div>
                 <div style="color: var(--bad); margin: 2px 0;"><b>Raw Brand:</b> {raw_b}</div>
                 <div style="color: var(--ok); font-weight: 600;"><b>Canonical Brand:</b> {clean_b}</div>
             </div>
@@ -235,7 +259,9 @@ with tab_cat:
     )
 
     st.markdown("##### Transformation Examples (Before vs After)")
-    cat_diff_mask = (df_raw["category"].astype(str) != df_std["category_std"].astype(str)) & df_raw["category"].notna()
+    cat_diff_mask = (df_raw["category"].astype(str) != df_std["category_std"].astype(str)) & df_raw[
+        "category"
+    ].notna()
     cat_diffs = df_raw[cat_diff_mask].head(3)
     if len(cat_diffs) > 0:
         for idx, row in cat_diffs.iterrows():
@@ -244,7 +270,7 @@ with tab_cat:
             st.markdown(
                 f"""
                 <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-input); padding: 10px 14px; margin-bottom: 8px; font-size: 0.8125rem;">
-                    <div style="color: var(--muted);">Listing: {row.get('listing_id')} - <i>{str(row.get('title'))[:45]}...</i></div>
+                    <div style="color: var(--muted);">Listing: {row.get("listing_id")} - <i>{str(row.get("title"))[:45]}...</i></div>
                     <div style="color: var(--bad); margin: 2px 0;"><b>Raw Category:</b> {raw_c}</div>
                     <div style="color: var(--ok); font-weight: 600;"><b>Canonical GS1 Category:</b> {clean_c}</div>
                 </div>
@@ -253,7 +279,11 @@ with tab_cat:
             )
     else:
         cat_samples = [
-            ("Groceries / Spices", "Colloquial Seller Path", "Food & Beverage > Spices & Seasonings"),
+            (
+                "Groceries / Spices",
+                "Colloquial Seller Path",
+                "Food & Beverage > Spices & Seasonings",
+            ),
             ("Personal Hygiene", "Category Synonym", "Personal Care > Bath & Body"),
             ("Cooking Supplies", "Broad Category Tag", "Food & Beverage > Cooking Essentials"),
         ]
@@ -301,19 +331,43 @@ with tab_gtin:
         std_g = str(df_std.loc[idx, "gtin_std"])
         status = str(df_std.loc[idx, "gtin_status"])
         if "e+" in raw_g.lower():
-            gtin_examples.append((row["listing_id"], raw_g, std_g, f"Repaired from scientific notation ({status})"))
+            gtin_examples.append(
+                (row["listing_id"], raw_g, std_g, f"Repaired from scientific notation ({status})")
+            )
             if len(gtin_examples) >= 3:
                 break
         elif status == "bad_checksum":
-            gtin_examples.append((row["listing_id"], raw_g, "Excluded (bad checksum)", "Corrupted check digit detected"))
+            gtin_examples.append(
+                (
+                    row["listing_id"],
+                    raw_g,
+                    "Excluded (bad checksum)",
+                    "Corrupted check digit detected",
+                )
+            )
             if len(gtin_examples) >= 3:
                 break
 
     if len(gtin_examples) < 3:
         gtin_examples = [
-            ("LST-000042", "8.90103E+12", "8901030000000", "Repaired from Excel/CSV scientific notation string"),
-            ("LST-000188", "8901030000009", "Flagged: bad_checksum", "Mod-10 checksum check digit invalid (corrupt scan)"),
-            ("LST-000305", "NaN / null", "None (Missing-evidence excluded)", "Missing barcode gracefully handled without vetoing"),
+            (
+                "LST-000042",
+                "8.90103E+12",
+                "8901030000000",
+                "Repaired from Excel/CSV scientific notation string",
+            ),
+            (
+                "LST-000188",
+                "8901030000009",
+                "Flagged: bad_checksum",
+                "Mod-10 checksum check digit invalid (corrupt scan)",
+            ),
+            (
+                "LST-000305",
+                "NaN / null",
+                "None (Missing-evidence excluded)",
+                "Missing barcode gracefully handled without vetoing",
+            ),
         ]
 
     for lid, orig, std_res, note in gtin_examples:

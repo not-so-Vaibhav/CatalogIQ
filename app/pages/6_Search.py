@@ -115,12 +115,16 @@ with st.expander("⚙️ Search Filters & Thresholds", expanded=False):
     with f_col1:
         sel_brand = st.selectbox("Filter Brand", all_brands)
 
-    all_cats = ["All Categories"] + sorted(list({str(p.category) for p in canonical_prods if p.category}))
+    all_cats = ["All Categories"] + sorted(
+        list({str(p.category) for p in canonical_prods if p.category})
+    )
     with f_col2:
         sel_cat = st.selectbox("Filter Category", all_cats)
 
     with f_col3:
-        price_limit = st.slider("Max Price (INR)", min_value=10, max_value=100000, value=100000, step=50)
+        price_limit = st.slider(
+            "Max Price (INR)", min_value=10, max_value=100000, value=100000, step=50
+        )
 
     with f_col4:
         only_merged = st.checkbox("Only Show Merged Products (2+ Sellers)", value=False)
@@ -140,14 +144,18 @@ if not query_input.strip():
     )
     top_products = sorted(canonical_prods, key=lambda p: -p.total_units_sold_30d)[:10]
     display_results = [
-        type("DummyResult", (), {
-            "canonical_product": p,
-            "hybrid_score": 1.0,
-            "tfidf_score": 1.0,
-            "fuzzy_score": 1.0,
-            "highlighted_title": p.canonical_title,
-            "matched_alias": None,
-        })()
+        type(
+            "DummyResult",
+            (),
+            {
+                "canonical_product": p,
+                "hybrid_score": 1.0,
+                "tfidf_score": 1.0,
+                "fuzzy_score": 1.0,
+                "highlighted_title": p.canonical_title,
+                "matched_alias": None,
+            },
+        )()
         for p in top_products
     ]
 else:
@@ -182,7 +190,7 @@ if not display_results:
 # 4. Render Search Result Cards
 for res in display_results:
     prod = res.canonical_product
-    is_merged = (prod.member_count > 1)
+    is_merged = prod.member_count > 1
 
     if is_merged:
         merged_badge = f'<span style="background-color: var(--ok-weak); color: var(--ok); font-size: 0.6875rem; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-chip);">★ {prod.member_count} Listings Merged</span>'
@@ -227,14 +235,18 @@ for res in display_results:
         if prod.category:
             m_parts.append(f"<b>Category:</b> {html.escape(str(prod.category))}")
         if prod.gtin:
-            m_parts.append(f"<b>GTIN:</b> <span class='font-mono'>{html.escape(str(prod.gtin))}</span>")
+            m_parts.append(
+                f"<b>GTIN:</b> <span class='font-mono'>{html.escape(str(prod.gtin))}</span>"
+            )
         if res.matched_alias:
-            m_parts.append(f'<span style="color: var(--brand);">Matched via seller alias: "{html.escape(str(res.matched_alias)[:45])}"</span>')
+            m_parts.append(
+                f'<span style="color: var(--brand);">Matched via seller alias: "{html.escape(str(res.matched_alias)[:45])}"</span>'
+            )
 
         st.markdown(
             f"""
             <div style="font-size: 0.8125rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 6px; margin-bottom: 6px;">
-                {' • '.join(m_parts)}
+                {" • ".join(m_parts)}
             </div>
             """,
             unsafe_allow_html=True,

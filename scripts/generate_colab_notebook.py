@@ -10,21 +10,25 @@ cells = []
 
 
 def add_md(source: str):
-    cells.append({
-        "cell_type": "markdown",
-        "metadata": {},
-        "source": [line + "\n" for line in source.strip().split("\n")]
-    })
+    cells.append(
+        {
+            "cell_type": "markdown",
+            "metadata": {},
+            "source": [line + "\n" for line in source.strip().split("\n")],
+        }
+    )
 
 
 def add_code(source: str):
-    cells.append({
-        "cell_type": "code",
-        "execution_count": None,
-        "metadata": {},
-        "outputs": [],
-        "source": [line + "\n" for line in source.strip().split("\n")]
-    })
+    cells.append(
+        {
+            "cell_type": "code",
+            "execution_count": None,
+            "metadata": {},
+            "outputs": [],
+            "source": [line + "\n" for line in source.strip().split("\n")],
+        }
+    )
 
 
 # -------------------------------------------------------------
@@ -349,21 +353,16 @@ print("\\n🎉 CatalogIQ Colab Execution Finished Successfully! All 10 stages va
 notebook_json = {
     "cells": cells,
     "metadata": {
-        "kernelspec": {
-            "display_name": "Python 3",
-            "language": "python",
-            "name": "python3"
-        },
-        "language_info": {
-            "name": "python",
-            "version": "3.11"
-        }
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+        "language_info": {"name": "python", "version": "3.11"},
     },
     "nbformat": 4,
-    "nbformat_minor": 5
+    "nbformat_minor": 5,
 }
 
 with open(NOTEBOOK_PATH, "w", encoding="utf-8") as f:
     json.dump(notebook_json, f, indent=2)
 
-print(f"Generated notebook at {NOTEBOOK_PATH} with {len(cells)} cells ({sum(1 for c in cells if c['cell_type'] == 'code')} code cells).")
+print(
+    f"Generated notebook at {NOTEBOOK_PATH} with {len(cells)} cells ({sum(1 for c in cells if c['cell_type'] == 'code')} code cells)."
+)

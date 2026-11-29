@@ -24,6 +24,7 @@ def init_session_state():
 
     if "dataset_id" not in st.session_state:
         import uuid
+
         st.session_state["dataset_id"] = f"run_{uuid.uuid4().hex[:8]}"
 
     if "df_raw" not in st.session_state:
@@ -72,6 +73,7 @@ def load_candidate_groups_if_needed():
     cache_file = root / "data" / "processed" / "candidate_groups.pkl"
     if cache_file.exists():
         import pickle
+
         with open(cache_file, "rb") as f:
             groups = pickle.load(f)
         st.session_state["candidate_groups"] = groups
@@ -92,6 +94,7 @@ def load_candidate_groups_if_needed():
 def get_active_decisions_map():
     """Return dictionary of group_id -> decision from SQLite scoped to active dataset."""
     from catalogiq.store import get_all_decisions
+
     dataset_id = st.session_state.get("dataset_id")
     decisions = get_all_decisions(dataset_id=dataset_id)
     return {d["group_id"]: d for d in decisions}
@@ -142,4 +145,3 @@ def get_search_engine(projected: bool = True):
     engine.index_catalogue(canonical_prods, df_listings=df_std)
     st.session_state[cache_key] = engine
     return engine
-

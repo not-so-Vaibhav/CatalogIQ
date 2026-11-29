@@ -211,4 +211,3 @@ def test_discriminative_residual_token_conflict_cap():
     assert res.final_score <= 0.55
     assert res.band in ("Low", "Discard")
     assert any("Distinctive residual tokens" in r for r in res.reasons_against)
-

@@ -293,4 +293,3 @@ def test_seller_and_category_breakdowns():
     assert d["is_projected"] is True
     assert len(d["seller_breakdown"]) == 2
     assert len(d["category_breakdown"]) == 2
-

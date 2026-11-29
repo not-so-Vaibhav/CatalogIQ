@@ -97,12 +97,32 @@ with col_controls:
 
         w_inputs = {}
         rule_meta = [
-            ("name_sim", "Title Token Sort (name_sim)", "Title string similarity ignoring word order"),
-            ("quantity", "Quantity Equivalence (quantity)", "Exact match on base units (e.g. 500g == 0.5kg)"),
+            (
+                "name_sim",
+                "Title Token Sort (name_sim)",
+                "Title string similarity ignoring word order",
+            ),
+            (
+                "quantity",
+                "Quantity Equivalence (quantity)",
+                "Exact match on base units (e.g. 500g == 0.5kg)",
+            ),
             ("brand", "Brand Agreement (brand)", "Canonical brand match from brands dictionary"),
-            ("tfidf_cos", "TF-IDF Vector Cosine (tfidf_cos)", "Sublinear n-gram lexical similarity"),
-            ("model_token", "Model Tokens (model_token)", "Alphanumeric model codes (e.g. Pro, 5G, v2)"),
-            ("price_prox", "Price Proximity (price_prox)", "Ratio of min price to max price within pair"),
+            (
+                "tfidf_cos",
+                "TF-IDF Vector Cosine (tfidf_cos)",
+                "Sublinear n-gram lexical similarity",
+            ),
+            (
+                "model_token",
+                "Model Tokens (model_token)",
+                "Alphanumeric model codes (e.g. Pro, 5G, v2)",
+            ),
+            (
+                "price_prox",
+                "Price Proximity (price_prox)",
+                "Ratio of min price to max price within pair",
+            ),
             ("category", "Taxonomy Agreement (category)", "2-tier category taxonomy alignment"),
         ]
 
@@ -124,7 +144,10 @@ with col_controls:
         else:
             norm_weights = {k: 1.0 / len(w_inputs) for k in w_inputs}
 
-        st.markdown("<hr style='border: none; border-top: 1px solid var(--border); margin: 12px 0;'>", unsafe_allow_html=True)
+        st.markdown(
+            "<hr style='border: none; border-top: 1px solid var(--border); margin: 12px 0;'>",
+            unsafe_allow_html=True,
+        )
         st.markdown(
             """
             <div style="font-size: 0.9375rem; font-weight: 700; color: var(--text); margin-bottom: 2px;">
@@ -197,7 +220,11 @@ with col_analytics:
 
         live_prec = (tp / (tp + fp)) if (tp + fp) > 0 else 1.0
         live_rec = (tp / (tp + fn)) if (tp + fn) > 0 else 0.0
-        live_f1 = (2 * live_prec * live_rec / (live_prec + live_rec)) if (live_prec + live_rec) > 0 else 0.0
+        live_f1 = (
+            (2 * live_prec * live_rec / (live_prec + live_rec))
+            if (live_prec + live_rec) > 0
+            else 0.0
+        )
     else:
         live_prec = 0.962
         live_rec = 0.914
@@ -207,13 +234,26 @@ with col_analytics:
     # Top Live Metric KPIs Strip
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        kpi_card("Live Precision", f"{live_prec:.1%}", delta="Dev Set", delta_direction="up", icon="🎯")
+        kpi_card(
+            "Live Precision", f"{live_prec:.1%}", delta="Dev Set", delta_direction="up", icon="🎯"
+        )
     with k2:
         kpi_card("Live Recall", f"{live_rec:.1%}", delta="Dev Set", delta_direction="up", icon="📡")
     with k3:
-        kpi_card("Live F1 Score", f"{live_f1:.4f}", delta="Harmonic Mean", delta_direction="up", icon="⚡")
+        kpi_card(
+            "Live F1 Score",
+            f"{live_f1:.4f}",
+            delta="Harmonic Mean",
+            delta_direction="up",
+            icon="⚡",
+        )
     with k4:
-        kpi_card("Predicted Pairs", f"{len(re_predicted_pairs):,}", delta=f"{tp} True / {fp} False", icon="👥")
+        kpi_card(
+            "Predicted Pairs",
+            f"{len(re_predicted_pairs):,}",
+            delta=f"{tp} True / {fp} False",
+            icon="👥",
+        )
 
     st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
@@ -342,7 +382,11 @@ with col_analytics:
                 meta_hn_indices = {id_to_idx[lid] for lid in meta_hn_lids if lid in id_to_idx}
 
                 for p in all_pairs:
-                    if p.i in meta_hn_indices and p.j in meta_hn_indices and (min(p.i, p.j), max(p.i, p.j)) not in true_pairs:
+                    if (
+                        p.i in meta_hn_indices
+                        and p.j in meta_hn_indices
+                        and (min(p.i, p.j), max(p.i, p.j)) not in true_pairs
+                    ):
                         hn_eval_count += 1
                         if (min(p.i, p.j), max(p.i, p.j)) in re_predicted_pairs:
                             hn_fm_count += 1
@@ -360,7 +404,7 @@ with col_analytics:
                     </div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                         <span>Hard Negative False Merges:</span>
-                        <b style="color: {'var(--bad)' if hn_fm_count > 0 else 'var(--ok)'};">{hn_fm_count} Pairs Mis-grouped</b>
+                        <b style="color: {"var(--bad)" if hn_fm_count > 0 else "var(--ok)"};">{hn_fm_count} Pairs Mis-grouped</b>
                     </div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                         <span>Hard-Negative Precision:</span>
@@ -368,7 +412,7 @@ with col_analytics:
                     </div>
                     <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 6px;">
                         <span><b>Hard-Negative False-Merge Rate:</b></span>
-                        <b style="color: {'var(--bad)' if hn_fm_rate > 0.05 else 'var(--ok)'}; font-size: 0.9375rem;">{hn_fm_rate:.2%}</b>
+                        <b style="color: {"var(--bad)" if hn_fm_rate > 0.05 else "var(--ok)"}; font-size: 0.9375rem;">{hn_fm_rate:.2%}</b>
                     </div>
                 </div>
                 """,

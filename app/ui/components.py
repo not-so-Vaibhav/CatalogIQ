@@ -22,7 +22,11 @@ from catalogiq.store import get_all_decisions
 
 def page_header(title: str, subtitle: str, badge: Optional[str] = None):
     """Render standardized top-of-page header."""
-    badge_html = f'<span style="background-color: var(--brand-weak); color: var(--brand); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip); margin-left: 8px; vertical-align: middle;">{html.escape(badge)}</span>' if badge else ""
+    badge_html = (
+        f'<span style="background-color: var(--brand-weak); color: var(--brand); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip); margin-left: 8px; vertical-align: middle;">{html.escape(badge)}</span>'
+        if badge
+        else ""
+    )
     st.markdown(
         f"""
         <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
@@ -138,7 +142,9 @@ def render_guided_tour():
                     st.switch_page(target_page)
         with b_col2:
             if step < 7:
-                if st.button("Next Step →", type="primary", width="stretch", key=f"tour_next_{step}"):
+                if st.button(
+                    "Next Step →", type="primary", width="stretch", key=f"tour_next_{step}"
+                ):
                     st.session_state["guided_tour_step"] = step + 1
                     target_page = tour_steps[step][2]
                     st.switch_page(target_page)
@@ -167,9 +173,17 @@ def kpi_card(
     icon: Optional[str] = None,
 ):
     """Render clean Linear/Stripe style KPI card."""
-    delta_color = "var(--ok)" if delta_direction == "up" else ("var(--bad)" if delta_direction == "down" else "var(--muted)")
+    delta_color = (
+        "var(--ok)"
+        if delta_direction == "up"
+        else ("var(--bad)" if delta_direction == "down" else "var(--muted)")
+    )
     delta_arrow = "↑" if delta_direction == "up" else ("↓" if delta_direction == "down" else "•")
-    delta_html = f'<span style="color: {delta_color}; font-size: 0.75rem; font-weight: 600; margin-left: 6px;">{delta_arrow} {html.escape(delta)}</span>' if delta else ""
+    delta_html = (
+        f'<span style="color: {delta_color}; font-size: 0.75rem; font-weight: 600; margin-left: 6px;">{delta_arrow} {html.escape(delta)}</span>'
+        if delta
+        else ""
+    )
     icon_html = f'<span style="font-size: 1.1rem; margin-right: 6px;">{icon}</span>' if icon else ""
     help_attr = f'title="{html.escape(help_text)}"' if help_text else ""
 
@@ -270,7 +284,11 @@ def rule_bar(
     for r_key, r_name in rule_labels.items():
         score = rule_scores.get(r_key)
         w = weights.get(r_key, 0.0)
-        c = contributions.get(r_key) if contributions else ((score * w) if score is not None else 0.0)
+        c = (
+            contributions.get(r_key)
+            if contributions
+            else ((score * w) if score is not None else 0.0)
+        )
 
         if score is None:
             score_text = "N/A (Excluded)"
@@ -281,27 +299,29 @@ def rule_bar(
             pct = max(0.0, min(100.0, score * 100.0))
             score_text = f"{score:.2f}"
             contrib_text = f"+{c:.3f}"
-            bar_color = "var(--brand)" if pct >= 80 else ("var(--accent)" if pct >= 50 else "var(--muted)")
+            bar_color = (
+                "var(--brand)" if pct >= 80 else ("var(--accent)" if pct >= 50 else "var(--muted)")
+            )
 
         rows_html.append(
             f'<div style="margin-bottom: 8px;">'
             f'<div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 3px;">'
             f'<span style="font-weight: 500; color: var(--text);">{r_name} <span style="color: var(--muted); font-size: 0.7rem;">(w={w:.2f})</span></span>'
             f'<span style="font-family: var(--font-mono); color: var(--muted);">Score: <b>{score_text}</b> | Contrib: <b style="color: var(--brand);">{contrib_text}</b></span>'
-            f'</div>'
+            f"</div>"
             f'<div style="background-color: #F1F5F9; border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">'
             f'<div style="background-color: {bar_color}; width: {pct}%; height: 100%; border-radius: 999px;"></div>'
-            f'</div>'
-            f'</div>'
+            f"</div>"
+            f"</div>"
         )
 
     full_bar_html = (
         f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1rem 1.25rem; margin: 0.75rem 0;">'
         f'<div style="font-size: 0.8125rem; font-weight: 600; color: var(--text); margin-bottom: 0.75rem;">'
-        f'Weighted Rule Agreement Breakdown'
-        f'</div>'
-        f'{"".join(rows_html)}'
-        f'</div>'
+        f"Weighted Rule Agreement Breakdown"
+        f"</div>"
+        f"{''.join(rows_html)}"
+        f"</div>"
     )
     st.html(full_bar_html)
 
@@ -331,7 +351,11 @@ def listing_card(
         return s
 
     raw_brand = listing.get("brand_std")
-    if raw_brand is None or pd.isna(raw_brand) or str(raw_brand).strip().lower() in ("", "nan", "none"):
+    if (
+        raw_brand is None
+        or pd.isna(raw_brand)
+        or str(raw_brand).strip().lower() in ("", "nan", "none")
+    ):
         raw_brand = listing.get("brand")
     brand = _clean_val(raw_brand, "Unknown")
 
@@ -344,7 +368,11 @@ def listing_card(
     seller = _clean_val(raw_seller, "Direct Seller")
 
     raw_gtin = listing.get("gtin_std")
-    if raw_gtin is None or pd.isna(raw_gtin) or str(raw_gtin).strip().lower() in ("", "nan", "none"):
+    if (
+        raw_gtin is None
+        or pd.isna(raw_gtin)
+        or str(raw_gtin).strip().lower() in ("", "nan", "none")
+    ):
         raw_gtin = listing.get("gtin")
     gtin_str = _clean_val(raw_gtin, "—")
     if gtin_str.endswith(".0"):
@@ -352,15 +380,31 @@ def listing_card(
 
     qty_val = listing.get("qty_value")
     qty_unit = listing.get("qty_unit")
-    if qty_val is not None and pd.notna(qty_val) and str(qty_val).strip().lower() not in ("", "nan", "none"):
+    if (
+        qty_val is not None
+        and pd.notna(qty_val)
+        and str(qty_val).strip().lower() not in ("", "nan", "none")
+    ):
         q_v = int(qty_val) if isinstance(qty_val, float) and qty_val.is_integer() else qty_val
-        q_u = "" if (qty_unit is None or pd.isna(qty_unit) or str(qty_unit).lower() in ("nan", "none")) else str(qty_unit)
+        q_u = (
+            ""
+            if (qty_unit is None or pd.isna(qty_unit) or str(qty_unit).lower() in ("nan", "none"))
+            else str(qty_unit)
+        )
         qty_str = f"{q_v} {q_u}".strip()
     else:
         qty_str = "—"
 
     price = listing.get("price_inr")
-    price_str = f"₹{price:,.2f}" if (price is not None and pd.notna(price) and not (isinstance(price, str) and price.lower() == "nan")) else "—"
+    price_str = (
+        f"₹{price:,.2f}"
+        if (
+            price is not None
+            and pd.notna(price)
+            and not (isinstance(price, str) and price.lower() == "nan")
+        )
+        else "—"
+    )
 
     sales = listing.get("units_sold_30d", 0)
     sales_num = int(sales) if (sales is not None and pd.notna(sales)) else 0
@@ -382,11 +426,11 @@ def listing_card(
         f'<div style="padding-top: 4px;">'
         f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">'
         f'<span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);">{lid}</span>'
-        f'{badge_html}'
-        f'</div>'
+        f"{badge_html}"
+        f"</div>"
         f'<div style="font-size: 0.9375rem; font-weight: 600; line-height: 1.35; margin-bottom: 8px; {field_style("title")}">'
-        f'{html.escape(title)}'
-        f'</div>'
+        f"{html.escape(title)}"
+        f"</div>"
         f'<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.8125rem; border-top: 1px solid var(--border); padding-top: 8px;">'
         f'<div><span style="color: var(--muted);">Brand:</span> <span style="{field_style("brand")}">{html.escape(str(brand))}</span></div>'
         f'<div><span style="color: var(--muted);">Qty:</span> <span style="{field_style("quantity")}">{html.escape(qty_str)}</span></div>'
@@ -395,7 +439,7 @@ def listing_card(
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Category:</span> <span style="{field_style("category")}">{html.escape(str(category))}</span></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">GTIN:</span> <span class="font-mono" style="{field_style("gtin")}">{html.escape(str(gtin_str))}</span></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Seller:</span> <span style="color: var(--text);">{html.escape(str(seller))}</span></div>'
-        f'</div></div>'
+        f"</div></div>"
     )
     st.html(card_html)
 
@@ -417,7 +461,9 @@ def diff_text(a: str, b: str) -> str:
     for w in words_a:
         clean = w.lower().strip(".,;:()[]{}\"'-")
         if clean not in tokens_b:
-            out_a.append(f'<span style="background-color: var(--bad-weak); color: var(--bad); text-decoration: line-through; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>')
+            out_a.append(
+                f'<span style="background-color: var(--bad-weak); color: var(--bad); text-decoration: line-through; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>'
+            )
         else:
             out_a.append(html.escape(w))
 
@@ -425,7 +471,9 @@ def diff_text(a: str, b: str) -> str:
     for w in words_b:
         clean = w.lower().strip(".,;:()[]{}\"'-")
         if clean not in tokens_a:
-            out_b.append(f'<span style="background-color: var(--ok-weak); color: var(--ok); font-weight: 500; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>')
+            out_b.append(
+                f'<span style="background-color: var(--ok-weak); color: var(--ok); font-weight: 500; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>'
+            )
         else:
             out_b.append(html.escape(w))
 
@@ -433,7 +481,7 @@ def diff_text(a: str, b: str) -> str:
         f'<div style="font-size: 0.875rem; line-height: 1.5; margin: 4px 0;">'
         f'<div style="margin-bottom: 4px;"><span style="color: var(--muted); font-size: 0.75rem;">Listing 1:</span> {" ".join(out_a)}</div>'
         f'<div><span style="color: var(--muted); font-size: 0.75rem;">Listing 2:</span> {" ".join(out_b)}</div>'
-        f'</div>'
+        f"</div>"
     )
 
 
@@ -461,20 +509,42 @@ def reason_list(
 
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown('<div style="font-size: 0.75rem; font-weight: 600; color: var(--ok); margin-bottom: 4px;">✓ Supporting Evidence</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div style="font-size: 0.75rem; font-weight: 600; color: var(--ok); margin-bottom: 4px;">✓ Supporting Evidence</div>',
+            unsafe_allow_html=True,
+        )
         if reasons_for:
-            items = "".join([f'<li style="margin-bottom: 3px;">{html.escape(r)}</li>' for r in reasons_for])
-            st.markdown(f'<ul style="font-size: 0.8125rem; color: var(--text); padding-left: 18px; margin: 0;">{items}</ul>', unsafe_allow_html=True)
+            items = "".join(
+                [f'<li style="margin-bottom: 3px;">{html.escape(r)}</li>' for r in reasons_for]
+            )
+            st.markdown(
+                f'<ul style="font-size: 0.8125rem; color: var(--text); padding-left: 18px; margin: 0;">{items}</ul>',
+                unsafe_allow_html=True,
+            )
         else:
-            st.markdown('<div style="font-size: 0.75rem; color: var(--muted); font-style: italic;">No strong positive matches</div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div style="font-size: 0.75rem; color: var(--muted); font-style: italic;">No strong positive matches</div>',
+                unsafe_allow_html=True,
+            )
 
     with col2:
-        st.markdown('<div style="font-size: 0.75rem; font-weight: 600; color: var(--bad); margin-bottom: 4px;">✕ Conflicting Evidence</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div style="font-size: 0.75rem; font-weight: 600; color: var(--bad); margin-bottom: 4px;">✕ Conflicting Evidence</div>',
+            unsafe_allow_html=True,
+        )
         if reasons_against:
-            items = "".join([f'<li style="margin-bottom: 3px;">{html.escape(r)}</li>' for r in reasons_against])
-            st.markdown(f'<ul style="font-size: 0.8125rem; color: var(--text); padding-left: 18px; margin: 0;">{items}</ul>', unsafe_allow_html=True)
+            items = "".join(
+                [f'<li style="margin-bottom: 3px;">{html.escape(r)}</li>' for r in reasons_against]
+            )
+            st.markdown(
+                f'<ul style="font-size: 0.8125rem; color: var(--text); padding-left: 18px; margin: 0;">{items}</ul>',
+                unsafe_allow_html=True,
+            )
         else:
-            st.markdown('<div style="font-size: 0.75rem; color: var(--muted); font-style: italic;">No conflicting signals detected</div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div style="font-size: 0.75rem; color: var(--muted); font-style: italic;">No conflicting signals detected</div>',
+                unsafe_allow_html=True,
+            )
 
 
 # =====================================================================
@@ -557,14 +627,14 @@ def stage_timeline(active_step: int = 1):
             f'<div style="width: 28px; height: 28px; border-radius: 50%; background-color: {circle_bg}; color: #FFF; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; z-index: 2;">{circle_text}</div>'
             f'<div style="font-size: 0.75rem; font-weight: 600; color: {title_color}; text-align: center;">{name}</div>'
             f'<div style="font-size: 0.6875rem; color: var(--muted); text-align: center;">{sub}</div>'
-            f'</div>'
+            f"</div>"
         )
 
     timeline_html = (
         f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.1rem 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">'
         f'<div style="display: flex; align-items: flex-start; justify-content: space-between; position: relative;">'
-        f'{"".join(items_html)}'
-        f'</div></div>'
+        f"{''.join(items_html)}"
+        f"</div></div>"
     )
     st.html(timeline_html)
 
@@ -588,31 +658,45 @@ def before_after_table(
         lid = raw_row.get("listing_id", f"L-{idx}")
         std_row = df_std.loc[idx] if idx in df_std.index else {}
 
-        cols_html = [f'<td class="font-mono" style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);">{lid}</td>']
+        cols_html = [
+            f'<td class="font-mono" style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);">{lid}</td>'
+        ]
 
         for label, raw_col, std_col in fields:
             raw_v = str(raw_row.get(raw_col, "") or "")
             std_v = str(std_row.get(std_col, "") or "")
 
             changed = (raw_v.strip() != std_v.strip()) and (std_v.strip() != "")
-            tint = 'style="background-color: var(--warn-weak); font-weight: 500;"' if changed else ""
+            tint = (
+                'style="background-color: var(--warn-weak); font-weight: 500;"' if changed else ""
+            )
 
-            cols_html.append(f'<td style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);">{html.escape(raw_v[:40])}</td>')
-            cols_html.append(f'<td {tint} style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--text);">{html.escape(std_v[:40])}</td>')
+            cols_html.append(
+                f'<td style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);">{html.escape(raw_v[:40])}</td>'
+            )
+            cols_html.append(
+                f'<td {tint} style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--text);">{html.escape(std_v[:40])}</td>'
+            )
 
         table_rows.append(f"<tr>{''.join(cols_html)}</tr>")
 
-    header_cols = ['<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">ID</th>']
+    header_cols = [
+        '<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">ID</th>'
+    ]
     for label, _, _ in fields:
-        header_cols.append(f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">{html.escape(label)} (Raw)</th>')
-        header_cols.append(f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--brand);">{html.escape(label)} (Clean)</th>')
+        header_cols.append(
+            f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">{html.escape(label)} (Raw)</th>'
+        )
+        header_cols.append(
+            f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--brand);">{html.escape(label)} (Clean)</th>'
+        )
 
     table_html = (
         f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); overflow-x: auto; box-shadow: var(--shadow-sm); margin: 1rem 0;">'
         f'<table style="width: 100%; border-collapse: collapse; font-family: var(--font-sans);">'
         f'<thead><tr style="background-color: #F8FAFC;">{"".join(header_cols)}</tr></thead>'
-        f'<tbody>{"".join(table_rows)}</tbody>'
-        f'</table></div>'
+        f"<tbody>{''.join(table_rows)}</tbody>"
+        f"</table></div>"
     )
     st.html(table_html)
 
@@ -660,7 +744,7 @@ def render_sidebar(active_page: str = "Home"):
         ]
 
         for key, label, target_path in nav_items:
-            is_active = (key.lower() == active_page.lower())
+            is_active = key.lower() == active_page.lower()
             bg = "var(--brand-weak)" if is_active else "transparent"
             color = "var(--brand)" if is_active else "var(--text)"
             fw = "600" if is_active else "500"
@@ -678,7 +762,10 @@ def render_sidebar(active_page: str = "Home"):
                 unsafe_allow_html=True,
             )
 
-        st.markdown("<hr style='border: none; border-top: 1px solid var(--border); margin: 1.25rem 0 1rem 0;'>", unsafe_allow_html=True)
+        st.markdown(
+            "<hr style='border: none; border-top: 1px solid var(--border); margin: 1.25rem 0 1rem 0;'>",
+            unsafe_allow_html=True,
+        )
 
         # Live Progress Tracker
         st.markdown(

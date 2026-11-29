@@ -114,7 +114,9 @@ def bulk_approve_dialog(pending_high_groups):
                     actor="human_analyst_bulk",
                     dataset_id=dataset_id,
                 )
-                m_recs = [id_to_listing[lid] for lid in g.member_listing_ids if lid in id_to_listing]
+                m_recs = [
+                    id_to_listing[lid] for lid in g.member_listing_ids if lid in id_to_listing
+                ]
                 if m_recs:
                     can = merge_group(m_recs, group_id=g.group_id)
                     merged_records.append(can.to_dict())
@@ -182,7 +184,10 @@ with col_queue:
 
             if q_search:
                 qs = q_search.lower()
-                m_titles = [str(id_to_listing.get(lid, {}).get("title_clean", "")) for lid in g.member_listing_ids]
+                m_titles = [
+                    str(id_to_listing.get(lid, {}).get("title_clean", ""))
+                    for lid in g.member_listing_ids
+                ]
                 if not (qs in g.group_id.lower() or any(qs in t.lower() for t in m_titles)):
                     continue
 
@@ -211,11 +216,16 @@ with col_queue:
         # Bulk button
         pending_high = [g for g in groups if g.band == "High" and g.group_id not in decisions_map]
         if len(pending_high) > 0:
-            if st.button(f"⚡ Approve All High ({len(pending_high)})", type="primary", width="stretch"):
+            if st.button(
+                f"⚡ Approve All High ({len(pending_high)})", type="primary", width="stretch"
+            ):
                 bulk_approve_dialog(pending_high)
 
     # Queue Listing Pagination
-    st.markdown(f"<div style='font-size: 0.8125rem; color: var(--muted); margin: 6px 0;'>Queue: <b>{len(queue_items)}</b> clusters</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div style='font-size: 0.8125rem; color: var(--muted); margin: 6px 0;'>Queue: <b>{len(queue_items)}</b> clusters</div>",
+        unsafe_allow_html=True,
+    )
 
     if not queue_items:
         st.info("No groups match current queue filters.")
@@ -223,7 +233,14 @@ with col_queue:
     else:
         Q_PAGE_SIZE = 8
         q_pages = math.ceil(len(queue_items) / Q_PAGE_SIZE)
-        q_page = st.number_input("Queue Page", min_value=1, max_value=max(1, q_pages), value=1, step=1, key="q_page_input")
+        q_page = st.number_input(
+            "Queue Page",
+            min_value=1,
+            max_value=max(1, q_pages),
+            value=1,
+            step=1,
+            key="q_page_input",
+        )
         q_start = (q_page - 1) * Q_PAGE_SIZE
         page_queue = queue_items[q_start : q_start + Q_PAGE_SIZE]
 
@@ -234,7 +251,7 @@ with col_queue:
             st.session_state["selected_group_id"] = selected_gid
 
         for g in page_queue:
-            is_active = (g.group_id == selected_gid)
+            is_active = g.group_id == selected_gid
             dec = decisions_map.get(g.group_id)
             stat = dec["status"].upper() if dec else "PENDING"
             card_border = "var(--brand)" if is_active else "var(--border)"
@@ -261,12 +278,19 @@ with col_queue:
                         unsafe_allow_html=True,
                     )
                 with qc_btn:
-                    if st.button("Inspect", key=f"q_sel_{g.group_id}", type="primary" if is_active else "secondary", width="stretch"):
+                    if st.button(
+                        "Inspect",
+                        key=f"q_sel_{g.group_id}",
+                        type="primary" if is_active else "secondary",
+                        width="stretch",
+                    ):
                         st.session_state["selected_group_id"] = g.group_id
                         st.rerun()
 
         # Find the active group object
-        active_group = next((g for g in groups if g.group_id == st.session_state.get("selected_group_id")), None)
+        active_group = next(
+            (g for g in groups if g.group_id == st.session_state.get("selected_group_id")), None
+        )
 
 
 # -------------------------------------------------------------
@@ -290,7 +314,9 @@ with col_detail:
     # Check if analyst removed any member during this session
     removed_key = f"removed_members_{gid}"
     if removed_key in st.session_state:
-        active_member_lids = [lid for lid in active_member_lids if lid not in st.session_state[removed_key]]
+        active_member_lids = [
+            lid for lid in active_member_lids if lid not in st.session_state[removed_key]
+        ]
 
     member_records = [id_to_listing[lid] for lid in active_member_lids if lid in id_to_listing]
 
@@ -322,7 +348,9 @@ with col_detail:
         with act1:
             if st.button("✓ Approve Merge", type="primary", width="stretch", key=f"appr_{gid}"):
                 notes = st.session_state.get(f"notes_{gid}", "")
-                chosen_can = st.session_state.get(f"chosen_can_{gid}", active_group.suggested_canonical_id)
+                chosen_can = st.session_state.get(
+                    f"chosen_can_{gid}", active_group.suggested_canonical_id
+                )
                 record_decision(
                     group_id=gid,
                     status="approved",
@@ -336,7 +364,9 @@ with col_detail:
                 # Persist merged canonical product into SQLite
                 can_rec = merge_group(member_records, group_id=gid)
                 save_merged_products([can_rec.to_dict()])
-                st.toast(f"Group {gid} approved! Merged {len(active_member_lids)} listings.", icon="✓")
+                st.toast(
+                    f"Group {gid} approved! Merged {len(active_member_lids)} listings.", icon="✓"
+                )
                 # Advance to next group
                 all_gids = [g.group_id for g in queue_items]
                 cur_idx = all_gids.index(gid) if gid in all_gids else 0
@@ -373,7 +403,12 @@ with col_detail:
                 st.rerun()
 
         with act4:
-            if st.button("↩ Undo", width="stretch", key=f"undo_{gid}", help="Revert the decision made on this group"):
+            if st.button(
+                "↩ Undo",
+                width="stretch",
+                key=f"undo_{gid}",
+                help="Revert the decision made on this group",
+            ):
                 res = undo_decision(gid, dataset_id=dataset_id)
                 if res:
                     st.toast(f"Reverted decision for {gid} back to previous state.", icon="↩")
@@ -382,7 +417,11 @@ with col_detail:
                 st.rerun()
 
         # Optional Notes input
-        st.text_input("Analyst Notes (Optional, persisted to SQLite audit trail):", key=f"notes_{gid}", placeholder="e.g. Confirmed same product across sellers; minor price variation acceptable.")
+        st.text_input(
+            "Analyst Notes (Optional, persisted to SQLite audit trail):",
+            key=f"notes_{gid}",
+            placeholder="e.g. Confirmed same product across sellers; minor price variation acceptable.",
+        )
 
     st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
@@ -400,14 +439,23 @@ with col_detail:
     # Compute differing fields across members
     diff_keys = {}
     if len(member_records) > 1:
-        for attr in ["title_clean", "brand_std", "category_std", "gtin_std", "total_qty_base", "price_inr"]:
+        for attr in [
+            "title_clean",
+            "brand_std",
+            "category_std",
+            "gtin_std",
+            "total_qty_base",
+            "price_inr",
+        ]:
             vals = {str(m.get(attr)) for m in member_records if m.get(attr) is not None}
             if len(vals) > 1:
                 diff_keys[attr] = True
 
     # Render Member Listings Grid (always paired 2 columns side-by-side for 1280x720/1366x768 stability)
     n_cols = 2
-    chosen_canonical_id = st.session_state.get(f"chosen_can_{gid}", active_group.suggested_canonical_id)
+    chosen_canonical_id = st.session_state.get(
+        f"chosen_can_{gid}", active_group.suggested_canonical_id
+    )
 
     for row_start in range(0, len(member_records), n_cols):
         row_recs = member_records[row_start : row_start + n_cols]
@@ -419,12 +467,16 @@ with col_detail:
                     # Member controls
                     mc1, mc2 = st.columns([1.2, 1])
                     with mc1:
-                        is_canon = (lid == chosen_canonical_id)
+                        is_canon = lid == chosen_canonical_id
                         if st.checkbox("Set Canonical", value=is_canon, key=f"chk_{gid}_{lid}"):
                             st.session_state[f"chosen_can_{gid}"] = lid
                     with mc2:
                         if len(member_records) > 2:
-                            if st.button("✕ Remove", key=f"rem_{gid}_{lid}", help="Remove false positive from this group"):
+                            if st.button(
+                                "✕ Remove",
+                                key=f"rem_{gid}_{lid}",
+                                help="Remove false positive from this group",
+                            ):
                                 if removed_key not in st.session_state:
                                     st.session_state[removed_key] = set()
                                 st.session_state[removed_key].add(lid)
@@ -435,7 +487,9 @@ with col_detail:
                         listing=rec,
                         highlight_diff=diff_keys,
                         is_canonical=(lid == chosen_canonical_id),
-                        badge_label="★ Suggested Canonical" if lid == active_group.suggested_canonical_id else None,
+                        badge_label="★ Suggested Canonical"
+                        if lid == active_group.suggested_canonical_id
+                        else None,
                     )
 
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
@@ -508,24 +562,52 @@ with col_detail:
             # Metadata grid
             m_c1, m_c2, m_c3, m_c4 = st.columns(4)
             cb = canonical_preview.brand
-            disp_brand = cb if cb and str(cb).strip().lower() not in ("nan", "none", "unknown") else "—"
+            disp_brand = (
+                cb if cb and str(cb).strip().lower() not in ("nan", "none", "unknown") else "—"
+            )
             cc = canonical_preview.category
-            disp_cat = cc if cc and str(cc).strip().lower() not in ("nan", "none", "uncategorised") else "—"
+            disp_cat = (
+                cc
+                if cc and str(cc).strip().lower() not in ("nan", "none", "uncategorised")
+                else "—"
+            )
             cg = canonical_preview.gtin
-            disp_gtin = str(cg).replace(".0", "") if cg and str(cg).strip().lower() not in ("nan", "none", "n/a") else "—"
+            disp_gtin = (
+                str(cg).replace(".0", "")
+                if cg and str(cg).strip().lower() not in ("nan", "none", "n/a")
+                else "—"
+            )
 
             with m_c1:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Canonical Brand</div><div style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_brand)}</div>", unsafe_allow_html=True)
+                st.markdown(
+                    f"<div style='font-size: 0.75rem; color: var(--muted);'>Canonical Brand</div><div style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_brand)}</div>",
+                    unsafe_allow_html=True,
+                )
             with m_c2:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Category</div><div style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_cat)}</div>", unsafe_allow_html=True)
+                st.markdown(
+                    f"<div style='font-size: 0.75rem; color: var(--muted);'>Category</div><div style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_cat)}</div>",
+                    unsafe_allow_html=True,
+                )
             with m_c3:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Verified Barcode</div><div class='font-mono' style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_gtin)}</div>", unsafe_allow_html=True)
+                st.markdown(
+                    f"<div style='font-size: 0.75rem; color: var(--muted);'>Verified Barcode</div><div class='font-mono' style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_gtin)}</div>",
+                    unsafe_allow_html=True,
+                )
             with m_c4:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Consolidated 30d Sales</div><div style='font-size: 0.875rem; font-weight: 700; color: var(--brand);'>{canonical_preview.total_units_sold_30d:,} units</div>", unsafe_allow_html=True)
+                st.markdown(
+                    f"<div style='font-size: 0.75rem; color: var(--muted);'>Consolidated 30d Sales</div><div style='font-size: 0.875rem; font-weight: 700; color: var(--brand);'>{canonical_preview.total_units_sold_30d:,} units</div>",
+                    unsafe_allow_html=True,
+                )
 
             # Field Provenance Chips
-            st.markdown("<hr style='border: none; border-top: 1px solid var(--border); margin: 10px 0;'>", unsafe_allow_html=True)
-            st.markdown('<div style="font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 6px;">Field Survivorship Provenance:</div>', unsafe_allow_html=True)
+            st.markdown(
+                "<hr style='border: none; border-top: 1px solid var(--border); margin: 10px 0;'>",
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                '<div style="font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 6px;">Field Survivorship Provenance:</div>',
+                unsafe_allow_html=True,
+            )
 
             prov_chips = []
             for f_name, p_data in canonical_preview.field_provenance.items():

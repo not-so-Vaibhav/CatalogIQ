@@ -91,7 +91,17 @@ DIMENSION_PATTERN = re.compile(r"\b(\d{1,3}\s*cm)\b", re.IGNORECASE)
 WATT_PATTERN = re.compile(r"\b(\d{2,4}\s*(?:w|watt))\b", re.IGNORECASE)
 JAR_PATTERN = re.compile(r"\b(\d{1,2})\s*jar\b", re.IGNORECASE)
 HARDWARE_GEN_PATTERN = re.compile(r"\bv([1-9])\b", re.IGNORECASE)
-APPAREL_KEYWORDS = {"shirt", "t-shirt", "tshirt", "chinos", "jeans", "trouser", "trousers", "polo", "apparel"}
+APPAREL_KEYWORDS = {
+    "shirt",
+    "t-shirt",
+    "tshirt",
+    "chinos",
+    "jeans",
+    "trouser",
+    "trousers",
+    "polo",
+    "apparel",
+}
 APPAREL_SIZE_PATTERN = re.compile(r"\b(xs|s|m|l|xl|xxl|3xl)\b", re.IGNORECASE)
 WAIST_SIZE_PATTERN = re.compile(r"\b(2[89]|3[0-8]|4[02])\b")
 

@@ -52,7 +52,9 @@ async def run_flow():
 
         # Step 2: Standardize
         print("Navigating to Step 2: Standardize...")
-        await page.goto("http://localhost:8501/Standardize", wait_until="networkidle", timeout=30000)
+        await page.goto(
+            "http://localhost:8501/Standardize", wait_until="networkidle", timeout=30000
+        )
         await page.wait_for_timeout(3500)
         await page.screenshot(path=str(OUTPUT_DIR / "e2e_2_standardize.png"), full_page=False)
 
@@ -76,7 +78,9 @@ async def run_flow():
         if await approve_btn.count() > 0:
             await approve_btn.click()
             await page.wait_for_timeout(3000)
-            await page.screenshot(path=str(OUTPUT_DIR / "e2e_5_review_after_approve.png"), full_page=False)
+            await page.screenshot(
+                path=str(OUTPUT_DIR / "e2e_5_review_after_approve.png"), full_page=False
+            )
             print("Successfully approved group!")
 
         # Step 5: Impact Page
@@ -123,7 +127,9 @@ async def run_flow():
         ]:
             await page_720.goto(p_url, wait_until="networkidle", timeout=30000)
             await page_720.wait_for_timeout(3000)
-            await page_720.screenshot(path=str(OUTPUT_DIR / f"{p_name}_1280x720.png"), full_page=False)
+            await page_720.screenshot(
+                path=str(OUTPUT_DIR / f"{p_name}_1280x720.png"), full_page=False
+            )
 
         await context_720.close()
         await context.close()

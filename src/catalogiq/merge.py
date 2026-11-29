@@ -90,7 +90,9 @@ def merge_group(
 
     prod_id = canonical_product_id or f"CAN-{group_id}"
     member_lids = [str(r.get("listing_id")) for r in member_records]
-    unique_sellers = sorted(list({str(r.get("seller_name") or r.get("seller_id")) for r in member_records}))
+    unique_sellers = sorted(
+        list({str(r.get("seller_name") or r.get("seller_id")) for r in member_records})
+    )
 
     # Pre-sort members by completeness descending, listing_id ascending for deterministic tie-breaking
     sorted_members = sorted(
@@ -116,7 +118,11 @@ def merge_group(
 
         # Find member that provided this title
         source_r = next(
-            (r for r in sorted_members if str(r.get("title_clean") or r.get("title")).strip() == best_title),
+            (
+                r
+                for r in sorted_members
+                if str(r.get("title_clean") or r.get("title")).strip() == best_title
+            ),
             most_complete_record,
         )
         title_source_lid = str(source_r.get("listing_id"))
@@ -142,11 +148,19 @@ def merge_group(
         b_candidates = [b for b, count in brand_counts.items() if count == max_b_freq]
         # Break ties using highest completeness member
         best_brand = next(
-            (str(r.get("brand_std") or r.get("brand")).strip() for r in sorted_members if str(r.get("brand_std") or r.get("brand")).strip() in b_candidates),
+            (
+                str(r.get("brand_std") or r.get("brand")).strip()
+                for r in sorted_members
+                if str(r.get("brand_std") or r.get("brand")).strip() in b_candidates
+            ),
             b_candidates[0],
         )
         source_r = next(
-            (r for r in sorted_members if str(r.get("brand_std") or r.get("brand")).strip() == best_brand),
+            (
+                r
+                for r in sorted_members
+                if str(r.get("brand_std") or r.get("brand")).strip() == best_brand
+            ),
             most_complete_record,
         )
         brand_source_lid = str(source_r.get("listing_id"))
@@ -173,11 +187,19 @@ def merge_group(
         max_c_freq = max(cat_counts.values())
         c_candidates = [c for c, count in cat_counts.items() if count == max_c_freq]
         best_cat = next(
-            (str(r.get("category_std") or r.get("category")).strip() for r in sorted_members if str(r.get("category_std") or r.get("category")).strip() in c_candidates),
+            (
+                str(r.get("category_std") or r.get("category")).strip()
+                for r in sorted_members
+                if str(r.get("category_std") or r.get("category")).strip() in c_candidates
+            ),
             c_candidates[0],
         )
         source_r = next(
-            (r for r in sorted_members if str(r.get("category_std") or r.get("category")).strip() == best_cat),
+            (
+                r
+                for r in sorted_members
+                if str(r.get("category_std") or r.get("category")).strip() == best_cat
+            ),
             most_complete_record,
         )
         cat_source_lid = str(source_r.get("listing_id"))
@@ -202,7 +224,11 @@ def merge_group(
         gtin_rule = "first_valid_gtin"
     else:
         non_empty_gtin_r = next(
-            (r for r in sorted_members if r.get("gtin_std") or (r.get("gtin") and str(r.get("gtin")).strip() != "nan")),
+            (
+                r
+                for r in sorted_members
+                if r.get("gtin_std") or (r.get("gtin") and str(r.get("gtin")).strip() != "nan")
+            ),
             None,
         )
         if non_empty_gtin_r:
@@ -233,7 +259,12 @@ def merge_group(
         best_total_qty = top_qtys[0]
 
         qty_source_r = next(
-            (r for r in sorted_members if pd.notna(r.get("total_qty_base")) and abs(float(r.get("total_qty_base")) - best_total_qty) < 0.01),
+            (
+                r
+                for r in sorted_members
+                if pd.notna(r.get("total_qty_base"))
+                and abs(float(r.get("total_qty_base")) - best_total_qty) < 0.01
+            ),
             most_complete_record,
         )
         best_qty_val = qty_source_r.get("qty_value")
@@ -268,9 +299,11 @@ def merge_group(
         # Find listing closest to median price
         price_source_r = min(
             sorted_members,
-            key=lambda r: abs(float(r.get("price_inr", 0) or 0) - median_price)
-            if pd.notna(r.get("price_inr"))
-            else 999999.0,
+            key=lambda r: (
+                abs(float(r.get("price_inr", 0) or 0) - median_price)
+                if pd.notna(r.get("price_inr"))
+                else 999999.0
+            ),
         )
         price_source_lid = str(price_source_r.get("listing_id"))
     else:
@@ -354,7 +387,8 @@ def consolidate_catalogue(
     # Verify original dataframe immutability
     final_hash = compute_dataframe_hash(df_listings)
     if initial_hash != final_hash:
-        raise RuntimeError("Integrity violation: input dataframe was modified during merge execution!")
+        raise RuntimeError(
+            "Integrity violation: input dataframe was modified during merge execution!"
+        )
 
     return merged_canonical_products, initial_hash
-

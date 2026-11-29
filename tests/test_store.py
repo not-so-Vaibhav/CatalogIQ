@@ -36,9 +36,7 @@ def test_init_db_and_wal_mode(temp_db: Path):
         # Check tables exist
         tables = [
             row[0]
-            for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table';"
-            ).fetchall()
+            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchall()
         ]
         assert "decisions" in tables
         assert "audit_log" in tables
@@ -275,5 +273,3 @@ def test_dataset_scoped_decisions(temp_db: Path):
 
     # Querying a new untouched run_2 should see 0 decisions
     assert len(get_all_decisions(dataset_id="run_2", db_path=temp_db)) == 0
-
-

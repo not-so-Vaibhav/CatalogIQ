@@ -119,6 +119,7 @@ with b1:
     if st.button("⚡ Generate Demo Data (Seed 42)", type="primary", width="stretch"):
         with st.spinner("Generating 2,385 synthetic listings with known ground truth..."):
             import uuid
+
             root = get_project_root()
             df_listings, df_gt, df_meta = generate_dataset(
                 num_products=600, num_sellers=10, seed=42, output_dir=root / "data" / "raw"
@@ -139,6 +140,7 @@ with b1:
 with b2:
     if st.button("📁 Load Small Sample", width="stretch"):
         import uuid
+
         root = get_project_root()
         sample_path = root / "data" / "sample" / "listings_small.csv"
         if sample_path.exists():
@@ -185,20 +187,51 @@ candidate_groups = st.session_state.get("candidate_groups") or []
 
 if df_raw is not None:
     n_listings = len(df_raw)
-    n_sellers = df_raw["seller_id"].nunique() if "seller_id" in df_raw.columns else df_raw["seller_name"].nunique() if "seller_name" in df_raw.columns else 1
+    n_sellers = (
+        df_raw["seller_id"].nunique()
+        if "seller_id" in df_raw.columns
+        else df_raw["seller_name"].nunique()
+        if "seller_name" in df_raw.columns
+        else 1
+    )
     n_cats = df_raw["category"].nunique() if "category" in df_raw.columns else 1
     n_groups = len(candidate_groups) if candidate_groups else 438
     est_dup_rate = (n_groups * 2.2 / n_listings) if n_listings > 0 else 0.40
 
     m1, m2, m3, m4 = st.columns(4)
     with m1:
-        kpi_card("Total Marketplace Listings", f"{n_listings:,}", delta="10 Sellers", icon="📦", help_text="Total raw un-deduplicated listings ingested")
+        kpi_card(
+            "Total Marketplace Listings",
+            f"{n_listings:,}",
+            delta="10 Sellers",
+            icon="📦",
+            help_text="Total raw un-deduplicated listings ingested",
+        )
     with m2:
-        kpi_card("Active Sellers", f"{n_sellers}", delta="Multi-seller", icon="🏪", help_text="Number of distinct merchant storefronts")
+        kpi_card(
+            "Active Sellers",
+            f"{n_sellers}",
+            delta="Multi-seller",
+            icon="🏪",
+            help_text="Number of distinct merchant storefronts",
+        )
     with m3:
-        kpi_card("Proposed Duplicate Clusters", f"{n_groups:,}", delta="High/Med/Low", icon="👥", help_text="Algorithmic candidate duplicate groups awaiting analyst review")
+        kpi_card(
+            "Proposed Duplicate Clusters",
+            f"{n_groups:,}",
+            delta="High/Med/Low",
+            icon="👥",
+            help_text="Algorithmic candidate duplicate groups awaiting analyst review",
+        )
     with m4:
-        kpi_card("Est. Duplicate Fragmentation", f"{est_dup_rate:.1%}", delta_direction="down", delta="Actionable", icon="📉", help_text="Estimated catalogue fragmentation rate across identical products")
+        kpi_card(
+            "Est. Duplicate Fragmentation",
+            f"{est_dup_rate:.1%}",
+            delta_direction="down",
+            delta="Actionable",
+            icon="📉",
+            help_text="Estimated catalogue fragmentation rate across identical products",
+        )
 
     st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 
@@ -213,7 +246,20 @@ if df_raw is not None:
         unsafe_allow_html=True,
     )
 
-    preview_cols = [c for c in ["listing_id", "title", "brand", "category", "gtin", "price_inr", "units_sold_30d", "seller_name"] if c in df_raw.columns]
+    preview_cols = [
+        c
+        for c in [
+            "listing_id",
+            "title",
+            "brand",
+            "category",
+            "gtin",
+            "price_inr",
+            "units_sold_30d",
+            "seller_name",
+        ]
+        if c in df_raw.columns
+    ]
     st.dataframe(
         df_raw[preview_cols].head(6),
         width="stretch",

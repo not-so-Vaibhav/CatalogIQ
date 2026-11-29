@@ -99,20 +99,24 @@ def init_db(db_path: Optional[Path] = None) -> None:
             );
 
             CREATE INDEX IF NOT EXISTS idx_audit_group ON audit_log(group_id);
-            CREATE INDEX IF NOT EXISTS idx_audit_dataset ON audit_log(dataset_id);
             CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_log(timestamp);
             CREATE INDEX IF NOT EXISTS idx_decisions_status ON decisions(status);
-            CREATE INDEX IF NOT EXISTS idx_decisions_dataset ON decisions(dataset_id);
             """
         )
 
-        # Migration safety: ensure dataset_id exists if opened on legacy db
+        # Migration safety: ensure dataset_id exists if opened on legacy db before creating dataset index
         try:
             conn.execute("ALTER TABLE decisions ADD COLUMN dataset_id TEXT DEFAULT 'default';")
         except Exception:
             pass
         try:
             conn.execute("ALTER TABLE audit_log ADD COLUMN dataset_id TEXT DEFAULT 'default';")
+        except Exception:
+            pass
+
+        try:
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_dataset ON audit_log(dataset_id);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_decisions_dataset ON decisions(dataset_id);")
         except Exception:
             pass
 

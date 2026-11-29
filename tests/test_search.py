@@ -184,4 +184,3 @@ def test_search_result_serialization(sample_search_index: ProductSearchEngine):
     assert "fuzzy_score" in d
     assert "highlighted_title" in d
     assert d["brand"] == "Apple"
-

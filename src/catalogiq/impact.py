@@ -114,9 +114,7 @@ def compute_impact_report(
     for prod in multi_member_prods:
         # Check how many members had sales > 0
         member_rows = [id_to_row[lid] for lid in prod.member_listing_ids if lid in id_to_row]
-        active_sales_members = [
-            r for r in member_rows if int(r.get("units_sold_30d", 0) or 0) > 0
-        ]
+        active_sales_members = [r for r in member_rows if int(r.get("units_sold_30d", 0) or 0) > 0]
         if len(active_sales_members) >= 2:
             products_with_consolidated_sales += 1
 
@@ -152,7 +150,10 @@ def compute_impact_report(
             # Find the best original listing among the members
             best_r = max(
                 member_rows,
-                key=lambda r: (int(r.get("units_sold_30d", 0) or 0), -lid_to_rank_before[str(r.get("listing_id"))]),
+                key=lambda r: (
+                    int(r.get("units_sold_30d", 0) or 0),
+                    -lid_to_rank_before[str(r.get("listing_id"))],
+                ),
             )
             best_lid = str(best_r.get("listing_id"))
             best_title = str(best_r.get("title_clean") or best_r.get("title") or "")
@@ -229,9 +230,7 @@ def compute_impact_report(
     cat_before_counts = Counter(
         str(r.get("category_std") or r.get("category") or "Uncategorised") for r in records
     )
-    cat_after_counts = Counter(
-        p.category or "Uncategorised" for p in canonical_products
-    )
+    cat_after_counts = Counter(p.category or "Uncategorised" for p in canonical_products)
 
     category_breakdown = []
     for cat, b_cnt in cat_before_counts.items():

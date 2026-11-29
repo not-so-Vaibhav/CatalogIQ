@@ -49,7 +49,11 @@ if df_raw is None or len(df_raw) == 0:
 n_total = len(df_raw)
 n_missing_brand = df_raw["brand"].isna().sum() if "brand" in df_raw.columns else 0
 n_missing_gtin = df_raw["gtin"].isna().sum() if "gtin" in df_raw.columns else 0
-n_sellers = df_raw["seller_id"].nunique() if "seller_id" in df_raw.columns else (df_raw["seller_name"].nunique() if "seller_name" in df_raw.columns else 1)
+n_sellers = (
+    df_raw["seller_id"].nunique()
+    if "seller_id" in df_raw.columns
+    else (df_raw["seller_name"].nunique() if "seller_name" in df_raw.columns else 1)
+)
 n_categories = df_raw["category"].nunique() if "category" in df_raw.columns else 1
 
 # Check for GTIN formatting issues (scientific notation, wrong length)
@@ -72,11 +76,29 @@ k1, k2, k3, k4 = st.columns(4)
 with k1:
     kpi_card("Ingested Listings", f"{n_total:,}", delta=f"{n_sellers} Sellers", icon="📦")
 with k2:
-    kpi_card("Missing GTIN Barcodes", f"{n_missing_gtin:,}", delta=f"{n_missing_gtin/n_total:.1%}", delta_direction="down", icon="🏷️")
+    kpi_card(
+        "Missing GTIN Barcodes",
+        f"{n_missing_gtin:,}",
+        delta=f"{n_missing_gtin / n_total:.1%}",
+        delta_direction="down",
+        icon="🏷️",
+    )
 with k3:
-    kpi_card("Barcode Syntax Issues", f"{gtin_issues:,}", delta=f"{gtin_issues/n_total:.1%}", delta_direction="down", icon="⚠️")
+    kpi_card(
+        "Barcode Syntax Issues",
+        f"{gtin_issues:,}",
+        delta=f"{gtin_issues / n_total:.1%}",
+        delta_direction="down",
+        icon="⚠️",
+    )
 with k4:
-    kpi_card("Unit Variations in Titles", f"{unit_variant_count:,}", delta=f"{unit_variant_count/n_total:.1%}", delta_direction="down", icon="⚖️")
+    kpi_card(
+        "Unit Variations in Titles",
+        f"{unit_variant_count:,}",
+        delta=f"{unit_variant_count / n_total:.1%}",
+        delta_direction="down",
+        icon="⚖️",
+    )
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
@@ -100,9 +122,17 @@ with col_left:
         unit_noise_pct = unit_variant_count / n_total * 100.0
 
         if df_std is not None and len(df_std) == n_total:
-            fluff_pct = (df_raw["title"].astype(str) != df_std["title_clean"].astype(str)).sum() / n_total * 100.0
+            fluff_pct = (
+                (df_raw["title"].astype(str) != df_std["title_clean"].astype(str)).sum()
+                / n_total
+                * 100.0
+            )
             cat_pct = (df_std["category_std"] != df_raw["category"]).sum() / n_total * 100.0
-            brand_pct = (df_raw["brand"].astype(str) != df_std["brand_std"].astype(str)).sum() / n_total * 100.0
+            brand_pct = (
+                (df_raw["brand"].astype(str) != df_std["brand_std"].astype(str)).sum()
+                / n_total
+                * 100.0
+            )
         else:
             fluff_pct = 35.2
             cat_pct = 14.5
@@ -188,14 +218,24 @@ st.markdown(
 f1, f2, f3 = st.columns([2.5, 1.5, 1.5])
 
 with f1:
-    search_q = st.text_input("Search titles, brands or listing IDs", placeholder="e.g. Tata Salt, Galaxy, LST-000010...")
+    search_q = st.text_input(
+        "Search titles, brands or listing IDs", placeholder="e.g. Tata Salt, Galaxy, LST-000010..."
+    )
 
 with f2:
-    all_cats = ["All Categories"] + sorted([str(c) for c in df_raw["category"].dropna().unique()]) if "category" in df_raw.columns else ["All Categories"]
+    all_cats = (
+        ["All Categories"] + sorted([str(c) for c in df_raw["category"].dropna().unique()])
+        if "category" in df_raw.columns
+        else ["All Categories"]
+    )
     selected_cat = st.selectbox("Filter Category", all_cats)
 
 with f3:
-    all_sellers = ["All Sellers"] + sorted([str(s) for s in df_raw["seller_name"].dropna().unique()]) if "seller_name" in df_raw.columns else ["All Sellers"]
+    all_sellers = (
+        ["All Sellers"] + sorted([str(s) for s in df_raw["seller_name"].dropna().unique()])
+        if "seller_name" in df_raw.columns
+        else ["All Sellers"]
+    )
     selected_seller = st.selectbox("Filter Seller", all_sellers)
 
 filtered_df = df_raw.copy()
@@ -215,9 +255,25 @@ if selected_cat != "All Categories":
 if selected_seller != "All Sellers":
     filtered_df = filtered_df[filtered_df["seller_name"] == selected_seller]
 
-st.markdown(f"<div style='font-size: 0.8125rem; color: var(--muted); margin-bottom: 8px;'>Showing <b>{len(filtered_df):,}</b> of {n_total:,} listings</div>", unsafe_allow_html=True)
+st.markdown(
+    f"<div style='font-size: 0.8125rem; color: var(--muted); margin-bottom: 8px;'>Showing <b>{len(filtered_df):,}</b> of {n_total:,} listings</div>",
+    unsafe_allow_html=True,
+)
 
-display_cols = [c for c in ["listing_id", "title", "brand", "category", "gtin", "price_inr", "units_sold_30d", "seller_name"] if c in filtered_df.columns]
+display_cols = [
+    c
+    for c in [
+        "listing_id",
+        "title",
+        "brand",
+        "category",
+        "gtin",
+        "price_inr",
+        "units_sold_30d",
+        "seller_name",
+    ]
+    if c in filtered_df.columns
+]
 st.dataframe(
     filtered_df[display_cols],
     use_container_width=True,

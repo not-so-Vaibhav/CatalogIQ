@@ -58,9 +58,7 @@ def test_threshold_sweep(eval_dataset: Path):
     cfg = load_rules_config()
     scored = score_candidate_pairs(df_std, c_pairs, config=cfg)
 
-    sweep = run_threshold_sweep(
-        df_std, scored, df_gt, config=cfg, thresholds=[0.50, 0.70, 0.90]
-    )
+    sweep = run_threshold_sweep(df_std, scored, df_gt, config=cfg, thresholds=[0.50, 0.70, 0.90])
     assert len(sweep) == 3
     # Higher threshold generally results in fewer pairs
     assert sweep[0].num_pairs >= sweep[2].num_pairs

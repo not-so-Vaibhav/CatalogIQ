@@ -117,22 +117,22 @@ for s in stages:
             f"""
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="background-color: var(--brand); color: #FFF; width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">{s['num']}</span>
-                    <span style="font-size: 1.0625rem; font-weight: 700; color: var(--text);">{s['name']}</span>
+                    <span style="background-color: var(--brand); color: #FFF; width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">{s["num"]}</span>
+                    <span style="font-size: 1.0625rem; font-weight: 700; color: var(--text);">{s["name"]}</span>
                 </div>
-                <span style="font-family: var(--font-mono); font-size: 0.75rem; background-color: #F1F5F9; padding: 2px 8px; border-radius: 4px; color: var(--muted);">{s['complexity']}</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; background-color: #F1F5F9; padding: 2px 8px; border-radius: 4px; color: var(--muted);">{s["complexity"]}</span>
             </div>
             <div style="font-size: 0.8125rem; color: var(--text); line-height: 1.5; margin-bottom: 6px;">
-                <b>Purpose:</b> {s['purpose']}
+                <b>Purpose:</b> {s["purpose"]}
             </div>
             <div style="font-size: 0.8125rem; color: var(--muted); line-height: 1.5; margin-bottom: 6px;">
-                <b>Mathematical Algorithm:</b> {s['algo']}
+                <b>Mathematical Algorithm:</b> {s["algo"]}
             </div>
             <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 0.75rem; font-family: var(--font-mono); color: var(--brand); margin-bottom: 6px;">
-                Input/Output Example: {s['example']}
+                Input/Output Example: {s["example"]}
             </div>
             <div style="font-size: 0.75rem; color: var(--ok); line-height: 1.4;">
-                <b>Viva Defense Rationale:</b> {s['why']}
+                <b>Viva Defense Rationale:</b> {s["why"]}
             </div>
             """,
             unsafe_allow_html=True,

@@ -77,7 +77,7 @@ with st.container(border=True):
         st.markdown(
             f"""
             <div style="font-size: 0.75rem; color: var(--muted); text-align: right; padding-top: 6px;">
-                Human Decisions: <b>{len(approved_group_ids)}</b> Approved • <b>{sum(1 for d in decisions_map.values() if d.get('status') == 'rejected')}</b> Rejected
+                Human Decisions: <b>{len(approved_group_ids)}</b> Approved • <b>{sum(1 for d in decisions_map.values() if d.get("status") == "rejected")}</b> Rejected
             </div>
             """,
             unsafe_allow_html=True,
@@ -166,8 +166,16 @@ with c_left:
 
         df_bars = pd.DataFrame(
             [
-                {"Stage": "Raw Feed Listings", "Count": impact.total_listings_before, "Color": "#94A3B8"},
-                {"Stage": "Consolidated Products", "Count": impact.total_products_after, "Color": "#4F46E5"},
+                {
+                    "Stage": "Raw Feed Listings",
+                    "Count": impact.total_listings_before,
+                    "Color": "#94A3B8",
+                },
+                {
+                    "Stage": "Consolidated Products",
+                    "Count": impact.total_products_after,
+                    "Color": "#4F46E5",
+                },
             ]
         )
         fig_bars = px.bar(
@@ -263,7 +271,9 @@ with c_sec1:
                 orientation="h",
                 color="Duplicate %",
                 color_continuous_scale="Tealgrn",
-                text=seller_df.sort_values(by="Duplicate %", ascending=True)["Duplicate %"].apply(lambda x: f"{x:.1f}%"),
+                text=seller_df.sort_values(by="Duplicate %", ascending=True)["Duplicate %"].apply(
+                    lambda x: f"{x:.1f}%"
+                ),
             )
             fig_seller.update_layout(
                 margin=dict(l=0, r=20, t=10, b=10),
@@ -289,7 +299,9 @@ with c_sec2:
 
         cat_df = pd.DataFrame([vars(c) for c in impact.category_breakdown])
         if not cat_df.empty:
-            cat_df["Clean Category"] = cat_df["category"].apply(lambda x: str(x).split(">")[-1].strip())
+            cat_df["Clean Category"] = cat_df["category"].apply(
+                lambda x: str(x).split(">")[-1].strip()
+            )
             fig_cat = px.bar(
                 cat_df.sort_values(by="reduction_pct", ascending=True),
                 x="reduction_pct",
@@ -297,7 +309,9 @@ with c_sec2:
                 orientation="h",
                 color="reduction_pct",
                 color_continuous_scale="Purples",
-                text=cat_df.sort_values(by="reduction_pct", ascending=True)["reduction_pct"].apply(lambda x: f"{x:.1f}%"),
+                text=cat_df.sort_values(by="reduction_pct", ascending=True)["reduction_pct"].apply(
+                    lambda x: f"{x:.1f}%"
+                ),
             )
             fig_cat.update_layout(
                 margin=dict(l=0, r=20, t=10, b=10),
@@ -306,7 +320,9 @@ with c_sec2:
                 plot_bgcolor="rgba(0,0,0,0)",
                 paper_bgcolor="rgba(0,0,0,0)",
                 font=dict(family="Inter", size=11),
-                xaxis=dict(title="% Redundant Listings Removed", showgrid=True, gridcolor="#E6E8F0"),
+                xaxis=dict(
+                    title="% Redundant Listings Removed", showgrid=True, gridcolor="#E6E8F0"
+                ),
                 yaxis=dict(title=""),
             )
             st.plotly_chart(fig_cat, use_container_width=True, config={"displayModeBar": False})

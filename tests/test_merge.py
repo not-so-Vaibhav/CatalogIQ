@@ -238,9 +238,7 @@ def test_consolidate_catalogue_and_immutability():
 def test_consolidate_catalogue_raises_on_mutation(monkeypatch):
     """Test that if the input dataframe were mutated, consolidate_catalogue raises a RuntimeError."""
     df_listings = pd.DataFrame(
-        [
-            {"listing_id": "L1", "title": "Test Product", "price_inr": 500.0, "units_sold_30d": 10}
-        ]
+        [{"listing_id": "L1", "title": "Test Product", "price_inr": 500.0, "units_sold_30d": 10}]
     )
 
     # Simulate an accidental in-place mutation inside the function

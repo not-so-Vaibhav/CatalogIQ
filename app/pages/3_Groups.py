@@ -67,15 +67,25 @@ n_reviewed = len(decisions_map)
 
 k1, k2, k3, k4, k5 = st.columns(5)
 with k1:
-    kpi_card("Candidate Groups", f"{n_total_groups:,}", delta=f"{total_listings_in_groups:,} Listings", icon="👥")
+    kpi_card(
+        "Candidate Groups",
+        f"{n_total_groups:,}",
+        delta=f"{total_listings_in_groups:,} Listings",
+        icon="👥",
+    )
 with k2:
-    kpi_card("High Confidence", f"{n_high:,}", delta=f"{n_high/n_total_groups:.1%}", icon="🟢")
+    kpi_card("High Confidence", f"{n_high:,}", delta=f"{n_high / n_total_groups:.1%}", icon="🟢")
 with k3:
-    kpi_card("Medium Confidence", f"{n_med:,}", delta=f"{n_med/n_total_groups:.1%}", icon="🟡")
+    kpi_card("Medium Confidence", f"{n_med:,}", delta=f"{n_med / n_total_groups:.1%}", icon="🟡")
 with k4:
-    kpi_card("Low Confidence", f"{n_low:,}", delta=f"{n_low/n_total_groups:.1%}", icon="🔴")
+    kpi_card("Low Confidence", f"{n_low:,}", delta=f"{n_low / n_total_groups:.1%}", icon="🔴")
 with k5:
-    kpi_card("Reviewed Decisions", f"{n_reviewed:,}", delta=f"{n_approved} Appr / {n_rejected} Rej", icon="✓")
+    kpi_card(
+        "Reviewed Decisions",
+        f"{n_reviewed:,}",
+        delta=f"{n_approved} Appr / {n_rejected} Rej",
+        icon="✓",
+    )
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
@@ -95,11 +105,15 @@ with st.container(border=True):
         selected_status = st.selectbox("Review Status", status_options)
 
     with fc3:
-        all_cats = ["All Categories"] + sorted(list({str(r.get("category_std") or "Uncategorised") for r in id_to_listing.values()}))
+        all_cats = ["All Categories"] + sorted(
+            list({str(r.get("category_std") or "Uncategorised") for r in id_to_listing.values()})
+        )
         selected_cat = st.selectbox("Filter Category", all_cats)
 
     with fc4:
-        search_query = st.text_input("Search Group ID, Listing ID or Title", placeholder="e.g. GRP-0001, Tata Salt, LST-...")
+        search_query = st.text_input(
+            "Search Group ID, Listing ID or Title", placeholder="e.g. GRP-0001, Tata Salt, LST-..."
+        )
 
     sc1, sc2 = st.columns([2, 1])
     with sc1:
@@ -141,7 +155,9 @@ for g in groups:
     # Search filter
     if search_query:
         sq = search_query.lower()
-        match_id = sq in g.group_id.lower() or any(sq in lid.lower() for lid in g.member_listing_ids)
+        match_id = sq in g.group_id.lower() or any(
+            sq in lid.lower() for lid in g.member_listing_ids
+        )
         match_title = any(sq in str(m.get("title_clean", "")).lower() for m in members if m)
         match_brand = any(sq in str(m.get("brand_std", "")).lower() for m in members if m)
         if not (match_id or match_title or match_brand):
@@ -207,7 +223,9 @@ if view_mode == "Dense Table View":
         selected_gid = st.selectbox(
             "Select Group to Review",
             options=[g.group_id for g in filtered_groups],
-            format_func=lambda gid: f"{gid} - {next((r['Title Preview'] for r in table_rows if r['Group ID'] == gid), '')[:60]}",
+            format_func=lambda gid: (
+                f"{gid} - {next((r['Title Preview'] for r in table_rows if r['Group ID'] == gid), '')[:60]}"
+            ),
         )
     with btn_pick_col:
         st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
@@ -257,7 +275,9 @@ else:
                 with c_chip_col:
                     confidence_chip(g.avg_score, g.band)
                 with btn_rev_col:
-                    if st.button("Review →", key=f"btn_{g.group_id}", type="primary", width="stretch"):
+                    if st.button(
+                        "Review →", key=f"btn_{g.group_id}", type="primary", width="stretch"
+                    ):
                         st.session_state["selected_group_id"] = g.group_id
                         st.switch_page("pages/4_Review.py")
 
