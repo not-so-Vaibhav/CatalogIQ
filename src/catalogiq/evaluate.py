@@ -67,6 +67,7 @@ class EvaluationMetrics:
     blocking_pair_completeness: float
     hard_negative_false_merges: int
     hard_negative_precision: float
+    hard_negative_false_merge_rate: float
     band_metrics: Dict[str, Dict[str, Any]]
     error_examples: List[Dict[str, Any]]
 
@@ -90,8 +91,9 @@ class EvaluationMetrics:
         print(f"  Blocking Reduction Ratio:  {self.blocking_reduction_ratio:.4%}")
         print(f"  Blocking Pair Completeness:{self.blocking_pair_completeness:.2%}")
         print("-------------------------------------------------------")
-        print(f"  Hard-Negative False Merges: {self.hard_negative_false_merges}")
-        print(f"  Hard-Negative Precision:    {self.hard_negative_precision:.2%}")
+        print(f"  Hard-Negative False Merges:     {self.hard_negative_false_merges}")
+        print(f"  Hard-Negative Precision:        {self.hard_negative_precision:.2%}")
+        print(f"  Hard-Negative False-Merge Rate: {self.hard_negative_false_merge_rate:.2%}")
         print("-------------------------------------------------------")
         print("Band Calibration:")
         for band, stats in self.band_metrics.items():
@@ -314,7 +316,8 @@ def run_evaluation(
                 }
             )
 
-    hn_precision = 1.0 - (hn_false_merges / hn_evaluated_pairs) if hn_evaluated_pairs > 0 else 1.0
+    hn_fm_rate = (hn_false_merges / hn_evaluated_pairs) if hn_evaluated_pairs > 0 else 0.0
+    hn_precision = 1.0 - hn_fm_rate
 
     # 9. Band Calibration
     band_metrics = {}
@@ -346,6 +349,7 @@ def run_evaluation(
         blocking_pair_completeness=pair_completeness,
         hard_negative_false_merges=hn_false_merges,
         hard_negative_precision=round(hn_precision, 4),
+        hard_negative_false_merge_rate=round(hn_fm_rate, 4),
         band_metrics=band_metrics,
         error_examples=error_examples,
     )

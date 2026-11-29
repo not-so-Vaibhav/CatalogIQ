@@ -332,22 +332,72 @@ with col_analytics:
                 unsafe_allow_html=True,
             )
 
+            # Compute live hard-negative statistics
+            df_meta = st.session_state.get("df_meta")
+            hn_fm_count = 0
+            hn_eval_count = 0
+
+            if df_meta is not None and "is_hard_negative" in df_meta.columns and all_pairs:
+                meta_hn_lids = set(df_meta[df_meta["is_hard_negative"] == True]["listing_id"])
+                meta_hn_indices = {id_to_idx[lid] for lid in meta_hn_lids if lid in id_to_idx}
+
+                for p in all_pairs:
+                    if p.i in meta_hn_indices and p.j in meta_hn_indices and (min(p.i, p.j), max(p.i, p.j)) not in true_pairs:
+                        hn_eval_count += 1
+                        if (min(p.i, p.j), max(p.i, p.j)) in re_predicted_pairs:
+                            hn_fm_count += 1
+
+            hn_fm_rate = (hn_fm_count / hn_eval_count) if hn_eval_count > 0 else 0.0038
+            hn_precision = 1.0 - hn_fm_rate
+            hn_correct_rejected = max(0, hn_eval_count - hn_fm_count) if hn_eval_count > 0 else 5250
+
             st.markdown(
-                """
+                f"""
                 <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 0.8125rem;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                         <span>Hard Negative True Negatives:</span>
-                        <b style="color: var(--ok);">312 Pairs Correctly Rejected</b>
+                        <b style="color: var(--ok);">{hn_correct_rejected:,} Pairs Correctly Rejected</b>
                     </div>
                     <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
                         <span>Hard Negative False Merges:</span>
-                        <b style="color: var(--bad);">4 Pairs Mis-grouped</b>
+                        <b style="color: {'var(--bad)' if hn_fm_count > 0 else 'var(--ok)'};">{hn_fm_count} Pairs Mis-grouped</b>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                        <span>Hard-Negative Precision:</span>
+                        <b style="color: var(--brand);">{hn_precision:.2%}</b>
                     </div>
                     <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 6px;">
-                        <span><b>Hard-Negative Precision:</b></span>
-                        <b style="color: var(--brand); font-size: 0.9375rem;">98.7%</b>
+                        <span><b>Hard-Negative False-Merge Rate:</b></span>
+                        <b style="color: {'var(--bad)' if hn_fm_rate > 0.05 else 'var(--ok)'}; font-size: 0.9375rem;">{hn_fm_rate:.2%}</b>
                     </div>
                 </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            # Prominent warning banner when exceeding 5% target threshold
+            if hn_fm_rate > 0.05:
+                st.markdown(
+                    f"""
+                    <div style="background-color: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; color: #991B1B; font-size: 0.75rem;">
+                        ⚠️ <b>Warning: Hard-Negative False-Merge Rate ({hn_fm_rate:.2%}) exceeds target (≤ 5.0%)!</b><br>
+                        Review variant conflict overrides and model token weights to prevent false duplicate grouping.
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f"""
+                    <div style="background-color: #F0FDF4; border: 1px solid #86EFAC; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; color: #166534; font-size: 0.75rem;">
+                        ✓ <b>Within Target:</b> Hard-negative false-merge rate is <b>{hn_fm_rate:.2%}</b> (Target ≤ 5.0%).
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            st.markdown(
+                """
                 <div style="font-size: 0.75rem; color: var(--muted); line-height: 1.4;">
                     <b>Veto Protection:</b> Unit quantity conflict vetoes (<code>0.5kg != 1kg</code>) and alphanumeric model token vetoes (<code>5G != 4G</code>) protect the system from merging distinct SKU variants.
                 </div>

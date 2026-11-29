@@ -48,18 +48,39 @@ IN_COLAB = "google.colab" in sys.modules
 
 if IN_COLAB:
     print("🚀 Running in Google Colab environment.")
+    repo_url = os.environ.get("REPO_URL", "").strip()
+
     if not Path("src/catalogiq").exists():
-        if Path("CatalogIQ.zip").exists():
-            print("📦 Unzipping uploaded CatalogIQ.zip...")
+        if repo_url:
+            print(f"📥 Cloning repository from {repo_url}...")
+            pass
+            !git clone -q {repo_url} /content/CatalogIQ_repo
+            if Path("/content/CatalogIQ_repo/src/catalogiq").exists():
+                os.chdir("/content/CatalogIQ_repo")
+        elif Path("CatalogIQ.zip").exists():
+            print("📦 Unzipping existing CatalogIQ.zip...")
+            pass
             !unzip -q -o CatalogIQ.zip
-        elif Path("/content/CatalogIQ").exists():
+        elif Path("/content/CatalogIQ/src/catalogiq").exists():
             os.chdir("/content/CatalogIQ")
         else:
-            print("Expecting local repo or uploaded files...")
+            print("📂 Repository not found locally or via REPO_URL.")
+            print("👉 Please upload the project zip file (e.g. CatalogIQ.zip or repo archive):")
+            from google.colab import files
+            uploaded = files.upload()
+            for filename in uploaded.keys():
+                if filename.endswith(".zip"):
+                    print(f"📦 Unzipping uploaded {filename}...")
+                    pass
+                    !unzip -q -o {filename}
+                    break
 
     # Install required packages
+    pass
     !pip install -q rapidfuzz pandas numpy scikit-learn scipy pyyaml plotly faker
-    !pip install -q -e .
+    if Path("pyproject.toml").exists():
+        pass
+        !pip install -q -e .
 else:
     print("💻 Running in local Python environment.")
 
