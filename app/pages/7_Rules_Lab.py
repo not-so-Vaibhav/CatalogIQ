@@ -338,7 +338,7 @@ with col_analytics:
             hn_eval_count = 0
 
             if df_meta is not None and "is_hard_negative" in df_meta.columns and all_pairs:
-                meta_hn_lids = set(df_meta[df_meta["is_hard_negative"] == True]["listing_id"])
+                meta_hn_lids = set(df_meta[df_meta["is_hard_negative"]]["listing_id"])
                 meta_hn_indices = {id_to_idx[lid] for lid in meta_hn_lids if lid in id_to_idx}
 
                 for p in all_pairs:

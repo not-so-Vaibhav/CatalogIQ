@@ -77,8 +77,8 @@ stages = [
         "num": "3",
         "name": "Transparent Weighted Agreement Scoring",
         "purpose": "Score candidate pairs with zero black-box obscurity, providing per-rule weight contributions, explicit reasons, and hard-negative vetoes.",
-        "algo": "Linear combination of 7 specialized similarity functions: Token Sort Ratio (0.30), Quantity Equivalence (0.15), Brand Match (0.15), TF-IDF Cosine (0.15), Model Token Overlap (0.10), Price Proximity (0.10), Category (0.05). Missing attributes are dynamically excluded from denominators.",
-        "complexity": "O(|C| · L) where |C| is candidate pairs and L is token length.",
+        "algo": "Linear combination of 7 specialized similarity functions: Token Set & Sort Ratio (0.30), Quantity Equivalence (0.15), Brand Match (0.15), TF-IDF Cosine (0.15), Model Token Overlap (0.10), Price Proximity (0.10), Category (0.05). Discriminative residual tokens cap scores to 0.55; missing attributes are dynamically excluded from denominators.",
+        "complexity": "O(|C|) with vectorized listing feature precomputation.",
         "example": "Score = (0.30·1.0 + 0.15·1.0 + 0.15·1.0 + 0.15·0.92 + 0.10·1.0 + 0.10·0.98 + 0.05·1.0) = 0.986 (High Band).",
         "why": "Auditors and analysts must inspect why listings matched. Missing evidence is never penalized as conflict; hard negatives (e.g. 500g != 1kg) trigger immediate veto overrides.",
     },
@@ -86,10 +86,10 @@ stages = [
         "num": "4",
         "name": "Hierarchical Clustering with Chain-Guard Diameter Limits",
         "purpose": "Group pairwise candidate matches into cohesive multi-seller duplicate clusters without allowing transitive runaway errors.",
-        "algo": "Single-linkage hierarchical clustering over distance matrix d(i,j) = 1 - S(i,j) with a hard maximum cluster diameter cap and pair-score floor (min_pair_score >= 0.70).",
+        "algo": "Average-linkage hierarchical agglomerative clustering (UPGMA) over distance matrix d(i,j) = 1 - S(i,j) with chain-guard pair consistency check (chain_min_pair_score >= 0.65) and veto splitting.",
         "complexity": "O(|C_connected| · log |C_connected|) on isolated connected subgraphs.",
         "example": "If A matches B (0.90) and B matches C (0.90), but A and C are distinct variants (0.45), the chain guard splits the cluster to prevent false merging.",
-        "why": "Classic connected-component clustering suffers from the 'chaining catastrophe' where Product A chains through intermediates into an entirely different model.",
+        "why": "Single linkage suffers from transitive drift; complete linkage over-fragments noisy clusters. Average linkage balances cohesion with chain-guard safety.",
     },
     {
         "num": "5",
@@ -150,7 +150,7 @@ faq = [
     ),
     (
         "Q2: How do you mathematically prevent the 'chaining catastrophe' in duplicate grouping?",
-        "Classic single-linkage clustering groups elements if any pair connects them, which causes Product A (128GB Black) to link to Product B (128GB Blue) and then to Product C (256GB Blue). We implement an explicit Chain Guard: before forming a cluster, we enforce a maximum diameter constraint and inspect pairwise scores across all members. If any internal pair has conflicting model tokens or a score below min_pair_score (0.70), a hierarchical split is applied, isolating distinct variants into separate candidate groups.",
+        "Classic single-linkage clustering groups elements if any pair connects them, which causes Product A (128GB Black) to link to Product B (128GB Blue) and then to Product C (256GB Blue). We implement an explicit Chain Guard with average-linkage hierarchical clustering (UPGMA): before forming a cluster, we inspect pairwise scores and vetoes across all members. If any internal pair has a veto or a score below chain_min_pair_score (0.65), average-linkage hierarchical splitting is applied, isolating distinct variants into separate candidate groups.",
     ),
     (
         "Q3: What is your blocking reduction ratio and how do you guarantee recall?",

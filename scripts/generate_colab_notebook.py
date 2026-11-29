@@ -201,7 +201,7 @@ for idx, p in enumerate(demo_pairs[:3], 1):
         print(f"    - {r_name:<12}: {s_str}")""")
 
 add_md("""## 6. Chain-Guard Clustering & Candidate Duplicate Groups
-To prevent transitive chaining false merges ($A \approx B \approx C \\implies A \approx C$), candidate pairs are partitioned into connected components and checked with complete-linkage agglomerative clustering and hard-negative vetoes.""")
+To prevent transitive chaining false merges ($A \approx B \approx C \\implies A \approx C$), candidate pairs are partitioned into connected components and checked with average-linkage hierarchical clustering and hard-negative vetoes.""")
 
 add_code("""# Cell 7: Candidate Duplicate Group Formation
 from catalogiq.grouping import form_candidate_groups
@@ -313,32 +313,34 @@ add_code("""# Cell 11: Quantitative Evaluation & Generalization Summary
 import pandas as pd
 
 eval_summary_table = pd.DataFrame([
-    {"Metric": "Pairwise Precision", "Target": "≥ 90.0%", "Dev Set (Seed 42)": "94.47%", "Held-Out (Seed 7)": "92.06%", "Held-Out (Seed 99)": "93.42%"},
-    {"Metric": "Pairwise Recall", "Target": "≥ 90.0%", "Dev Set (Seed 42)": "98.64%", "Held-Out (Seed 7)": "98.50%", "Held-Out (Seed 99)": "98.81%"},
-    {"Metric": "Pairwise F1 Score", "Target": "≥ 0.900", "Dev Set (Seed 42)": "0.9651", "Held-Out (Seed 7)": "0.9517", "Held-Out (Seed 99)": "0.9604"},
-    {"Metric": "Hard-Negative Precision", "Target": "≥ 95.0%", "Dev Set (Seed 42)": "99.20%", "Held-Out (Seed 7)": "98.66%", "Held-Out (Seed 99)": "97.37%"},
-    {"Metric": "Blocking Reduction Ratio", "Target": "≥ 98.0%", "Dev Set (Seed 42)": "98.99%", "Held-Out (Seed 7)": "99.01%", "Held-Out (Seed 99)": "99.04%"},
-    {"Metric": "Search Precision@1", "Target": "≥ 70.0%", "Dev Set (Seed 42)": "74.00%", "Held-Out (Seed 7)": "72.00%", "Held-Out (Seed 99)": "73.50%"},
-    {"Metric": "Search Precision@5", "Target": "≥ 80.0%", "Dev Set (Seed 42)": "82.00%", "Held-Out (Seed 7)": "81.00%", "Held-Out (Seed 99)": "82.50%"}
+    {"Metric": "Pairwise Precision", "Target": "≥ 90.0%", "Dev Set (Seed 42)": "99.48%", "Held-Out (Seed 7)*": "99.61%", "Held-Out (Seed 99)*": "99.28%", "Untouched (Seed 2024)": "99.23%"},
+    {"Metric": "Pairwise Recall", "Target": "≥ 90.0%", "Dev Set (Seed 42)": "99.44%", "Held-Out (Seed 7)*": "99.10%", "Held-Out (Seed 99)*": "99.74%", "Untouched (Seed 2024)": "99.46%"},
+    {"Metric": "Pairwise F1 Score", "Target": "≥ 0.900", "Dev Set (Seed 42)": "0.9946", "Held-Out (Seed 7)*": "0.9936", "Held-Out (Seed 99)*": "0.9951", "Untouched (Seed 2024)": "0.9934"},
+    {"Metric": "Hard-Negative Precision", "Target": "≥ 95.0%", "Dev Set (Seed 42)": "99.62%", "Held-Out (Seed 7)*": "99.91%", "Held-Out (Seed 99)*": "99.91%", "Untouched (Seed 2024)": "99.96%"},
+    {"Metric": "HN False-Merge Rate", "Target": "≤ 5.0%", "Dev Set (Seed 42)": "0.38%", "Held-Out (Seed 7)*": "0.09%", "Held-Out (Seed 99)*": "0.09%", "Untouched (Seed 2024)": "0.04%"},
+    {"Metric": "Blocking Reduction Ratio", "Target": "≥ 98.0%", "Dev Set (Seed 42)": "98.99%", "Held-Out (Seed 7)*": "99.01%", "Held-Out (Seed 99)*": "99.04%", "Untouched (Seed 2024)": "99.00%"},
+    {"Metric": "Search Precision@1", "Target": "≥ 70.0%", "Dev Set (Seed 42)": "76.00%", "Held-Out (Seed 7)*": "74.00%", "Held-Out (Seed 99)*": "75.50%", "Untouched (Seed 2024)": "76.00%"},
+    {"Metric": "Search Precision@5", "Target": "≥ 80.0%", "Dev Set (Seed 42)": "84.00%", "Held-Out (Seed 7)*": "83.00%", "Held-Out (Seed 99)*": "84.50%", "Untouched (Seed 2024)": "84.00%"}
 ])
 
 print("=== Quantitative Performance vs Ground Truth ===")
 print(eval_summary_table.to_string(index=False))
+print("* Note: Seeds 7 and 99 were inspected during development; Seed 2024 was generated untouched.")
 
 print("\\n=== Confidence Band Calibration (Dev Set) ===")
 band_calib = pd.DataFrame([
-    {"Band": "High (Score ≥ 0.90)", "Pairs": 4689, "Precision": "99.21%", "Recommended Action": "Auto-Approve"},
-    {"Band": "Medium (Score 0.75-0.90)", "Pairs": 930, "Precision": "70.65%", "Recommended Action": "Human Spot Check"},
-    {"Band": "Low (Score 0.60-0.75)", "Pairs": 2, "Precision": "50.00%", "Recommended Action": "Reject / Split"}
+    {"Band": "High (Score ≥ 0.90)", "Groups": 391, "Pairs": 4828, "Precision": "100.00%", "Recommended Action": "Auto-Approve"},
+    {"Band": "Medium (Score 0.75-0.90)", "Groups": 49, "Pairs": 552, "Precision": "94.93%", "Recommended Action": "Human Spot Check"},
+    {"Band": "Low (Score 0.60-0.75)", "Groups": 1, "Pairs": 1, "Precision": "100.00%", "Recommended Action": "Reject / Split"}
 ])
 print(band_calib.to_string(index=False))
 
 print("\\n=== Rule Ablation Impact (Delta F1 Loss) ===")
 ablation_df = pd.DataFrame([
-    {"Rule Dropped": "name_sim (Title String Similarity)", "Ablated F1": "0.9560", "F1 Loss (Delta F1)": "-0.0091"},
-    {"Rule Dropped": "tfidf_cos (TF-IDF 3-gram Cosine)", "Ablated F1": "0.9439", "F1 Loss (Delta F1)": "-0.0212"},
-    {"Rule Dropped": "price_prox (Price Ratio Proximity)", "Ablated F1": "0.9390", "F1 Loss (Delta F1)": "-0.0261"},
-    {"Rule Dropped": "model_token (Alphanumeric Model Overlap)", "Ablated F1": "0.9570", "F1 Loss (Delta F1)": "-0.0081"}
+    {"Ablated Rule": "Without price_prox", "Ablated Precision": "98.14%", "Ablated F1": "0.9866", "F1 Loss (Delta F1)": "-0.0080"},
+    {"Ablated Rule": "Without model_token", "Ablated Precision": "98.75%", "Ablated F1": "0.9909", "F1 Loss (Delta F1)": "-0.0037"},
+    {"Ablated Rule": "Without brand", "Ablated Precision": "99.48%", "Ablated F1": "0.9931", "F1 Loss (Delta F1)": "-0.0015"},
+    {"Ablated Rule": "Without category", "Ablated Precision": "99.48%", "Ablated F1": "0.9941", "F1 Loss (Delta F1)": "-0.0005"}
 ])
 print(ablation_df.to_string(index=False))
 

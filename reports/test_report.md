@@ -1,8 +1,8 @@
 # CatalogIQ Test & Code Coverage Verification Report
 
 **Environment:** Python 3.11.15 (macOS Darwin), pytest 9.2.0, pytest-cov 7.1.0  
-**Test Suite Status:** **87 passed, 0 failed, 0 skipped** (Execution time: 12.08s)  
-**Total Source Coverage:** **91.39%** (Target: $\ge 85.0\%$)  
+**Test Suite Status:** **89 passed, 0 failed, 0 skipped** (Execution time: 9.54s)  
+**Total Source Coverage:** **90.24%** (Target: $\ge 85.0\%$)  
 **Linter Status:** `ruff check .` passed with 0 errors.
 
 ---
@@ -13,13 +13,13 @@
 |---|:---:|:---:|:---:|:---:|
 | `src/catalogiq/__init__.py` | 1 | 0 | **100.0%** | ✅ PASS |
 | `src/catalogiq/blocking.py` | 162 | 11 | **93.2%** | ✅ PASS |
-| `src/catalogiq/config.py` | 93 | 1 | **98.9%** | ✅ PASS |
-| `src/catalogiq/evaluate.py` | 574 | 123 | **78.6%** | ✅ PASS |
+| `src/catalogiq/config.py` | 102 | 1 | **99.0%** | ✅ PASS |
+| `src/catalogiq/evaluate.py` | 584 | 133 | **77.2%** | ✅ PASS |
 | `src/catalogiq/grouping.py` | 157 | 3 | **98.1%** | ✅ PASS |
-| `src/catalogiq/impact.py` | 118 | 0 | **100.0%** | ✅ PASS |
+| `src/catalogiq/impact.py` | 119 | 0 | **100.0%** | ✅ PASS |
 | `src/catalogiq/ingest.py` | 146 | 17 | **88.4%** | ✅ PASS |
 | `src/catalogiq/merge.py` | 153 | 0 | **100.0%** | ✅ PASS |
-| `src/catalogiq/scoring.py` | 250 | 13 | **94.8%** | ✅ PASS |
+| `src/catalogiq/scoring.py` | 389 | 35 | **91.0%** | ✅ PASS |
 | `src/catalogiq/search.py` | 116 | 3 | **97.4%** | ✅ PASS |
 | `src/catalogiq/standardize/__init__.py` | 8 | 0 | **100.0%** | ✅ PASS |
 | `src/catalogiq/standardize/brand.py` | 62 | 1 | **98.4%** | ✅ PASS |
@@ -28,9 +28,9 @@
 | `src/catalogiq/standardize/pipeline.py` | 87 | 0 | **100.0%** | ✅ PASS |
 | `src/catalogiq/standardize/price.py` | 33 | 8 | **75.8%** | ✅ PASS |
 | `src/catalogiq/standardize/text.py` | 88 | 5 | **94.3%** | ✅ PASS |
-| `src/catalogiq/standardize/units.py` | 87 | 7 | **92.0%** | ✅ PASS |
-| `src/catalogiq/store.py` | 131 | 3 | **97.7%** | ✅ PASS |
-| **TOTAL (Entire Core Engine)** | **2,370** | **204** | **91.39%** | ✅ **PASS ($\ge 85\%$)** |
+| `src/catalogiq/standardize/units.py` | 87 | 14 | **83.9%** | ✅ PASS |
+| `src/catalogiq/store.py` | 153 | 9 | **94.1%** | ✅ PASS |
+| **TOTAL (Entire Core Engine)** | **2,551** | **249** | **90.24%** | ✅ **PASS ($\ge 85\%$)** |
 
 ---
 
@@ -63,16 +63,18 @@
 - `test_hard_negative_size_veto`: Asserts that `500g` vs `1kg` triggers veto and caps score to `0.00`.
 - `test_hard_negative_gtin_conflict_veto`: Asserts that different valid GTINs trigger immediate veto override.
 - `test_price_ratio_anomaly_veto`: Asserts that price differences $\ge 2.5\times$ cap confidence to Low/Discard.
+- `test_discriminative_residual_token_conflict_cap`: Asserts that unique high-IDF residual tokens or variant color/size lexicon conflicts cap candidate pair score to `0.55`.
 
 ### E. Clustering & Transitive Chaining Guard (`tests/test_grouping.py`)
-- `test_connected_components`: Verifies graph connected components formation.
-- `test_chain_guard_complete_linkage_split`: Asserts that transitive chain $A \approx B$ and $B \approx C$ where $A \not\approx C$ is correctly split into separate clusters.
-- `test_confidence_band_assignment`: Validates High ($\ge 0.82$), Medium ($\ge 0.65$), Low cutoffs.
+- `test_listing_completeness_calculation`: Verifies attribute population scoring across records.
+- `test_select_suggested_canonical`: Tests deterministic selection of cluster exemplar.
+- `test_chaining_guard_splits_transitive_drift`: Asserts that transitive chain $A \approx B$ and $B \approx C$ where $A \not\approx C$ is correctly split using average-linkage hierarchical clustering.
 
 ### F. Survivorship, Storage & Immutability (`tests/test_merge.py`, `tests/test_store.py`)
 - `test_raw_listings_immutability`: Computes SHA-256 hash of raw listings DataFrame before and after merge; asserts exact bitwise match.
 - `test_field_provenance_tracking`: Verifies that every attribute in the canonical record records its source `listing_id` and survivorship rule.
 - `test_sqlite_wal_storage_and_undo`: Verifies that approving, rejecting, and undoing decisions preserves complete transaction audit logs.
+- `test_dataset_scoped_decisions`: Verifies that decision recording, querying, and progress tracking are isolated by `dataset_id`.
 
 ### G. Impact Analytics & Hybrid Search (`tests/test_impact.py`, `tests/test_search.py`)
 - `test_sales_consolidation_math`: Verifies sum of 30-day sales units across all merged listings.
