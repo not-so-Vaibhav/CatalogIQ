@@ -1,7 +1,6 @@
 """Verify that notebooks/CatalogIQ_Colab.ipynb runs top-to-bottom without error."""
 
 import json
-import re
 from pathlib import Path
 
 NOTEBOOK_PATH = Path(__file__).resolve().parent.parent / "notebooks" / "CatalogIQ_Colab.ipynb"

@@ -32,8 +32,8 @@ def add_code(source: str):
 # -------------------------------------------------------------
 
 add_md("""# CatalogIQ — Product Catalogue Deduplication & Search System
-**DEVL Final Mini-Project (University Submission)**  
-**Rubric Focus:** Graded out of 25 marks — Problem Understanding (4), Implementation (10), Technical Knowledge (5), Testing/Results (3), Presentation/Viva (3).  
+**DEVL Final Mini-Project (University Submission)**
+**Rubric Focus:** Graded out of 25 marks — Problem Understanding (4), Implementation (10), Technical Knowledge (5), Testing/Results (3), Presentation/Viva (3).
 **Runtime:** Pure Python 3.11+ / Google Colab (Target runtime < 3 minutes, 100% self-contained, zero external APIs).
 
 CatalogIQ standardizes messy multi-seller product feeds, generates candidate duplicate groups using transparent weighted rules, enforces hard-negative vetoes (preventing same-brand variant false merges), preserves immutable original listing references, and reports empirical business impact.""")
@@ -115,7 +115,7 @@ diff_cols = ['listing_id', 'title', 'title_clean', 'brand', 'brand_std', 'qty_va
 sample_diff = df_std[diff_cols].head(5)
 sample_diff""")
 
-add_md("""## 4. Multi-Pass Candidate Pair Blocking ($O(N^2) \to O(N \log N)$)
+add_md("""## 4. Multi-Pass Candidate Pair Blocking ($O(N^2) \to O(N \\log N)$)
 Brute-force pairwise comparison on 2,385 listings requires ~2.84 million comparisons (and 50M on 10,000 listings).
 We employ a 4-pass multi-blocker:
 1. Valid GS1 GTIN barcode blocks
@@ -180,7 +180,7 @@ for idx, p in enumerate(demo_pairs[:3], 1):
         print(f"    - {r_name:<12}: {s_str}")""")
 
 add_md("""## 6. Chain-Guard Clustering & Candidate Duplicate Groups
-To prevent transitive chaining false merges ($A \approx B \approx C \implies A \approx C$), candidate pairs are partitioned into connected components and checked with complete-linkage agglomerative clustering and hard-negative vetoes.""")
+To prevent transitive chaining false merges ($A \approx B \approx C \\implies A \approx C$), candidate pairs are partitioned into connected components and checked with complete-linkage agglomerative clustering and hard-negative vetoes.""")
 
 add_code("""# Cell 7: Candidate Duplicate Group Formation
 from catalogiq.grouping import form_candidate_groups
@@ -285,7 +285,7 @@ for q in test_queries:
     else:
         print("  -> No matching products found.")""")
 
-add_md("""## 10. Quantitative Evaluation & Benchmark Results
+add_md(r"""## 10. Quantitative Evaluation & Benchmark Results
 Reporting quantitative evaluation metrics vs ground truth, including dev set (Seed 42) vs held-out sets (Seeds 7 and 99), confidence band calibration, and rule ablation loss ($\Delta F_1$).""")
 
 add_code("""# Cell 11: Quantitative Evaluation & Generalization Summary
