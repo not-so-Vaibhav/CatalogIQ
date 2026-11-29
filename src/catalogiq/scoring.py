@@ -530,13 +530,36 @@ def score_pair(
         d2 = c2.distinctive_tokens - c1.tokens_set
         if d1 and d2:
             fuzzy_ratio = cfg.residual_rule.fuzzy_typo_ratio
-            r1 = [t for t in d1 if not any(fuzz.ratio(t, tj) >= fuzzy_ratio for tj in c2.tokens)]
-            r2 = [t for t in d2 if not any(fuzz.ratio(t, ti) >= fuzzy_ratio for ti in c1.tokens)]
-            if r1 and r2:
-                variant_conflict = True
-                reasons_against.append(
-                    f"Distinctive residual tokens: {', '.join(sorted(r1))} vs {', '.join(sorted(r2))}"
-                )
+            r1 = []
+            for t in d1:
+                len_t = len(t)
+                is_typo = False
+                if len_t >= 4:
+                    for tj in c2.tokens:
+                        if abs(len_t - len(tj)) <= 2 and fuzz.ratio(t, tj) >= fuzzy_ratio:
+                            is_typo = True
+                            break
+                if not is_typo:
+                    r1.append(t)
+
+            if r1:
+                r2 = []
+                for t in d2:
+                    len_t = len(t)
+                    is_typo = False
+                    if len_t >= 4:
+                        for ti in c1.tokens:
+                            if abs(len_t - len(ti)) <= 2 and fuzz.ratio(t, ti) >= fuzzy_ratio:
+                                is_typo = True
+                                break
+                    if not is_typo:
+                        r2.append(t)
+
+                if r1 and r2:
+                    variant_conflict = True
+                    reasons_against.append(
+                        f"Distinctive residual tokens: {', '.join(sorted(r1))} vs {', '.join(sorted(r2))}"
+                    )
 
     if all_toks1 and all_toks2:
         intersection = all_toks1 & all_toks2
