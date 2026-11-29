@@ -132,23 +132,23 @@ def render_guided_tour():
         b_col1, b_col2, b_col3, b_col4 = st.columns([1, 1, 1.2, 1.2])
         with b_col1:
             if step > 1:
-                if st.button("← Previous Step", use_container_width=True, key=f"tour_prev_{step}"):
+                if st.button("← Previous Step", width="stretch", key=f"tour_prev_{step}"):
                     st.session_state["guided_tour_step"] = step - 1
                     target_page = tour_steps[step - 2][2]
                     st.switch_page(target_page)
         with b_col2:
             if step < 7:
-                if st.button("Next Step →", type="primary", use_container_width=True, key=f"tour_next_{step}"):
+                if st.button("Next Step →", type="primary", width="stretch", key=f"tour_next_{step}"):
                     st.session_state["guided_tour_step"] = step + 1
                     target_page = tour_steps[step][2]
                     st.switch_page(target_page)
             else:
-                if st.button("✓ Finish Tour", type="primary", use_container_width=True, key="tour_finish"):
+                if st.button("✓ Finish Tour", type="primary", width="stretch", key="tour_finish"):
                     st.session_state["guided_tour_active"] = False
                     st.toast("Viva Guided Tour completed!", icon="🎉")
                     st.rerun()
         with b_col4:
-            if st.button("✕ Exit Tour Mode", use_container_width=True, key="tour_exit"):
+            if st.button("✕ Exit Tour Mode", width="stretch", key="tour_exit"):
                 st.session_state["guided_tour_active"] = False
                 st.rerun()
 
@@ -686,8 +686,9 @@ def render_sidebar(active_page: str = "Home"):
             unsafe_allow_html=True,
         )
 
-        # Read actual decisions from SQLite
-        all_decisions = get_all_decisions()
+        # Read actual decisions from SQLite scoped to active dataset
+        dataset_id = st.session_state.get("dataset_id")
+        all_decisions = get_all_decisions(dataset_id=dataset_id)
         n_decisions = len(all_decisions)
         candidate_groups = st.session_state.get("candidate_groups") or []
         n_groups = len(candidate_groups) if candidate_groups else 438

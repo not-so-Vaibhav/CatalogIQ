@@ -212,6 +212,14 @@ code, pre, .font-mono, .code-pill {
     font-family: var(--font-mono) !important;
 }
 
+/* Responsive Side-by-Side Preservation for 1280x720 and 1366x768 */
+[data-testid="column"] {
+    min-width: 0 !important;
+}
+div[data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap !important;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
     width: 6px;

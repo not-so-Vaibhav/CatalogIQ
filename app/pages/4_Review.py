@@ -97,11 +97,12 @@ def bulk_approve_dialog(pending_high_groups):
 
     b_col1, b_col2 = st.columns([1, 1])
     with b_col1:
-        if st.button("Cancel", use_container_width=True):
+        if st.button("Cancel", width="stretch"):
             st.rerun()
     with b_col2:
-        if st.button("✓ Confirm Bulk Approve", type="primary", use_container_width=True):
+        if st.button("✓ Confirm Bulk Approve", type="primary", width="stretch"):
             merged_records = []
+            dataset_id = st.session_state.get("dataset_id", "default")
             for g in pending_high_groups:
                 record_decision(
                     group_id=g.group_id,
@@ -111,6 +112,7 @@ def bulk_approve_dialog(pending_high_groups):
                     canonical_id=g.suggested_canonical_id,
                     notes="Bulk approved via High-Confidence wizard",
                     actor="human_analyst_bulk",
+                    dataset_id=dataset_id,
                 )
                 m_recs = [id_to_listing[lid] for lid in g.member_listing_ids if lid in id_to_listing]
                 if m_recs:
@@ -127,7 +129,11 @@ def bulk_approve_dialog(pending_high_groups):
 # =====================================================================
 # Main Split-Screen Layout
 # =====================================================================
-col_queue, col_detail = st.columns([1.1, 2.3], gap="medium")
+def _reset_queue_page():
+    st.session_state["q_page_input"] = 1
+
+
+col_queue, col_detail = st.columns([0.9, 2.5], gap="small")
 
 # -------------------------------------------------------------
 # LEFT COLUMN: Virtualized Queue & Filters
@@ -139,9 +145,24 @@ with col_queue:
             unsafe_allow_html=True,
         )
 
-        q_band = st.selectbox("Band Filter", ["All Bands", "High", "Medium", "Low"], key="q_band")
-        q_status = st.selectbox("Status Filter", ["Pending Review", "Approved", "Rejected", "All Statuses"], key="q_status")
-        q_search = st.text_input("Filter by ID / Title", placeholder="e.g. GRP-0001, Tata...", key="q_search")
+        q_band = st.selectbox(
+            "Band Filter",
+            ["All Bands", "High", "Medium", "Low"],
+            key="q_band",
+            on_change=_reset_queue_page,
+        )
+        q_status = st.selectbox(
+            "Status Filter",
+            ["Pending Review", "Approved", "Rejected", "All Statuses"],
+            key="q_status",
+            on_change=_reset_queue_page,
+        )
+        q_search = st.text_input(
+            "Filter by ID / Title",
+            placeholder="e.g. GRP-0001, Tata...",
+            key="q_search",
+            on_change=_reset_queue_page,
+        )
 
         # Filter queue
         queue_items = []
@@ -190,7 +211,7 @@ with col_queue:
         # Bulk button
         pending_high = [g for g in groups if g.band == "High" and g.group_id not in decisions_map]
         if len(pending_high) > 0:
-            if st.button(f"⚡ Approve All High ({len(pending_high)})", type="primary", use_container_width=True):
+            if st.button(f"⚡ Approve All High ({len(pending_high)})", type="primary", width="stretch"):
                 bulk_approve_dialog(pending_high)
 
     # Queue Listing Pagination
@@ -240,7 +261,7 @@ with col_queue:
                         unsafe_allow_html=True,
                     )
                 with qc_btn:
-                    if st.button("Inspect", key=f"q_sel_{g.group_id}", type="primary" if is_active else "secondary", use_container_width=True):
+                    if st.button("Inspect", key=f"q_sel_{g.group_id}", type="primary" if is_active else "secondary", width="stretch"):
                         st.session_state["selected_group_id"] = g.group_id
                         st.rerun()
 
@@ -296,9 +317,10 @@ with col_detail:
 
         # Action Buttons Row
         act1, act2, act3, act4 = st.columns([1.5, 1.4, 1.0, 1.0])
+        dataset_id = st.session_state.get("dataset_id", "default")
 
         with act1:
-            if st.button("✓ Approve Merge", type="primary", use_container_width=True, key=f"appr_{gid}"):
+            if st.button("✓ Approve Merge", type="primary", width="stretch", key=f"appr_{gid}"):
                 notes = st.session_state.get(f"notes_{gid}", "")
                 chosen_can = st.session_state.get(f"chosen_can_{gid}", active_group.suggested_canonical_id)
                 record_decision(
@@ -309,6 +331,7 @@ with col_detail:
                     canonical_id=chosen_can,
                     notes=notes,
                     actor="human_analyst",
+                    dataset_id=dataset_id,
                 )
                 # Persist merged canonical product into SQLite
                 can_rec = merge_group(member_records, group_id=gid)
@@ -322,7 +345,7 @@ with col_detail:
                 st.rerun()
 
         with act2:
-            if st.button("✕ Reject Duplicate", use_container_width=True, key=f"rej_{gid}"):
+            if st.button("✕ Reject Duplicate", width="stretch", key=f"rej_{gid}"):
                 notes = st.session_state.get(f"notes_{gid}", "")
                 record_decision(
                     group_id=gid,
@@ -331,6 +354,7 @@ with col_detail:
                     member_ids=active_member_lids,
                     notes=notes,
                     actor="human_analyst",
+                    dataset_id=dataset_id,
                 )
                 st.toast(f"Group {gid} rejected. Marked as non-duplicate.", icon="✕")
                 # Advance to next group
@@ -341,7 +365,7 @@ with col_detail:
                 st.rerun()
 
         with act3:
-            if st.button("↷ Skip", use_container_width=True, key=f"skip_{gid}"):
+            if st.button("↷ Skip", width="stretch", key=f"skip_{gid}"):
                 all_gids = [g.group_id for g in queue_items]
                 cur_idx = all_gids.index(gid) if gid in all_gids else 0
                 if cur_idx + 1 < len(all_gids):
@@ -349,8 +373,8 @@ with col_detail:
                 st.rerun()
 
         with act4:
-            if st.button("↩ Undo", use_container_width=True, key=f"undo_{gid}", help="Revert the decision made on this group"):
-                res = undo_decision(gid)
+            if st.button("↩ Undo", width="stretch", key=f"undo_{gid}", help="Revert the decision made on this group"):
+                res = undo_decision(gid, dataset_id=dataset_id)
                 if res:
                     st.toast(f"Reverted decision for {gid} back to previous state.", icon="↩")
                 else:
@@ -381,37 +405,38 @@ with col_detail:
             if len(vals) > 1:
                 diff_keys[attr] = True
 
-    # Render Member Listings Grid (2 columns or 3 columns based on member count)
-    n_cols = min(3, max(2, len(member_records)))
-    grid_cols = st.columns(n_cols)
-
+    # Render Member Listings Grid (always paired 2 columns side-by-side for 1280x720/1366x768 stability)
+    n_cols = 2
     chosen_canonical_id = st.session_state.get(f"chosen_can_{gid}", active_group.suggested_canonical_id)
 
-    for idx, rec in enumerate(member_records):
-        lid = str(rec.get("listing_id"))
-        with grid_cols[idx % n_cols]:
-            with st.container(border=True):
-                # Member controls
-                mc1, mc2 = st.columns([1.2, 1])
-                with mc1:
-                    is_canon = (lid == chosen_canonical_id)
-                    if st.checkbox("Set Canonical", value=is_canon, key=f"chk_{gid}_{lid}"):
-                        st.session_state[f"chosen_can_{gid}"] = lid
-                with mc2:
-                    if len(member_records) > 2:
-                        if st.button("✕ Remove", key=f"rem_{gid}_{lid}", help="Remove false positive from this group"):
-                            if removed_key not in st.session_state:
-                                st.session_state[removed_key] = set()
-                            st.session_state[removed_key].add(lid)
-                            st.rerun()
+    for row_start in range(0, len(member_records), n_cols):
+        row_recs = member_records[row_start : row_start + n_cols]
+        grid_cols = st.columns(n_cols)
+        for c_idx, rec in enumerate(row_recs):
+            lid = str(rec.get("listing_id"))
+            with grid_cols[c_idx]:
+                with st.container(border=True):
+                    # Member controls
+                    mc1, mc2 = st.columns([1.2, 1])
+                    with mc1:
+                        is_canon = (lid == chosen_canonical_id)
+                        if st.checkbox("Set Canonical", value=is_canon, key=f"chk_{gid}_{lid}"):
+                            st.session_state[f"chosen_can_{gid}"] = lid
+                    with mc2:
+                        if len(member_records) > 2:
+                            if st.button("✕ Remove", key=f"rem_{gid}_{lid}", help="Remove false positive from this group"):
+                                if removed_key not in st.session_state:
+                                    st.session_state[removed_key] = set()
+                                st.session_state[removed_key].add(lid)
+                                st.rerun()
 
-                # Render Listing Card
-                listing_card(
-                    listing=rec,
-                    highlight_diff=diff_keys,
-                    is_canonical=(lid == chosen_canonical_id),
-                    badge_label="★ Suggested Canonical" if lid == active_group.suggested_canonical_id else None,
-                )
+                    # Render Listing Card
+                    listing_card(
+                        listing=rec,
+                        highlight_diff=diff_keys,
+                        is_canonical=(lid == chosen_canonical_id),
+                        badge_label="★ Suggested Canonical" if lid == active_group.suggested_canonical_id else None,
+                    )
 
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 

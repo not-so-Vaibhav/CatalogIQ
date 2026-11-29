@@ -22,6 +22,10 @@ def init_session_state():
     if "dataset_name" not in st.session_state:
         st.session_state["dataset_name"] = "Dev Set (Seed 42)"
 
+    if "dataset_id" not in st.session_state:
+        import uuid
+        st.session_state["dataset_id"] = f"run_{uuid.uuid4().hex[:8]}"
+
     if "df_raw" not in st.session_state:
         default_raw = root / "data" / "raw" / "listings.csv"
         if default_raw.exists():
@@ -86,9 +90,10 @@ def load_candidate_groups_if_needed():
 
 
 def get_active_decisions_map():
-    """Return dictionary of group_id -> decision from SQLite."""
+    """Return dictionary of group_id -> decision from SQLite scoped to active dataset."""
     from catalogiq.store import get_all_decisions
-    decisions = get_all_decisions()
+    dataset_id = st.session_state.get("dataset_id")
+    decisions = get_all_decisions(dataset_id=dataset_id)
     return {d["group_id"]: d for d in decisions}
 
 

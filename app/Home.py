@@ -116,8 +116,9 @@ st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 b1, b2, b3 = st.columns([1.3, 1.0, 1.0])
 
 with b1:
-    if st.button("⚡ Generate Demo Data (Seed 42)", type="primary", use_container_width=True):
+    if st.button("⚡ Generate Demo Data (Seed 42)", type="primary", width="stretch"):
         with st.spinner("Generating 2,385 synthetic listings with known ground truth..."):
+            import uuid
             root = get_project_root()
             df_listings, df_gt, df_meta = generate_dataset(
                 num_products=600, num_sellers=10, seed=42, output_dir=root / "data" / "raw"
@@ -129,13 +130,15 @@ with b1:
             st.session_state["df_meta"] = df_meta
             st.session_state["df_std"] = df_std
             st.session_state["dataset_name"] = "Dev Set (Seed 42)"
+            st.session_state["dataset_id"] = f"seed42_{uuid.uuid4().hex[:6]}"
             st.session_state["candidate_groups"] = None
             load_candidate_groups_if_needed()
             st.toast("Generated 2,385 raw listings and ground truth!", icon="✓")
             st.rerun()
 
 with b2:
-    if st.button("📁 Load Small Sample", use_container_width=True):
+    if st.button("📁 Load Small Sample", width="stretch"):
+        import uuid
         root = get_project_root()
         sample_path = root / "data" / "sample" / "listings_small.csv"
         if sample_path.exists():
@@ -143,13 +146,14 @@ with b2:
             st.session_state["df_raw"] = df_sample
             st.session_state["df_std"] = standardize_dataframe(df_sample)
             st.session_state["dataset_name"] = "Sample Fixture"
+            st.session_state["dataset_id"] = f"sample_{uuid.uuid4().hex[:6]}"
             st.session_state["candidate_groups"] = None
             load_candidate_groups_if_needed()
             st.toast("Loaded small sample fixture!", icon="✓")
             st.rerun()
 
 with b3:
-    if st.button("🧭 Start Guided Tour", use_container_width=True):
+    if st.button("🧭 Start Guided Tour", width="stretch"):
         st.session_state["guided_tour_active"] = True
         st.session_state["guided_tour_step"] = 1
         st.toast("Guided Tour initialized! Starting at Step 1.", icon="🚀")
@@ -212,6 +216,6 @@ if df_raw is not None:
     preview_cols = [c for c in ["listing_id", "title", "brand", "category", "gtin", "price_inr", "units_sold_30d", "seller_name"] if c in df_raw.columns]
     st.dataframe(
         df_raw[preview_cols].head(6),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )

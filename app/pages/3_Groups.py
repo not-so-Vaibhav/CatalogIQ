@@ -211,7 +211,7 @@ if view_mode == "Dense Table View":
         )
     with btn_pick_col:
         st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-        if st.button("⚖️ Review Group", type="primary", use_container_width=True):
+        if st.button("⚖️ Review Group", type="primary", width="stretch"):
             st.session_state["selected_group_id"] = selected_gid
             st.switch_page("pages/4_Review.py")
 
@@ -257,7 +257,7 @@ else:
                 with c_chip_col:
                     confidence_chip(g.avg_score, g.band)
                 with btn_rev_col:
-                    if st.button("Review →", key=f"btn_{g.group_id}", type="primary", use_container_width=True):
+                    if st.button("Review →", key=f"btn_{g.group_id}", type="primary", width="stretch"):
                         st.session_state["selected_group_id"] = g.group_id
                         st.switch_page("pages/4_Review.py")
 

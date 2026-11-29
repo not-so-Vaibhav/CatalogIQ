@@ -259,3 +259,21 @@ def test_clear_decisions(temp_db: Path):
     assert len(get_audit_trail(db_path=temp_db)) == 0
     assert len(get_merged_products(db_path=temp_db)) == 0
 
+
+def test_dataset_scoped_decisions(temp_db: Path):
+    """Test decisions scoped to dataset_id ensure fresh datasets start with 0 reviewed."""
+    record_decision(
+        group_id="GRP-RUN1",
+        status="approved",
+        decision_type="approve",
+        member_ids=["L-1", "L-2"],
+        dataset_id="run_1",
+        db_path=temp_db,
+    )
+    # Querying run_1 should see 1 decision
+    assert len(get_all_decisions(dataset_id="run_1", db_path=temp_db)) == 1
+
+    # Querying a new untouched run_2 should see 0 decisions
+    assert len(get_all_decisions(dataset_id="run_2", db_path=temp_db)) == 0
+
+

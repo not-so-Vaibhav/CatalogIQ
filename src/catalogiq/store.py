@@ -1,7 +1,7 @@
 """SQLite decision storage, audit logging, and reversible undo engine for CatalogIQ.
 
 Guarantees thread-safe connections per call, WAL mode, transactional consistency,
-and full state tracking for human-in-the-loop decisions.
+dataset/run-scoped decisions, and full state tracking for human-in-the-loop decisions.
 """
 
 import json
@@ -52,19 +52,22 @@ def init_db(db_path: Optional[Path] = None) -> None:
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS decisions (
-                group_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                dataset_id TEXT NOT NULL DEFAULT 'default',
                 status TEXT NOT NULL,          -- 'approved', 'rejected', 'partial', 'pending'
                 decision_type TEXT NOT NULL,   -- 'approve', 'reject', 'split', 'edit'
                 canonical_id TEXT,             -- chosen canonical listing_id
                 member_ids TEXT NOT NULL,      -- JSON array of listing_ids
                 notes TEXT,
                 created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (dataset_id, group_id)
             );
 
             CREATE TABLE IF NOT EXISTS audit_log (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 event_id TEXT NOT NULL UNIQUE,
+                dataset_id TEXT NOT NULL DEFAULT 'default',
                 timestamp TEXT NOT NULL,
                 action TEXT NOT NULL,          -- 'APPROVE_GROUP', 'REJECT_GROUP', 'SPLIT_GROUP', 'EDIT_GROUP', 'UNDO_DECISION', 'RESET'
                 group_id TEXT NOT NULL,
@@ -96,10 +99,22 @@ def init_db(db_path: Optional[Path] = None) -> None:
             );
 
             CREATE INDEX IF NOT EXISTS idx_audit_group ON audit_log(group_id);
+            CREATE INDEX IF NOT EXISTS idx_audit_dataset ON audit_log(dataset_id);
             CREATE INDEX IF NOT EXISTS idx_audit_timestamp ON audit_log(timestamp);
             CREATE INDEX IF NOT EXISTS idx_decisions_status ON decisions(status);
+            CREATE INDEX IF NOT EXISTS idx_decisions_dataset ON decisions(dataset_id);
             """
         )
+
+        # Migration safety: ensure dataset_id exists if opened on legacy db
+        try:
+            conn.execute("ALTER TABLE decisions ADD COLUMN dataset_id TEXT DEFAULT 'default';")
+        except Exception:
+            pass
+        try:
+            conn.execute("ALTER TABLE audit_log ADD COLUMN dataset_id TEXT DEFAULT 'default';")
+        except Exception:
+            pass
 
 
 def record_decision(
@@ -110,6 +125,7 @@ def record_decision(
     canonical_id: Optional[str] = None,
     notes: Optional[str] = None,
     actor: str = "human_analyst",
+    dataset_id: str = "default",
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Save an approval, rejection, or edit decision and log to audit trail."""
@@ -120,20 +136,26 @@ def record_decision(
     with get_connection(db_path) as conn:
         # 1. Fetch previous state for audit log & undo
         cur = conn.execute(
-            "SELECT group_id, status, decision_type, canonical_id, member_ids, notes FROM decisions WHERE group_id = ?",
-            (group_id,),
+            """
+            SELECT group_id, dataset_id, status, decision_type, canonical_id, member_ids, notes
+            FROM decisions WHERE group_id = ? AND dataset_id = ?
+            """,
+            (group_id, dataset_id),
         )
         row = cur.fetchone()
         prev_state = dict(row) if row else None
         if prev_state and isinstance(prev_state.get("member_ids"), str):
             prev_state["member_ids"] = json.loads(prev_state["member_ids"])
 
-        # 2. Upsert decision
+        # 2. Upsert decision scoped to dataset_id
         conn.execute(
             """
-            INSERT INTO decisions (group_id, status, decision_type, canonical_id, member_ids, notes, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(group_id) DO UPDATE SET
+            INSERT INTO decisions (
+                group_id, dataset_id, status, decision_type, canonical_id,
+                member_ids, notes, created_at, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(dataset_id, group_id) DO UPDATE SET
                 status = excluded.status,
                 decision_type = excluded.decision_type,
                 canonical_id = excluded.canonical_id,
@@ -143,6 +165,7 @@ def record_decision(
             """,
             (
                 group_id,
+                dataset_id,
                 status,
                 decision_type,
                 canonical_id,
@@ -155,6 +178,7 @@ def record_decision(
 
         new_state = {
             "group_id": group_id,
+            "dataset_id": dataset_id,
             "status": status,
             "decision_type": decision_type,
             "canonical_id": canonical_id,
@@ -174,29 +198,44 @@ def record_decision(
 
         conn.execute(
             """
-            INSERT INTO audit_log (event_id, timestamp, action, group_id, actor, previous_state, new_state, details)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO audit_log (
+                event_id, dataset_id, timestamp, action, group_id,
+                actor, previous_state, new_state, details
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 event_id,
+                dataset_id,
                 now_iso,
                 action,
                 group_id,
                 actor,
                 json.dumps(prev_state) if prev_state else None,
                 json.dumps(new_state),
-                f"Action {action} performed on group {group_id} by {actor}.",
+                f"Action {action} performed on group {group_id} by {actor} in dataset {dataset_id}.",
             ),
         )
 
     return new_state
 
 
-def get_decision(group_id: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
-    """Retrieve decision record for a group."""
+def get_decision(
+    group_id: str,
+    dataset_id: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> Optional[Dict[str, Any]]:
+    """Retrieve decision record for a group, optionally scoped to a dataset."""
     init_db(db_path)
     with get_connection(db_path) as conn:
-        cur = conn.execute("SELECT * FROM decisions WHERE group_id = ?", (group_id,))
+        if dataset_id:
+            cur = conn.execute(
+                "SELECT * FROM decisions WHERE group_id = ? AND dataset_id = ?",
+                (group_id, dataset_id),
+            )
+        else:
+            cur = conn.execute("SELECT * FROM decisions WHERE group_id = ?", (group_id,))
+
         row = cur.fetchone()
         if not row:
             return None
@@ -205,11 +244,21 @@ def get_decision(group_id: str, db_path: Optional[Path] = None) -> Optional[Dict
         return d
 
 
-def get_all_decisions(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
-    """Retrieve all decisions stored in the database."""
+def get_all_decisions(
+    dataset_id: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> List[Dict[str, Any]]:
+    """Retrieve all decisions stored in the database, optionally scoped to a dataset."""
     init_db(db_path)
     with get_connection(db_path) as conn:
-        cur = conn.execute("SELECT * FROM decisions ORDER BY updated_at DESC")
+        if dataset_id:
+            cur = conn.execute(
+                "SELECT * FROM decisions WHERE dataset_id = ? ORDER BY updated_at DESC",
+                (dataset_id,),
+            )
+        else:
+            cur = conn.execute("SELECT * FROM decisions ORDER BY updated_at DESC")
+
         decisions = []
         for r in cur.fetchall():
             d = dict(r)
@@ -220,6 +269,7 @@ def get_all_decisions(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
 
 def undo_decision(
     group_id: str,
+    dataset_id: Optional[str] = None,
     actor: str = "human_analyst",
     db_path: Optional[Path] = None,
 ) -> bool:
@@ -232,22 +282,30 @@ def undo_decision(
 
     with get_connection(db_path) as conn:
         # Check current decision
-        cur = conn.execute("SELECT * FROM decisions WHERE group_id = ?", (group_id,))
+        if dataset_id:
+            cur = conn.execute(
+                "SELECT * FROM decisions WHERE group_id = ? AND dataset_id = ?",
+                (group_id, dataset_id),
+            )
+        else:
+            cur = conn.execute("SELECT * FROM decisions WHERE group_id = ?", (group_id,))
+
         curr_row = cur.fetchone()
         if not curr_row:
             return False
 
         curr_state = dict(curr_row)
         curr_state["member_ids"] = json.loads(curr_state["member_ids"])
+        active_dataset = curr_state.get("dataset_id", dataset_id or "default")
 
         # Find latest audit log for this group with previous_state
         cur_audit = conn.execute(
             """
             SELECT previous_state FROM audit_log
-            WHERE group_id = ? AND action != 'UNDO_DECISION'
+            WHERE group_id = ? AND dataset_id = ? AND action != 'UNDO_DECISION'
             ORDER BY id DESC LIMIT 1
             """,
-            (group_id,),
+            (group_id, active_dataset),
         )
         audit_row = cur_audit.fetchone()
 
@@ -257,7 +315,7 @@ def undo_decision(
                 """
                 UPDATE decisions
                 SET status = ?, decision_type = ?, canonical_id = ?, member_ids = ?, notes = ?, updated_at = ?
-                WHERE group_id = ?
+                WHERE group_id = ? AND dataset_id = ?
                 """,
                 (
                     prev["status"],
@@ -267,23 +325,30 @@ def undo_decision(
                     prev.get("notes", ""),
                     now_iso,
                     group_id,
+                    active_dataset,
                 ),
             )
             reverted_to = prev
         else:
-            # No prior decision: delete decision completely to restore pending status
-            conn.execute("DELETE FROM decisions WHERE group_id = ?", (group_id,))
+            conn.execute(
+                "DELETE FROM decisions WHERE group_id = ? AND dataset_id = ?",
+                (group_id, active_dataset),
+            )
             reverted_to = None
 
         # Log undo event
         event_id = str(uuid.uuid4())
         conn.execute(
             """
-            INSERT INTO audit_log (event_id, timestamp, action, group_id, actor, previous_state, new_state, details)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO audit_log (
+                event_id, dataset_id, timestamp, action, group_id,
+                actor, previous_state, new_state, details
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 event_id,
+                active_dataset,
                 now_iso,
                 "UNDO_DECISION",
                 group_id,
@@ -299,16 +364,27 @@ def undo_decision(
 
 def get_audit_trail(
     group_id: Optional[str] = None,
+    dataset_id: Optional[str] = None,
     limit: int = 100,
     db_path: Optional[Path] = None,
 ) -> List[Dict[str, Any]]:
     """Retrieve chronologically ordered audit events."""
     init_db(db_path)
     with get_connection(db_path) as conn:
-        if group_id:
+        if group_id and dataset_id:
+            cur = conn.execute(
+                "SELECT * FROM audit_log WHERE group_id = ? AND dataset_id = ? ORDER BY id DESC LIMIT ?",
+                (group_id, dataset_id, limit),
+            )
+        elif group_id:
             cur = conn.execute(
                 "SELECT * FROM audit_log WHERE group_id = ? ORDER BY id DESC LIMIT ?",
                 (group_id, limit),
+            )
+        elif dataset_id:
+            cur = conn.execute(
+                "SELECT * FROM audit_log WHERE dataset_id = ? ORDER BY id DESC LIMIT ?",
+                (dataset_id, limit),
             )
         else:
             cur = conn.execute(
@@ -380,11 +456,17 @@ def get_merged_products(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
         return prods
 
 
-def clear_decisions(db_path: Optional[Path] = None) -> None:
-    """Clear all stored decisions and audit logs."""
+def clear_decisions(
+    dataset_id: Optional[str] = None,
+    db_path: Optional[Path] = None,
+) -> None:
+    """Clear stored decisions and audit logs, optionally scoped to a dataset."""
     init_db(db_path)
     with get_connection(db_path) as conn:
-        conn.execute("DELETE FROM decisions;")
-        conn.execute("DELETE FROM audit_log;")
-        conn.execute("DELETE FROM merged_products;")
-
+        if dataset_id:
+            conn.execute("DELETE FROM decisions WHERE dataset_id = ?", (dataset_id,))
+            conn.execute("DELETE FROM audit_log WHERE dataset_id = ?", (dataset_id,))
+        else:
+            conn.execute("DELETE FROM decisions;")
+            conn.execute("DELETE FROM audit_log;")
+            conn.execute("DELETE FROM merged_products;")

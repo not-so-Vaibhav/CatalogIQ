@@ -71,7 +71,7 @@ default_weights = {
 # 1. Reset Action
 r_col1, r_col2 = st.columns([3, 1])
 with r_col2:
-    if st.button("↺ Reset All Sliders to Defaults", use_container_width=True):
+    if st.button("↺ Reset All Sliders to Defaults", width="stretch"):
         for k, v in default_weights.items():
             st.session_state[f"slider_{k}"] = v
         st.session_state["slider_high_thresh"] = cfg.bands.high

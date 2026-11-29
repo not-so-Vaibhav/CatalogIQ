@@ -96,7 +96,7 @@ demo_queries = [
 cols_demo = st.columns(len(demo_queries))
 for i, dq in enumerate(demo_queries):
     with cols_demo[i]:
-        if st.button(dq, key=f"demo_q_{i}", use_container_width=True):
+        if st.button(dq, key=f"demo_q_{i}", width="stretch"):
             st.session_state["search_main_input"] = dq
             st.rerun()
 
@@ -255,4 +255,4 @@ for res in display_results:
                         "Barcode": s_rec.get("gtin", "None"),
                     }
                 )
-            st.dataframe(pd.DataFrame(source_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(source_rows), width="stretch", hide_index=True)
