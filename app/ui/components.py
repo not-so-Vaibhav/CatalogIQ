@@ -320,7 +320,7 @@ def listing_card(
     """Render a clean product listing card with amber highlight on differing attributes."""
     lid = listing.get("listing_id", "")
     title = listing.get("title_clean") or listing.get("title", "")
-    
+
     # Helper to clean pandas NaN/None/Float string artifacts
     def _clean_val(v: Any, fallback: str = "—") -> str:
         if v is None or pd.isna(v):
