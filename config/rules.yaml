@@ -18,3 +18,59 @@ bands: {high: 0.90, medium: 0.75, low: 0.60}
 grouping: {chain_min_pair_score: 0.55, max_group_size: 20}
 blocking: {knn_k: 10, ngram_range: [3, 5], prefix_tokens: 2}
 search: {w_tfidf: 0.6, w_fuzzy: 0.4}
+variant_lexicon:
+  colors:
+    - black
+    - white
+    - blue
+    - red
+    - green
+    - silver
+    - gold
+    - grey
+    - gray
+    - yellow
+    - pink
+    - purple
+    - orange
+    - brown
+    - midnight
+    - starlight
+    - space
+    - titanium
+    - navy
+    - bronze
+    - cream
+    - beige
+    - maroon
+    - violet
+    - teal
+    - cyan
+    - olive
+    - charcoal
+    - platinum
+    - rose
+    - amber
+    - coral
+    - mint
+    - lavender
+    - dark
+    - light
+  sizes:
+    - xs
+    - s
+    - m
+    - l
+    - xl
+    - xxl
+    - xxxl
+    - 2xl
+    - 3xl
+    - small
+    - medium
+    - large
+residual_rule:
+  enabled: true
+  idf_threshold: 4.0
+  fuzzy_typo_ratio: 80.0
+

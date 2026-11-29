@@ -72,6 +72,17 @@ class SearchConfig(BaseModel):
     w_fuzzy: float = Field(0.4, ge=0.0, le=1.0)
 
 
+class VariantLexiconConfig(BaseModel):
+    colors: List[str] = Field(default_factory=list)
+    sizes: List[str] = Field(default_factory=list)
+
+
+class ResidualRuleConfig(BaseModel):
+    enabled: bool = True
+    idf_threshold: float = Field(4.0, ge=1.0)
+    fuzzy_typo_ratio: float = Field(80.0, ge=50.0, le=100.0)
+
+
 class RulesConfig(BaseModel):
     seed: int = 42
     weights: WeightsConfig = Field(default_factory=WeightsConfig)
@@ -81,6 +92,8 @@ class RulesConfig(BaseModel):
     grouping: GroupingConfig = Field(default_factory=GroupingConfig)
     blocking: BlockingConfig = Field(default_factory=BlockingConfig)
     search: SearchConfig = Field(default_factory=SearchConfig)
+    variant_lexicon: VariantLexiconConfig = Field(default_factory=VariantLexiconConfig)
+    residual_rule: ResidualRuleConfig = Field(default_factory=ResidualRuleConfig)
 
 
 class BrandEntry(BaseModel):

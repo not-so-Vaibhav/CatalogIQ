@@ -186,3 +186,29 @@ def test_scoring_symmetry(base_listing):
     assert score_ab.base_score == score_ba.base_score
     assert score_ab.vetoed == score_ba.vetoed
     assert score_ab.band == score_ba.band
+
+
+def test_discriminative_residual_token_conflict_cap():
+    """Verify differing residual tokens (e.g. Midnight vs Starlight) cap score at <= 0.55."""
+    item1 = {
+        "listing_id": "L1",
+        "title_clean": "apple iphone 13 midnight",
+        "brand_std": "Apple",
+        "category_std": "Electronics > Smartphones",
+        "gtin_std": None,
+        "gtin_status": "missing",
+        "total_qty_base": None,
+        "base_unit": None,
+        "price_inr": 59999.0,
+        "model_tokens": "iphone,13",
+        "variant_tokens": "",
+    }
+    item2 = dict(item1)
+    item2["listing_id"] = "L2"
+    item2["title_clean"] = "apple iphone 13 starlight"
+
+    res = score_pair(item1, item2)
+    assert res.final_score <= 0.55
+    assert res.band in ("Low", "Discard")
+    assert any("Distinctive residual tokens" in r for r in res.reasons_against)
+
