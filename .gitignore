@@ -1,0 +1,39 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing & Linting caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Python packaging
+*.egg-info/
+dist/
+build/
+*.egg
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# SQLite temp files
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Streamlit run cache / secrets
+.streamlit/secrets.toml
+
+# Scratch files
+scratch/

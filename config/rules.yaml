@@ -1,0 +1,20 @@
+# All tunables live here. Logic must read from this file.
+seed: 42
+weights:
+  name_sim: 0.30
+  tfidf_cos: 0.15
+  brand: 0.15
+  quantity: 0.15
+  model_token: 0.10
+  category: 0.05
+  price_prox: 0.10
+overrides:
+  gtin_match_floor: 0.97
+  quantity_tolerance_pct: 2.0
+  variant_conflict_cap: 0.55
+  brand_conflict_cap: 0.50
+price_tolerance_ratio: 0.25
+bands: {high: 0.90, medium: 0.75, low: 0.60}
+grouping: {chain_min_pair_score: 0.55, max_group_size: 20}
+blocking: {knn_k: 10, ngram_range: [3, 5], prefix_tokens: 2}
+search: {w_tfidf: 0.6, w_fuzzy: 0.4}

@@ -1,0 +1,65 @@
+# Unit normalization rules, regex patterns, and multipliers to base units (g, ml, pc)
+base_units:
+  mass: "g"
+  volume: "ml"
+  count: "pc"
+
+fractions:
+  "½": 0.5
+  "¼": 0.25
+  "¾": 0.75
+  "1/2": 0.5
+  "1/4": 0.25
+  "3/4": 0.75
+  "1/3": 0.333
+  "2/3": 0.667
+
+unit_aliases:
+  # Mass -> base: g
+  "g": {base: "g", factor: 1.0}
+  "gm": {base: "g", factor: 1.0}
+  "gms": {base: "g", factor: 1.0}
+  "gram": {base: "g", factor: 1.0}
+  "grams": {base: "g", factor: 1.0}
+  "kg": {base: "g", factor: 1000.0}
+  "kgs": {base: "g", factor: 1000.0}
+  "kilo": {base: "g", factor: 1000.0}
+  "kilogram": {base: "g", factor: 1000.0}
+  "kilograms": {base: "g", factor: 1000.0}
+  "mg": {base: "g", factor: 0.001}
+  "mgs": {base: "g", factor: 0.001}
+  "oz": {base: "g", factor: 28.3495}
+  "lb": {base: "g", factor: 453.592}
+  "lbs": {base: "g", factor: 453.592}
+
+  # Volume -> base: ml
+  "ml": {base: "ml", factor: 1.0}
+  "mls": {base: "ml", factor: 1.0}
+  "millilitre": {base: "ml", factor: 1.0}
+  "millilitres": {base: "ml", factor: 1.0}
+  "milliliter": {base: "ml", factor: 1.0}
+  "milliliters": {base: "ml", factor: 1.0}
+  "l": {base: "ml", factor: 1000.0}
+  "lt": {base: "ml", factor: 1000.0}
+  "ltr": {base: "ml", factor: 1000.0}
+  "ltrs": {base: "ml", factor: 1000.0}
+  "litre": {base: "ml", factor: 1000.0}
+  "litres": {base: "ml", factor: 1000.0}
+  "liter": {base: "ml", factor: 1000.0}
+  "liters": {base: "ml", factor: 1000.0}
+
+  # Count -> base: pc
+  "pc": {base: "pc", factor: 1.0}
+  "pcs": {base: "pc", factor: 1.0}
+  "piece": {base: "pc", factor: 1.0}
+  "pieces": {base: "pc", factor: 1.0}
+  "count": {base: "pc", factor: 1.0}
+  "ct": {base: "pc", factor: 1.0}
+  "unit": {base: "pc", factor: 1.0}
+  "units": {base: "pc", factor: 1.0}
+  "tablet": {base: "pc", factor: 1.0}
+  "tablets": {base: "pc", factor: 1.0}
+  "capsule": {base: "pc", factor: 1.0}
+  "capsules": {base: "pc", factor: 1.0}
+  "sachet": {base: "pc", factor: 1.0}
+  "sachets": {base: "pc", factor: 1.0}

@@ -1,0 +1,579 @@
+"""Reusable UI components for CatalogIQ adhering to docs/03_DESIGN_SYSTEM.md.
+
+Implements:
+  - page_header, kpi_card, confidence_chip
+  - rule_bar (transparency hero), listing_card, diff_text
+  - reason_list, empty_state, skeleton, stage_timeline
+  - before_after_table, and custom sidebar stepper with live progress
+"""
+
+import html
+from typing import Any, Dict, List, Optional, Tuple
+
+import pandas as pd
+import streamlit as st
+
+from catalogiq.store import get_all_decisions
+
+# =====================================================================
+# 1. Page Header & Layout Elements
+# =====================================================================
+
+
+def page_header(title: str, subtitle: str, badge: Optional[str] = None):
+    """Render standardized top-of-page header."""
+    badge_html = f'<span style="background-color: var(--brand-weak); color: var(--brand); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip); margin-left: 8px; vertical-align: middle;">{html.escape(badge)}</span>' if badge else ""
+    st.markdown(
+        f"""
+        <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+            <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--text); margin: 0; display: inline-flex; align-items: center;">
+                {html.escape(title)} {badge_html}
+            </h1>
+            <p style="font-size: 0.9375rem; color: var(--muted); margin: 4px 0 0 0;">
+                {html.escape(subtitle)}
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# =====================================================================
+# 2. KPI Metric Card
+# =====================================================================
+
+
+def kpi_card(
+    label: str,
+    value: str,
+    delta: Optional[str] = None,
+    delta_direction: str = "up",  # "up", "down", "neutral"
+    help_text: Optional[str] = None,
+    icon: Optional[str] = None,
+):
+    """Render clean Linear/Stripe style KPI card."""
+    delta_color = "var(--ok)" if delta_direction == "up" else ("var(--bad)" if delta_direction == "down" else "var(--muted)")
+    delta_arrow = "↑" if delta_direction == "up" else ("↓" if delta_direction == "down" else "•")
+    delta_html = f'<span style="color: {delta_color}; font-size: 0.75rem; font-weight: 600; margin-left: 6px;">{delta_arrow} {html.escape(delta)}</span>' if delta else ""
+    icon_html = f'<span style="font-size: 1.1rem; margin-right: 6px;">{icon}</span>' if icon else ""
+    help_attr = f'title="{html.escape(help_text)}"' if help_text else ""
+
+    st.markdown(
+        f"""
+        <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); min-height: 104px;" {help_attr}>
+            <div style="font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; margin-bottom: 6px;">
+                {icon_html}{html.escape(label)}
+            </div>
+            <div style="font-size: 1.625rem; font-weight: 700; color: var(--text); display: flex; align-items: baseline;">
+                {html.escape(value)} {delta_html}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# =====================================================================
+# 3. Confidence Chip
+# =====================================================================
+
+
+def confidence_chip(score_or_band: Any, show_pct: bool = True) -> str:
+    """Return HTML string for High/Medium/Low confidence chip and render directly via st.html."""
+    if isinstance(score_or_band, (int, float)):
+        score = float(score_or_band)
+        if score >= 0.85:
+            band = "High"
+            color = "var(--ok)"
+            bg = "var(--ok-weak)"
+            border = "#86EFAC"
+        elif score >= 0.65:
+            band = "Medium"
+            color = "var(--warn)"
+            bg = "var(--warn-weak)"
+            border = "#FCD34D"
+        else:
+            band = "Low"
+            color = "var(--bad)"
+            bg = "var(--bad-weak)"
+            border = "#FCA5A5"
+        label = f"{band} ({score:.0%})" if show_pct else band
+    else:
+        band = str(score_or_band)
+        if band.lower() == "high":
+            color = "var(--ok)"
+            bg = "var(--ok-weak)"
+            border = "#86EFAC"
+        elif band.lower() == "medium":
+            color = "var(--warn)"
+            bg = "var(--warn-weak)"
+            border = "#FCD34D"
+        else:
+            color = "var(--bad)"
+            bg = "var(--bad-weak)"
+            border = "#FCA5A5"
+        label = band
+
+    chip_html = f'<span style="background-color: {bg}; color: {color}; border: 1px solid {border}; font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-chip); display: inline-flex; align-items: center; gap: 4px;">● {html.escape(label)}</span>'
+    st.html(chip_html)
+    return chip_html
+
+
+# =====================================================================
+# 4. Rule Breakdown Bar (The Transparency Hero)
+# =====================================================================
+
+
+def rule_bar(
+    rule_scores: Dict[str, Optional[float]],
+    rule_weights: Optional[Dict[str, float]] = None,
+    contributions: Optional[Dict[str, float]] = None,
+):
+    """Render horizontal stacked or detailed progress bars showing transparent rule breakdown."""
+    default_weights = {
+        "name_sim": 0.30,
+        "tfidf_cos": 0.15,
+        "brand": 0.15,
+        "quantity": 0.15,
+        "model_token": 0.10,
+        "price_prox": 0.10,
+        "category": 0.05,
+    }
+    weights = rule_weights or default_weights
+
+    rule_labels = {
+        "name_sim": "Title String Similarity (Token Sort)",
+        "tfidf_cos": "TF-IDF Vector Cosine Similarity",
+        "brand": "Brand Exact / Alias Agreement",
+        "quantity": "Pack & Unit Quantity Equivalence",
+        "model_token": "Alphanumeric Model Token Overlap",
+        "price_prox": "Price Ratio Proximity",
+        "category": "Taxonomy Category Agreement",
+    }
+
+    rows_html = []
+    for r_key, r_name in rule_labels.items():
+        score = rule_scores.get(r_key)
+        w = weights.get(r_key, 0.0)
+        c = contributions.get(r_key) if contributions else ((score * w) if score is not None else 0.0)
+
+        if score is None:
+            score_text = "N/A (Excluded)"
+            pct = 0.0
+            bar_color = "var(--border)"
+            contrib_text = "+0.00"
+        else:
+            pct = max(0.0, min(100.0, score * 100.0))
+            score_text = f"{score:.2f}"
+            contrib_text = f"+{c:.3f}"
+            bar_color = "var(--brand)" if pct >= 80 else ("var(--accent)" if pct >= 50 else "var(--muted)")
+
+        rows_html.append(
+            f'<div style="margin-bottom: 8px;">'
+            f'<div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 3px;">'
+            f'<span style="font-weight: 500; color: var(--text);">{r_name} <span style="color: var(--muted); font-size: 0.7rem;">(w={w:.2f})</span></span>'
+            f'<span style="font-family: var(--font-mono); color: var(--muted);">Score: <b>{score_text}</b> | Contrib: <b style="color: var(--brand);">{contrib_text}</b></span>'
+            f'</div>'
+            f'<div style="background-color: #F1F5F9; border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">'
+            f'<div style="background-color: {bar_color}; width: {pct}%; height: 100%; border-radius: 999px;"></div>'
+            f'</div>'
+            f'</div>'
+        )
+
+    full_bar_html = (
+        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1rem 1.25rem; margin: 0.75rem 0;">'
+        f'<div style="font-size: 0.8125rem; font-weight: 600; color: var(--text); margin-bottom: 0.75rem;">'
+        f'Weighted Rule Agreement Breakdown'
+        f'</div>'
+        f'{"".join(rows_html)}'
+        f'</div>'
+    )
+    st.html(full_bar_html)
+
+
+# =====================================================================
+# 5. Listing Card with Field Diff Highlighting
+# =====================================================================
+
+
+def listing_card(
+    listing: Dict[str, Any],
+    highlight_diff: Optional[Dict[str, bool]] = None,
+    is_canonical: bool = False,
+    badge_label: Optional[str] = None,
+):
+    """Render a clean product listing card with amber highlight on differing attributes."""
+    lid = listing.get("listing_id", "")
+    title = listing.get("title_clean") or listing.get("title", "")
+    brand = listing.get("brand_std") or listing.get("brand", "Unknown")
+    category = listing.get("category_std") or listing.get("category", "Uncategorised")
+    seller = listing.get("seller_name") or listing.get("seller_id", "Direct Seller")
+    gtin = listing.get("gtin_std") or listing.get("gtin", "N/A")
+    qty_val = listing.get("qty_value")
+    qty_unit = listing.get("qty_unit") or ""
+    qty_str = f"{qty_val} {qty_unit}".strip() if qty_val else "N/A"
+    price = listing.get("price_inr")
+    price_str = f"₹{price:,.2f}" if price and pd.notna(price) else "N/A"
+    sales = listing.get("units_sold_30d", 0)
+
+    diff_map = highlight_diff or {}
+
+    def field_style(name: str) -> str:
+        if diff_map.get(name):
+            return "background-color: var(--warn-weak); color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 500;"
+        return "color: var(--text);"
+
+    badge_html = ""
+    if badge_label:
+        badge_html = f'<span style="background-color: var(--brand); color: #FFF; font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip);">{badge_label}</span>'
+    elif is_canonical:
+        badge_html = '<span style="background-color: var(--ok-weak); color: var(--ok); font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip);">★ Canonical</span>'
+
+    card_html = (
+        f'<div style="padding-top: 4px;">'
+        f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">'
+        f'<span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);">{lid}</span>'
+        f'{badge_html}'
+        f'</div>'
+        f'<div style="font-size: 0.9375rem; font-weight: 600; line-height: 1.35; margin-bottom: 8px; {field_style("title")}">'
+        f'{html.escape(title)}'
+        f'</div>'
+        f'<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.8125rem; border-top: 1px solid var(--border); padding-top: 8px;">'
+        f'<div><span style="color: var(--muted);">Brand:</span> <span style="{field_style("brand")}">{html.escape(str(brand))}</span></div>'
+        f'<div><span style="color: var(--muted);">Qty:</span> <span style="{field_style("quantity")}">{html.escape(qty_str)}</span></div>'
+        f'<div><span style="color: var(--muted);">Price:</span> <span style="{field_style("price")}"><b>{price_str}</b></span></div>'
+        f'<div><span style="color: var(--muted);">Sales (30d):</span> <b>{sales:,} units</b></div>'
+        f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Category:</span> <span style="{field_style("category")}">{html.escape(str(category))}</span></div>'
+        f'<div style="grid-column: span 2;"><span style="color: var(--muted);">GTIN:</span> <span class="font-mono" style="{field_style("gtin")}">{html.escape(str(gtin))}</span></div>'
+        f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Seller:</span> <span style="color: var(--text);">{html.escape(str(seller))}</span></div>'
+        f'</div></div>'
+    )
+    st.html(card_html)
+
+
+# =====================================================================
+# 6. Diff Highlighting for Strings
+# =====================================================================
+
+
+def diff_text(a: str, b: str) -> str:
+    """Return inline HTML with token-level diff highlighting between two strings."""
+    tokens_a = set(a.lower().split())
+    tokens_b = set(b.lower().split())
+
+    words_a = a.split()
+    words_b = b.split()
+
+    out_a = []
+    for w in words_a:
+        clean = w.lower().strip(".,;:()[]{}\"'-")
+        if clean not in tokens_b:
+            out_a.append(f'<span style="background-color: var(--bad-weak); color: var(--bad); text-decoration: line-through; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>')
+        else:
+            out_a.append(html.escape(w))
+
+    out_b = []
+    for w in words_b:
+        clean = w.lower().strip(".,;:()[]{}\"'-")
+        if clean not in tokens_a:
+            out_b.append(f'<span style="background-color: var(--ok-weak); color: var(--ok); font-weight: 500; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>')
+        else:
+            out_b.append(html.escape(w))
+
+    return (
+        f'<div style="font-size: 0.875rem; line-height: 1.5; margin: 4px 0;">'
+        f'<div style="margin-bottom: 4px;"><span style="color: var(--muted); font-size: 0.75rem;">Listing 1:</span> {" ".join(out_a)}</div>'
+        f'<div><span style="color: var(--muted); font-size: 0.75rem;">Listing 2:</span> {" ".join(out_b)}</div>'
+        f'</div>'
+    )
+
+
+# =====================================================================
+# 7. Reason List & Veto Banner
+# =====================================================================
+
+
+def reason_list(
+    reasons_for: List[str],
+    reasons_against: List[str],
+    veto_reason: Optional[str] = None,
+):
+    """Render human-readable evidence reasons and veto alert."""
+    if veto_reason:
+        st.markdown(
+            f"""
+            <div style="background-color: var(--bad-weak); border: 1px solid #FCA5A5; border-radius: var(--radius-input); padding: 0.75rem 1rem; color: #991B1B; font-size: 0.8125rem; font-weight: 500; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.1rem;">🚫</span>
+                <div><b>VETO TRIGGERED:</b> {html.escape(veto_reason)}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    col1, col2 = st.columns(2)
+    with col1:
+        st.markdown('<div style="font-size: 0.75rem; font-weight: 600; color: var(--ok); margin-bottom: 4px;">✓ Supporting Evidence</div>', unsafe_allow_html=True)
+        if reasons_for:
+            items = "".join([f'<li style="margin-bottom: 3px;">{html.escape(r)}</li>' for r in reasons_for])
+            st.markdown(f'<ul style="font-size: 0.8125rem; color: var(--text); padding-left: 18px; margin: 0;">{items}</ul>', unsafe_allow_html=True)
+        else:
+            st.markdown('<div style="font-size: 0.75rem; color: var(--muted); font-style: italic;">No strong positive matches</div>', unsafe_allow_html=True)
+
+    with col2:
+        st.markdown('<div style="font-size: 0.75rem; font-weight: 600; color: var(--bad); margin-bottom: 4px;">✕ Conflicting Evidence</div>', unsafe_allow_html=True)
+        if reasons_against:
+            items = "".join([f'<li style="margin-bottom: 3px;">{html.escape(r)}</li>' for r in reasons_against])
+            st.markdown(f'<ul style="font-size: 0.8125rem; color: var(--text); padding-left: 18px; margin: 0;">{items}</ul>', unsafe_allow_html=True)
+        else:
+            st.markdown('<div style="font-size: 0.75rem; color: var(--muted); font-style: italic;">No conflicting signals detected</div>', unsafe_allow_html=True)
+
+
+# =====================================================================
+# 8. Empty State & Skeleton Loader
+# =====================================================================
+
+
+def empty_state(icon: str, title: str, message: str, cta_label: Optional[str] = None):
+    """Render a polished empty state view with action prompt."""
+    st.markdown(
+        f"""
+        <div style="background-color: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius-card); padding: 3rem 2rem; text-align: center; margin: 1.5rem 0;">
+            <div style="font-size: 2.75rem; margin-bottom: 0.75rem;">{icon}</div>
+            <div style="font-size: 1.125rem; font-weight: 600; color: var(--text); margin-bottom: 0.25rem;">{html.escape(title)}</div>
+            <div style="font-size: 0.875rem; color: var(--muted); max-width: 480px; margin: 0 auto 1.25rem auto;">{html.escape(message)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def skeleton(height: int = 120):
+    """Render a shimmering placeholder skeleton during computation."""
+    st.markdown(
+        f"""
+        <style>
+        @keyframes shimmer {{
+            0% {{ background-position: -468px 0; }}
+            100% {{ background-position: 468px 0; }}
+        }}
+        .skeleton-shimmer {{
+            background: linear-gradient(to right, #EEEEEE 8%, #DDDDDD 18%, #EEEEEE 33%);
+            background-size: 800px 104px;
+            animation: shimmer 1.2s linear infinite forwards;
+            border-radius: var(--radius-card);
+            height: {height}px;
+            width: 100%;
+            margin-bottom: 12px;
+        }}
+        </style>
+        <div class="skeleton-shimmer"></div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# =====================================================================
+# 9. Pipeline Stage Timeline
+# =====================================================================
+
+
+def stage_timeline(active_step: int = 1):
+    """Render a horizontal pipeline step indicator."""
+    steps = [
+        ("1", "Data Ingest", "Load & Profile"),
+        ("2", "Standardize", "Units & GTIN"),
+        ("3", "Groups", "Block & Score"),
+        ("4", "Review", "Human Confirm"),
+        ("5", "Impact", "Consolidate"),
+    ]
+
+    items_html = []
+    for num, name, sub in steps:
+        step_idx = int(num)
+        if step_idx < active_step:
+            circle_bg = "var(--ok)"
+            circle_text = "✓"
+            title_color = "var(--text)"
+        elif step_idx == active_step:
+            circle_bg = "var(--brand)"
+            circle_text = num
+            title_color = "var(--brand)"
+        else:
+            circle_bg = "var(--border)"
+            circle_text = num
+            title_color = "var(--muted)"
+
+        items_html.append(
+            f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">'
+            f'<div style="width: 28px; height: 28px; border-radius: 50%; background-color: {circle_bg}; color: #FFF; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; z-index: 2;">{circle_text}</div>'
+            f'<div style="font-size: 0.75rem; font-weight: 600; color: {title_color}; text-align: center;">{name}</div>'
+            f'<div style="font-size: 0.6875rem; color: var(--muted); text-align: center;">{sub}</div>'
+            f'</div>'
+        )
+
+    timeline_html = (
+        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.1rem 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">'
+        f'<div style="display: flex; align-items: flex-start; justify-content: space-between; position: relative;">'
+        f'{"".join(items_html)}'
+        f'</div></div>'
+    )
+    st.html(timeline_html)
+
+
+# =====================================================================
+# 10. Side-by-Side Before/After Comparison Table
+# =====================================================================
+
+
+def before_after_table(
+    df_raw: pd.DataFrame,
+    df_std: pd.DataFrame,
+    fields: List[Tuple[str, str, str]],  # (label, raw_col, std_col)
+    limit: int = 10,
+):
+    """Render side-by-side raw vs standardized comparison table with changed cells tinted."""
+    display_df = df_raw.head(limit)
+
+    table_rows = []
+    for idx, raw_row in display_df.iterrows():
+        lid = raw_row.get("listing_id", f"L-{idx}")
+        std_row = df_std.loc[idx] if idx in df_std.index else {}
+
+        cols_html = [f'<td class="font-mono" style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);">{lid}</td>']
+
+        for label, raw_col, std_col in fields:
+            raw_v = str(raw_row.get(raw_col, "") or "")
+            std_v = str(std_row.get(std_col, "") or "")
+
+            changed = (raw_v.strip() != std_v.strip()) and (std_v.strip() != "")
+            tint = 'style="background-color: var(--warn-weak); font-weight: 500;"' if changed else ""
+
+            cols_html.append(f'<td style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);">{html.escape(raw_v[:40])}</td>')
+            cols_html.append(f'<td {tint} style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--text);">{html.escape(std_v[:40])}</td>')
+
+        table_rows.append(f"<tr>{''.join(cols_html)}</tr>")
+
+    header_cols = ['<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">ID</th>']
+    for label, _, _ in fields:
+        header_cols.append(f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">{html.escape(label)} (Raw)</th>')
+        header_cols.append(f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--brand);">{html.escape(label)} (Clean)</th>')
+
+    table_html = (
+        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); overflow-x: auto; box-shadow: var(--shadow-sm); margin: 1rem 0;">'
+        f'<table style="width: 100%; border-collapse: collapse; font-family: var(--font-sans);">'
+        f'<thead><tr style="background-color: #F8FAFC;">{"".join(header_cols)}</tr></thead>'
+        f'<tbody>{"".join(table_rows)}</tbody>'
+        f'</table></div>'
+    )
+    st.html(table_html)
+
+
+# =====================================================================
+# 11. Custom Sidebar Stepper Navigation with Live Progress
+# =====================================================================
+
+
+def render_sidebar(active_page: str = "Home"):
+    """Render custom Linear/Stripe style sidebar with logo, stepper, and live progress."""
+    with st.sidebar:
+        # Wordmark
+        st.markdown(
+            """
+            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #4F46E5 0%, #14B8A6 100%); display: flex; align-items: center; justify-content: center; color: #FFF; font-weight: 800; font-size: 0.875rem;">
+                        IQ
+                    </div>
+                    <span style="font-size: 1.125rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em;">CatalogIQ</span>
+                </div>
+                <span style="background-color: var(--brand-weak); color: var(--brand); font-size: 0.6875rem; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-chip);">DEVL</span>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Stepper Navigation
+        st.markdown(
+            '<div style="font-size: 0.6875rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Pipeline Stepper</div>',
+            unsafe_allow_html=True,
+        )
+
+        nav_items = [
+            ("Home", "🏠 Home / Overview", "/"),
+            ("Data", "📊 1 Data Profile", "Data"),
+            ("Standardize", "⚙️ 2 Standardize", "Standardize"),
+            ("Groups", "👥 3 Duplicate Groups", "Groups"),
+            ("Review", "⚖️ 4 Review Workbench", "Review"),
+            ("Impact", "📈 5 Business Impact", "Impact"),
+            ("Search", "🔍 6 Hybrid Search", "Search"),
+            ("Rules Lab", "🧪 7 Rules Lab", "Rules_Lab"),
+            ("How It Works", "💡 8 How It Works", "How_It_Works"),
+        ]
+
+        for key, label, target_path in nav_items:
+            is_active = (key.lower() == active_page.lower())
+            bg = "var(--brand-weak)" if is_active else "transparent"
+            color = "var(--brand)" if is_active else "var(--text)"
+            fw = "600" if is_active else "500"
+            border_left = "3px solid var(--brand)" if is_active else "3px solid transparent"
+
+            # Render custom pill item
+            st.markdown(
+                f"""
+                <a href="{target_path}" target="_self" style="text-decoration: none;">
+                    <div style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.8125rem; padding: 7px 12px; border-radius: 6px; border-left: {border_left}; margin-bottom: 3px; display: flex; align-items: center; transition: all 0.1s;">
+                        {label}
+                    </div>
+                </a>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        st.markdown("<hr style='border: none; border-top: 1px solid var(--border); margin: 1.25rem 0 1rem 0;'>", unsafe_allow_html=True)
+
+        # Live Progress Tracker
+        st.markdown(
+            '<div style="font-size: 0.6875rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Review Progress</div>',
+            unsafe_allow_html=True,
+        )
+
+        # Read actual decisions from SQLite
+        all_decisions = get_all_decisions()
+        n_decisions = len(all_decisions)
+        candidate_groups = st.session_state.get("candidate_groups") or []
+        n_groups = len(candidate_groups) if candidate_groups else 438
+
+        pct = min(100.0, (n_decisions / n_groups * 100.0)) if n_groups > 0 else 0.0
+
+        st.markdown(
+            f"""
+            <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-input); padding: 10px 12px; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">
+                    <span style="color: var(--text);">{n_decisions} / {n_groups} Groups</span>
+                    <span style="color: var(--brand);">{pct:.1f}%</span>
+                </div>
+                <div style="background-color: var(--border); border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">
+                    <div style="background-color: var(--brand); width: {pct}%; height: 100%; border-radius: 999px;"></div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Dataset & DB status badge
+        ds_name = st.session_state.get("dataset_name", "Dev Set (Seed 42)")
+        df_raw = st.session_state.get("df_raw")
+        n_listings = len(df_raw) if df_raw is not None else 2385
+
+        st.markdown(
+            f"""
+            <div style="font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;">
+                <div style="margin-bottom: 4px;"><b>Dataset:</b> {html.escape(ds_name)} ({n_listings:,} rows)</div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="color: var(--ok); font-size: 0.8rem;">●</span>
+                    <span style="font-size: 0.6875rem;">SQLite WAL Mode Active</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )

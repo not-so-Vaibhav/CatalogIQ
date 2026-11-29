@@ -1,0 +1,154 @@
+# Canonical 2-level category taxonomy and synonym mappings
+taxonomy:
+  Electronics:
+    - Smartphones
+    - Headphones
+    - Smartwatches
+  Grocery:
+    - Snacks
+    - Beverages
+    - Staples
+    - Dairy
+  Personal Care:
+    - Skincare
+    - Haircare
+    - Oral Care
+  Home & Kitchen:
+    - Appliances
+    - Cookware
+  Fashion:
+    - Footwear
+    - Apparel
+
+synonyms:
+  # Electronics > Smartphones
+  "smartphones": "Electronics > Smartphones"
+  "smartphone": "Electronics > Smartphones"
+  "smart phones": "Electronics > Smartphones"
+  "smart phone": "Electronics > Smartphones"
+  "mobile phones": "Electronics > Smartphones"
+  "mobile phone": "Electronics > Smartphones"
+  "mobiles": "Electronics > Smartphones"
+  "mobile": "Electronics > Smartphones"
+  "mobiles & tablets": "Electronics > Smartphones"
+  "electronics/phones": "Electronics > Smartphones"
+  "phones": "Electronics > Smartphones"
+  "phone": "Electronics > Smartphones"
+  "cellular phones": "Electronics > Smartphones"
+
+  # Electronics > Headphones
+  "headphones": "Electronics > Headphones"
+  "headphone": "Electronics > Headphones"
+  "head phones": "Electronics > Headphones"
+  "earphones": "Electronics > Headphones"
+  "earphone": "Electronics > Headphones"
+  "ear phones": "Electronics > Headphones"
+  "audio & sound": "Electronics > Headphones"
+  "bluetooth headphones": "Electronics > Headphones"
+  "wireless earbuds": "Electronics > Headphones"
+  "earbuds": "Electronics > Headphones"
+  "tws": "Electronics > Headphones"
+  "headsets": "Electronics > Headphones"
+
+  # Electronics > Smartwatches
+  "smartwatches": "Electronics > Smartwatches"
+  "smartwatch": "Electronics > Smartwatches"
+  "smart watches": "Electronics > Smartwatches"
+  "smart watch": "Electronics > Smartwatches"
+  "wearables": "Electronics > Smartwatches"
+  "smart bands": "Electronics > Smartwatches"
+  "fitness trackers": "Electronics > Smartwatches"
+  "fitness band": "Electronics > Smartwatches"
+
+  # Grocery > Snacks
+  "snacks": "Grocery > Snacks"
+  "snacks & packaged food": "Grocery > Snacks"
+  "instant food": "Grocery > Snacks"
+  "noodles": "Grocery > Snacks"
+  "biscuits & cookies": "Grocery > Snacks"
+  "biscuits": "Grocery > Snacks"
+  "namkeen": "Grocery > Snacks"
+  "chips & crisps": "Grocery > Snacks"
+
+  # Grocery > Beverages
+  "beverages": "Grocery > Beverages"
+  "tea & coffee": "Grocery > Beverages"
+  "tea": "Grocery > Beverages"
+  "coffee": "Grocery > Beverages"
+  "juices & drinks": "Grocery > Beverages"
+  "juices": "Grocery > Beverages"
+  "cold drinks": "Grocery > Beverages"
+
+  # Grocery > Staples
+  "staples": "Grocery > Staples"
+  "grains & flour": "Grocery > Staples"
+  "atta & flours": "Grocery > Staples"
+  "atta": "Grocery > Staples"
+  "chakki atta": "Grocery > Staples"
+  "flour": "Grocery > Staples"
+  "rice": "Grocery > Staples"
+  "dals & pulses": "Grocery > Staples"
+  "dal": "Grocery > Staples"
+  "cooking oils": "Grocery > Staples"
+  "cooking oil": "Grocery > Staples"
+  "edible oil": "Grocery > Staples"
+
+  # Grocery > Dairy
+  "dairy": "Grocery > Dairy"
+  "dairy & eggs": "Grocery > Dairy"
+  "milk & butter": "Grocery > Dairy"
+  "ghee & butter": "Grocery > Dairy"
+  "cheese & paneer": "Grocery > Dairy"
+
+  # Personal Care > Skincare
+  "skincare": "Personal Care > Skincare"
+  "skin care": "Personal Care > Skincare"
+  "body lotion": "Personal Care > Skincare"
+  "face wash": "Personal Care > Skincare"
+  "moisturizer": "Personal Care > Skincare"
+  "soaps & body wash": "Personal Care > Skincare"
+
+  # Personal Care > Haircare
+  "haircare": "Personal Care > Haircare"
+  "hair care": "Personal Care > Haircare"
+  "shampoo": "Personal Care > Haircare"
+  "conditioner": "Personal Care > Haircare"
+  "hair oil": "Personal Care > Haircare"
+
+  # Personal Care > Oral Care
+  "oral care": "Personal Care > Oral Care"
+  "dental care": "Personal Care > Oral Care"
+  "toothpaste": "Personal Care > Oral Care"
+  "toothbrush": "Personal Care > Oral Care"
+  "mouthwash": "Personal Care > Oral Care"
+
+  # Home & Kitchen > Appliances
+  "appliances": "Home & Kitchen > Appliances"
+  "kitchen appliances": "Home & Kitchen > Appliances"
+  "small appliances": "Home & Kitchen > Appliances"
+  "mixer grinders": "Home & Kitchen > Appliances"
+  "electric kettles": "Home & Kitchen > Appliances"
+  "cooktops": "Home & Kitchen > Appliances"
+
+  # Home & Kitchen > Cookware
+  "cookware": "Home & Kitchen > Cookware"
+  "pots & pans": "Home & Kitchen > Cookware"
+  "pressure cookers": "Home & Kitchen > Cookware"
+  "cookware sets": "Home & Kitchen > Cookware"
+  "frying pan": "Home & Kitchen > Cookware"
+
+  # Fashion > Footwear
+  "footwear": "Fashion > Footwear"
+  "shoes": "Fashion > Footwear"
+  "sneakers": "Fashion > Footwear"
+  "running shoes": "Fashion > Footwear"
+  "formal shoes": "Fashion > Footwear"
+  "sandals & slippers": "Fashion > Footwear"
+
+  # Fashion > Apparel
+  "apparel": "Fashion > Apparel"
+  "clothing": "Fashion > Apparel"
+  "t-shirts": "Fashion > Apparel"
+  "shirts": "Fashion > Apparel"
+  "jeans": "Fashion > Apparel"
+  "trousers": "Fashion > Apparel"

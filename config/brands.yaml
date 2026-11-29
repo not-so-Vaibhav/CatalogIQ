@@ -1,0 +1,140 @@
+# Canonical brand directory and common alias mappings for Indian marketplace
+brands:
+  # Electronics
+  Samsung:
+    aliases: ["samsung", "samsng", "sam sung", "samsumg"]
+    category_hint: "Electronics"
+  boAt:
+    aliases: ["boat", "boat lifestyle", "bo-at"]
+    category_hint: "Electronics"
+  Noise:
+    aliases: ["noise", "gonoise", "noisefit", "noyse"]
+    category_hint: "Electronics"
+  Apple:
+    aliases: ["apple", "appl", "iphone", "apple inc"]
+    category_hint: "Electronics"
+  OnePlus:
+    aliases: ["oneplus", "one plus", "1+", "one-plus"]
+    category_hint: "Electronics"
+  Realme:
+    aliases: ["realme", "real me", "real-me"]
+    category_hint: "Electronics"
+  Xiaomi:
+    aliases: ["xiaomi", "redmi", "mi", "xiao mi"]
+    category_hint: "Electronics"
+  Sony:
+    aliases: ["sony", "soni"]
+    category_hint: "Electronics"
+  JBL:
+    aliases: ["jbl", "jbl audio", "harman jbl"]
+    category_hint: "Electronics"
+  Fire-Boltt:
+    aliases: ["fire-boltt", "fireboltt", "fire boltt", "boltt"]
+    category_hint: "Electronics"
+
+  # Grocery
+  Maggi:
+    aliases: ["maggi", "maggie", "magi", "nestle maggi"]
+    category_hint: "Grocery"
+  Amul:
+    aliases: ["amul", "anul", "amul dairy", "gcpmf amul"]
+    category_hint: "Grocery"
+  Tata Tea:
+    aliases: ["tata tea", "tata", "tata premium", "tata gold", "tata tea premium"]
+    category_hint: "Grocery"
+  Aashirvaad:
+    aliases: ["aashirvaad", "aashirwad", "ashirwad", "ashirvaad", "itc aashirvaad"]
+    category_hint: "Grocery"
+  Fortune:
+    aliases: ["fortune", "adani fortune", "fortune oil"]
+    category_hint: "Grocery"
+  Parle:
+    aliases: ["parle", "parle-g", "parle g"]
+    category_hint: "Grocery"
+  Britannia:
+    aliases: ["britannia", "britania", "britania industries"]
+    category_hint: "Grocery"
+  Nescafe:
+    aliases: ["nescafe", "nescafé", "nestle nescafe"]
+    category_hint: "Grocery"
+  Haldiram's:
+    aliases: ["haldiram's", "haldirams", "haldiram", "haldiram foods"]
+    category_hint: "Grocery"
+  Saffola:
+    aliases: ["saffola", "marico saffola", "saffola gold"]
+    category_hint: "Grocery"
+
+  # Personal Care
+  Dove:
+    aliases: ["dove", "unilever dove"]
+    category_hint: "Personal Care"
+  Colgate:
+    aliases: ["colgate", "colgat", "colgate palmolive", "colgate-palmolive"]
+    category_hint: "Personal Care"
+  Dettol:
+    aliases: ["dettol", "detol", "reckitt dettol"]
+    category_hint: "Personal Care"
+  Nivea:
+    aliases: ["nivea", "niveya", "nivea men"]
+    category_hint: "Personal Care"
+  Himalaya:
+    aliases: ["himalaya", "himalaya herbals", "himalaya wellness"]
+    category_hint: "Personal Care"
+  Head & Shoulders:
+    aliases: ["head & shoulders", "head and shoulders", "h&s", "head & shoulder"]
+    category_hint: "Personal Care"
+  Pears:
+    aliases: ["pears", "pears pure & gentle", "pears soap"]
+    category_hint: "Personal Care"
+  Clinic Plus:
+    aliases: ["clinic plus", "clinic+", "clinic plus shampoo"]
+    category_hint: "Personal Care"
+  Lifebuoy:
+    aliases: ["lifebuoy", "lifeboy"]
+    category_hint: "Personal Care"
+
+  # Home & Kitchen
+  Prestige:
+    aliases: ["prestige", "ttk prestige"]
+    category_hint: "Home & Kitchen"
+  Pigeon:
+    aliases: ["pigeon", "pigeon appliances", "stovekraft pigeon"]
+    category_hint: "Home & Kitchen"
+  Hawkins:
+    aliases: ["hawkins", "hawkins cookers"]
+    category_hint: "Home & Kitchen"
+  Milton:
+    aliases: ["milton", "milton homeware", "hamilton milton"]
+    category_hint: "Home & Kitchen"
+  Bajaj:
+    aliases: ["bajaj", "bajaj electricals"]
+    category_hint: "Home & Kitchen"
+  Philips:
+    aliases: ["philips", "philips domestic", "philips india"]
+    category_hint: "Home & Kitchen"
+  Butterfly:
+    aliases: ["butterfly", "butterfly gandhimathi"]
+    category_hint: "Home & Kitchen"
+
+  # Fashion
+  Puma:
+    aliases: ["puma", "pumma"]
+    category_hint: "Fashion"
+  Nike:
+    aliases: ["nike", "niky"]
+    category_hint: "Fashion"
+  Adidas:
+    aliases: ["adidas", "addidas", "adidaas"]
+    category_hint: "Fashion"
+  Woodland:
+    aliases: ["woodland", "wood land"]
+    category_hint: "Fashion"
+  Bata:
+    aliases: ["bata", "bata shoes", "bata india"]
+    category_hint: "Fashion"
+  Sparx:
+    aliases: ["sparx", "relaxo sparx"]
+    category_hint: "Fashion"
+  Red Tape:
+    aliases: ["red tape", "redtape", "red-tape"]
+    category_hint: "Fashion"
