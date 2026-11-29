@@ -237,7 +237,7 @@ Measuring before-and-after commercial metrics: catalogue fragmentation reduction
 add_code("""# Cell 9: Business Impact Metrics
 from catalogiq.impact import compute_impact_report
 
-impact = compute_impact_report(df_raw, canonical_products)
+impact = compute_impact_report(df_std, canonical_products)
 
 print("=== Marketplace Deduplication Impact ===")
 print(f"Total Listings Before: {impact.total_listings_before:,}")

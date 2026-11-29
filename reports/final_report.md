@@ -262,7 +262,7 @@ Simulating an analyst who approves High confidence groups and verifies Medium co
 - **Medium-Band Rejected (Avoided False Merges):** 26
 - **Final Canonical Catalogue Size:** **714 products** (Achieving a **70.06% catalogue reduction**)
 - **Consolidated 30-Day Sales Units:** **42,464 units**
-- **Gross Consolidated Sales Revenue:** **₹5,842,910.00**
+- **Gross Consolidated Sales Revenue:** **₹178,467,576.43** (Consolidated across 371 High-confidence canonical products)
 
 ---
 

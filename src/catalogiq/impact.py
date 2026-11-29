@@ -125,7 +125,8 @@ def compute_impact_report(
         # Compute revenue across all member listings
         for r in member_rows:
             units = int(r.get("units_sold_30d", 0) or 0)
-            p_val = float(r.get("price_inr") or 0.0) if pd.notna(r.get("price_inr")) else 0.0
+            p_raw = r.get("price_inr") if pd.notna(r.get("price_inr")) else r.get("price")
+            p_val = float(p_raw) if (p_raw is not None and pd.notna(p_raw)) else 0.0
             total_revenue_consolidated += units * p_val
 
     # 2. Rank Shifts: Pre-merge listing ranks vs Post-merge product ranks
