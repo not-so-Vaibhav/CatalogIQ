@@ -148,14 +148,15 @@ def parse_quantity(
     If no unit is found, returns all nulls with pack_count=1.
     """
     candidates = []
-    if unit_hint is not None and pd.notna(unit_hint):
-        candidates.append(str(unit_hint))
-    if pack_hint is not None and pd.notna(pack_hint):
-        candidates.append(str(pack_hint))
-    if text is not None and pd.notna(text):
-        candidates.append(str(text))
+    if unit_hint is not None and pd.notna(unit_hint) and str(unit_hint).strip():
+        candidates.append(str(unit_hint).strip())
+    if pack_hint is not None and pd.notna(pack_hint) and str(pack_hint).strip():
+        candidates.append(str(pack_hint).strip())
+    if text is not None and pd.notna(text) and str(text).strip():
+        candidates.append(str(text).strip())
 
-    raw_search = " ".join([c for c in candidates if c])
+    # Use delimiter ' | ' so hints across columns never fuse into spurious multipack regex patterns
+    raw_search = " | ".join(candidates)
     if not raw_search.strip():
         return ParsedQuantity(None, None, 1, None, None)
 
