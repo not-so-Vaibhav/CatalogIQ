@@ -482,12 +482,19 @@ with col_detail:
 
             # Metadata grid
             m_c1, m_c2, m_c3, m_c4 = st.columns(4)
+            cb = canonical_preview.brand
+            disp_brand = cb if cb and str(cb).strip().lower() not in ("nan", "none", "unknown") else "—"
+            cc = canonical_preview.category
+            disp_cat = cc if cc and str(cc).strip().lower() not in ("nan", "none", "uncategorised") else "—"
+            cg = canonical_preview.gtin
+            disp_gtin = str(cg).replace(".0", "") if cg and str(cg).strip().lower() not in ("nan", "none", "n/a") else "—"
+
             with m_c1:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Canonical Brand</div><div style='font-size: 0.875rem; font-weight: 600;'>{canonical_preview.brand or 'N/A'}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Canonical Brand</div><div style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_brand)}</div>", unsafe_allow_html=True)
             with m_c2:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Category</div><div style='font-size: 0.875rem; font-weight: 600;'>{canonical_preview.category or 'N/A'}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Category</div><div style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_cat)}</div>", unsafe_allow_html=True)
             with m_c3:
-                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Verified Barcode</div><div class='font-mono' style='font-size: 0.875rem; font-weight: 600;'>{canonical_preview.gtin or 'None'}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Verified Barcode</div><div class='font-mono' style='font-size: 0.875rem; font-weight: 600;'>{html.escape(disp_gtin)}</div>", unsafe_allow_html=True)
             with m_c4:
                 st.markdown(f"<div style='font-size: 0.75rem; color: var(--muted);'>Consolidated 30d Sales</div><div style='font-size: 0.875rem; font-weight: 700; color: var(--brand);'>{canonical_preview.total_units_sold_30d:,} units</div>", unsafe_allow_html=True)
 

@@ -320,16 +320,50 @@ def listing_card(
     """Render a clean product listing card with amber highlight on differing attributes."""
     lid = listing.get("listing_id", "")
     title = listing.get("title_clean") or listing.get("title", "")
-    brand = listing.get("brand_std") or listing.get("brand", "Unknown")
-    category = listing.get("category_std") or listing.get("category", "Uncategorised")
-    seller = listing.get("seller_name") or listing.get("seller_id", "Direct Seller")
-    gtin = listing.get("gtin_std") or listing.get("gtin", "N/A")
+    
+    # Helper to clean pandas NaN/None/Float string artifacts
+    def _clean_val(v: Any, fallback: str = "—") -> str:
+        if v is None or pd.isna(v):
+            return fallback
+        s = str(v).strip()
+        if s.lower() in ("", "nan", "none", "null", "<na>"):
+            return fallback
+        return s
+
+    raw_brand = listing.get("brand_std")
+    if raw_brand is None or pd.isna(raw_brand) or str(raw_brand).strip().lower() in ("", "nan", "none"):
+        raw_brand = listing.get("brand")
+    brand = _clean_val(raw_brand, "Unknown")
+
+    raw_cat = listing.get("category_std")
+    if raw_cat is None or pd.isna(raw_cat) or str(raw_cat).strip().lower() in ("", "nan", "none"):
+        raw_cat = listing.get("category")
+    category = _clean_val(raw_cat, "Uncategorised")
+
+    raw_seller = listing.get("seller_name") or listing.get("seller_id")
+    seller = _clean_val(raw_seller, "Direct Seller")
+
+    raw_gtin = listing.get("gtin_std")
+    if raw_gtin is None or pd.isna(raw_gtin) or str(raw_gtin).strip().lower() in ("", "nan", "none"):
+        raw_gtin = listing.get("gtin")
+    gtin_str = _clean_val(raw_gtin, "—")
+    if gtin_str.endswith(".0"):
+        gtin_str = gtin_str[:-2]
+
     qty_val = listing.get("qty_value")
-    qty_unit = listing.get("qty_unit") or ""
-    qty_str = f"{qty_val} {qty_unit}".strip() if qty_val else "N/A"
+    qty_unit = listing.get("qty_unit")
+    if qty_val is not None and pd.notna(qty_val) and str(qty_val).strip().lower() not in ("", "nan", "none"):
+        q_v = int(qty_val) if isinstance(qty_val, float) and qty_val.is_integer() else qty_val
+        q_u = "" if (qty_unit is None or pd.isna(qty_unit) or str(qty_unit).lower() in ("nan", "none")) else str(qty_unit)
+        qty_str = f"{q_v} {q_u}".strip()
+    else:
+        qty_str = "—"
+
     price = listing.get("price_inr")
-    price_str = f"₹{price:,.2f}" if price and pd.notna(price) else "N/A"
+    price_str = f"₹{price:,.2f}" if (price is not None and pd.notna(price) and not (isinstance(price, str) and price.lower() == "nan")) else "—"
+
     sales = listing.get("units_sold_30d", 0)
+    sales_num = int(sales) if (sales is not None and pd.notna(sales)) else 0
 
     diff_map = highlight_diff or {}
 
@@ -357,9 +391,9 @@ def listing_card(
         f'<div><span style="color: var(--muted);">Brand:</span> <span style="{field_style("brand")}">{html.escape(str(brand))}</span></div>'
         f'<div><span style="color: var(--muted);">Qty:</span> <span style="{field_style("quantity")}">{html.escape(qty_str)}</span></div>'
         f'<div><span style="color: var(--muted);">Price:</span> <span style="{field_style("price")}"><b>{price_str}</b></span></div>'
-        f'<div><span style="color: var(--muted);">Sales (30d):</span> <b>{sales:,} units</b></div>'
+        f'<div><span style="color: var(--muted);">Sales (30d):</span> <b>{sales_num:,} units</b></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Category:</span> <span style="{field_style("category")}">{html.escape(str(category))}</span></div>'
-        f'<div style="grid-column: span 2;"><span style="color: var(--muted);">GTIN:</span> <span class="font-mono" style="{field_style("gtin")}">{html.escape(str(gtin))}</span></div>'
+        f'<div style="grid-column: span 2;"><span style="color: var(--muted);">GTIN:</span> <span class="font-mono" style="{field_style("gtin")}">{html.escape(str(gtin_str))}</span></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Seller:</span> <span style="color: var(--text);">{html.escape(str(seller))}</span></div>'
         f'</div></div>'
     )
