@@ -749,9 +749,10 @@ def stage_timeline(active_step: int = 1):
         )
 
     timeline_html = (
-        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.15rem 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm); position: relative;">'
+        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.15rem 1.5rem; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm); position: relative; overflow: hidden;">'
         f'<div style="position: relative; display: flex; align-items: flex-start; justify-content: space-between;">'
         f'<div style="position: absolute; top: 15px; left: 10%; right: 10%; height: 1.5px; background-color: var(--border); z-index: 1;"></div>'
+        f'<div class="ciq-rail-spark"></div>'
         f"{''.join(items_html)}"
         f"</div></div>"
     )

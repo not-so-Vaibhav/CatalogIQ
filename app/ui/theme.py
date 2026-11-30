@@ -142,6 +142,39 @@ GLOBAL_CSS = """
     50%      { border-color: #F87171; }
 }
 
+@keyframes ciqGradientText {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes ciqBeamFlow {
+    0%   { stroke-dashoffset: 64; }
+    100% { stroke-dashoffset: 0; }
+}
+
+@keyframes ciqFloatCardA {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-3px); }
+}
+
+@keyframes ciqFloatCardB {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-3px); }
+}
+
+@keyframes ciqNodeGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45), 0 4px 16px rgba(79, 70, 229, 0.35); }
+    50%      { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0), 0 6px 22px rgba(20, 184, 166, 0.35); }
+}
+
+@keyframes ciqRailSpark {
+    0%   { left: 8%; opacity: 0; }
+    12%  { opacity: 1; }
+    88%  { opacity: 1; }
+    100% { left: 88%; opacity: 0; }
+}
+
 /* 3. Global Typography & Background */
 html, body, [class*="css"] {
     font-family: var(--font-sans);
@@ -605,6 +638,214 @@ tr.ciq-table-row {
 }
 tr.ciq-table-row:hover {
     background-color: #F8FAFC;
+}
+
+/* 5e. Landing Page Hero Visual Stage, SVG Beams & Bento Cards */
+.ciq-hero-stage {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #090D1F 0%, #151740 48%, #252275 100%);
+    border: 1px solid rgba(165, 180, 252, 0.16);
+    border-radius: 18px;
+    padding: 2.3rem 2.5rem;
+    color: #FFFFFF;
+    margin-bottom: 1.35rem;
+    box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.38),
+                0 6px 18px rgba(15, 23, 42, 0.12),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.ciq-hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(199, 210, 254, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 80% 80% at 65% 40%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 65% 40%, #000 35%, transparent 100%);
+    pointer-events: none;
+}
+
+.ciq-hero-rim {
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.65), rgba(94, 234, 212, 0.55), transparent);
+    pointer-events: none;
+}
+
+.ciq-hero-layout {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.12fr 0.98fr;
+    gap: 2.25rem;
+    align-items: center;
+}
+
+.ciq-hero-accent-text {
+    background: linear-gradient(95deg, #FFFFFF 0%, #C7D2FE 35%, #5EEAD4 70%, #E0E7FF 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ciqGradientText 7s ease-in-out infinite;
+}
+
+.ciq-hero-stat {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 8px 13px;
+    transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
+}
+.ciq-hero-stat:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(165, 180, 252, 0.35);
+}
+
+.ciq-glass-source {
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+    border-radius: 11px;
+    padding: 10px 12px;
+    transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.ciq-glass-source:hover {
+    border-color: rgba(165, 180, 252, 0.42);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+.ciq-float-a {
+    animation: ciqFloatCardA 5.5s ease-in-out infinite;
+}
+.ciq-float-b {
+    animation: ciqFloatCardB 5.5s ease-in-out 0.9s infinite;
+}
+
+.ciq-beam-path {
+    stroke-dasharray: 7 9;
+    animation: ciqBeamFlow 1.8s linear infinite;
+}
+
+.ciq-match-node {
+    background: linear-gradient(135deg, #4F46E5 0%, #0D9488 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 4px 13px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: #FFFFFF;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    animation: ciqNodeGlow 3s ease-in-out infinite;
+}
+
+.ciq-gold-record {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.74) 45%, rgba(79, 70, 229, 0.2) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    backdrop-filter: blur(14px);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.22s var(--ease-spring), border-color 0.22s ease;
+}
+.ciq-gold-record:hover {
+    transform: translateY(-2px);
+    border-color: rgba(110, 231, 183, 0.6);
+}
+
+/* Travelling light spark on pipeline timeline */
+.ciq-rail-spark {
+    position: absolute;
+    top: 13.5px;
+    width: 48px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #4F46E5, #14B8A6, transparent);
+    animation: ciqRailSpark 3.8s ease-in-out infinite;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Architectural Bento Feature Cards */
+.ciq-bento-card {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    height: 100%;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.24s var(--ease-spring),
+                box-shadow 0.24s var(--ease-spring),
+                border-color 0.24s var(--ease-spring) !important;
+}
+.ciq-bento-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: var(--bento-accent, linear-gradient(90deg, #4F46E5, #14B8A6));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s var(--ease-spring);
+}
+.ciq-bento-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md);
+}
+.ciq-bento-card:hover::before {
+    transform: scaleX(1);
+}
+.ciq-bento-card:hover .ciq-icon-badge {
+    transform: scale(1.1) rotate(-3deg);
+    box-shadow: 0 5px 12px rgba(79, 70, 229, 0.16);
+}
+
+/* Quick-Launch Workspace Bento Links */
+.st-key-ciq_quick_launch [data-testid="stPageLink-NavLink"] {
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+    padding: 11px 14px !important;
+    box-shadow: var(--shadow-xs) !important;
+    transition: all 0.2s var(--ease-spring) !important;
+}
+.st-key-ciq_quick_launch [data-testid="stPageLink-NavLink"]:hover {
+    border-color: var(--brand-border) !important;
+    background-color: var(--brand-weak) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transform: translateY(-2px);
+}
+.st-key-ciq_quick_launch [data-testid="stPageLink-NavLink"] p {
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
+    color: var(--text) !important;
+}
+.st-key-ciq_quick_launch [data-testid="stPageLink-NavLink"] span[data-testid="stIconMaterial"] {
+    color: var(--brand) !important;
+    font-size: 1.15rem !important;
+}
+
+@media (max-width: 1120px) {
+    .ciq-hero-layout {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
 }
 
 /* 6. Button Refinement & Tactile Press */
