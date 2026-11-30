@@ -349,8 +349,43 @@ with st.expander("Upload Custom Listings CSV (Optional)", icon=":material/upload
             raw_cols = []
 
         if raw_cols:
+            raw_cols_lower = {c.strip().lower() for c in raw_cols}
             mapping_res = match_columns(raw_cols)
-            if mapping_res.is_valid:
+            is_ground_truth_file = (
+                not mapping_res.is_valid
+                and "true_product_id" in raw_cols_lower
+                and "listing_id" in raw_cols_lower
+            )
+
+            if is_ground_truth_file:
+                st.warning(
+                    f"**{uploaded.name}** looks like a **Ground-Truth / Evaluation Labels CSV** "
+                    f"(columns: `{', '.join(raw_cols)}`), not a Product Listings CSV. "
+                    "To ingest products, upload your companion listings CSV (with `title`, `brand`, `category`, `gtin`, `price`). "
+                    "Or attach this file below as evaluation ground truth for the active catalogue:"
+                )
+                if st.button(
+                    f"Attach '{uploaded.name}' as Ground-Truth Labels",
+                    icon=":material/fact_check:",
+                    type="primary",
+                    key="btn_attach_gt_csv",
+                ):
+                    uploaded.seek(0)
+                    df_gt_up = pd.read_csv(uploaded)
+                    st.session_state["df_gt"] = df_gt_up[["listing_id", "true_product_id"]].copy()
+                    meta_df = df_gt_up.copy()
+                    if "hard_negative_of" in meta_df.columns and "is_hard_negative" not in meta_df.columns:
+                        meta_df["is_hard_negative"] = (
+                            meta_df["hard_negative_of"].notna()
+                            & (meta_df["hard_negative_of"].astype(str).str.strip() != "")
+                        )
+                    st.session_state["df_meta"] = meta_df
+                    st.toast(
+                        f"Attached {len(df_gt_up):,} ground-truth labels for Rules Lab evaluation.",
+                        icon=":material/check_circle:",
+                    )
+                    st.rerun()
+            elif mapping_res.is_valid:
                 mapped_summary = ", ".join(
                     f"`{std}` ← `{raw}`" for std, raw in mapping_res.mapped_columns.items()
                 )
