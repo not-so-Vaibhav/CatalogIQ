@@ -11,8 +11,8 @@ from app.ui.session import init_session_state
 from app.ui.theme import apply_theme
 
 st.set_page_config(
-    page_title="CatalogIQ | 8 How It Works",
-    page_icon="💡",
+    page_title="CatalogIQ | Architecture",
+    page_icon=":material/menu_book:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -23,32 +23,32 @@ render_sidebar(active_page="How It Works")
 top_navbar(active_page="How It Works")
 
 page_header(
-    title="8. System Architecture & Viva Defense Guide",
-    subtitle="Mathematical foundations, algorithm justifications, complexity proofs, and viva interview defenses.",
-    badge="Technical Viva Guide",
+    title="8. System Architecture & Algorithmic Design",
+    subtitle="Mathematical foundations, algorithm justifications, complexity bounds, and deterministic design rationale.",
+    badge="Architecture Guide",
 )
 
 # 1. Pipeline High-Level Flowchart
 st.markdown(
     """
-    <div style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%); border-radius: var(--radius-card); padding: 1.5rem 2rem; color: #FFFFFF; margin-bottom: 1.5rem; box-shadow: var(--shadow-md);">
-        <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #A5B4FC; margin-bottom: 6px;">
-            End-to-End Technical Pipeline
+    <div style="background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem 2rem; color: #FFFFFF; margin-bottom: 1.5rem; box-shadow: var(--shadow-hero);">
+        <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #A5B4FC; margin-bottom: 10px;">
+            End-to-End Resolution Pipeline
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; overflow-x: auto; gap: 8px; font-size: 0.8125rem; font-weight: 600; padding: 10px 0;">
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">1. Multi-Feed Ingest</div>
-            <div style="color: #A5B4FC;">→</div>
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">2. Regex Standardization</div>
-            <div style="color: #A5B4FC;">→</div>
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">3. 4-Pass Blocking</div>
-            <div style="color: #A5B4FC;">→</div>
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">4. Weighted Scoring</div>
-            <div style="color: #A5B4FC;">→</div>
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">5. Chain-Guard Clustering</div>
-            <div style="color: #A5B4FC;">→</div>
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">6. Human Confirmation</div>
-            <div style="color: #A5B4FC;">→</div>
-            <div style="background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 8px; text-align: center;">7. Hybrid Search</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; overflow-x: auto; gap: 8px; font-size: 0.8rem; font-weight: 600; padding: 4px 0;">
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">1. Multi-Feed Ingest</div>
+            <div style="color: #818CF8;">&rarr;</div>
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">2. Standardization</div>
+            <div style="color: #818CF8;">&rarr;</div>
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">3. 4-Pass Blocking</div>
+            <div style="color: #818CF8;">&rarr;</div>
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">4. Weighted Scoring</div>
+            <div style="color: #818CF8;">&rarr;</div>
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">5. Chain-Guard Clustering</div>
+            <div style="color: #818CF8;">&rarr;</div>
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">6. Human Confirmation</div>
+            <div style="color: #818CF8;">&rarr;</div>
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">7. Hybrid Search</div>
         </div>
     </div>
     """,
@@ -108,7 +108,7 @@ stages = [
         "purpose": "Provide instantaneous marketplace search over consolidated products that tolerates buyer typos and surfaces multi-seller availability.",
         "algo": "Linear combination: Score = 0.60 · TF-IDF Cosine Similarity + 0.40 · RapidFuzz WRatio across composite documents (canonical title + brand + category + all seller alias titles).",
         "complexity": "O(Q · V + K log K) where Q is query tokens, V is vocabulary, and K is candidate results.",
-        "example": "Query 'tat salt' matches 'tata salt' in 4.2ms with token highlighting and a '★ 3 Listings Merged' badge.",
+        "example": "Query 'tat salt' matches 'tata salt' in 4.2ms with token highlighting and a consolidated '3 Listings Merged' badge.",
         "why": "Shoppers frequently mistype product titles. Hybrid search retrieves the single canonical item while showing all 3 competing merchant storefronts underneath.",
     },
 ]
@@ -134,7 +134,7 @@ for s in stages:
                 Input/Output Example: {s["example"]}
             </div>
             <div style="font-size: 0.75rem; color: var(--ok); line-height: 1.4;">
-                <b>Viva Defense Rationale:</b> {s["why"]}
+                <b>Design Rationale:</b> {s["why"]}
             </div>
             """,
             unsafe_allow_html=True,
@@ -142,8 +142,8 @@ for s in stages:
 
 st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 
-# 3. Viva Defense FAQ (Top 5 Questions & Proofs)
-st.markdown("### Viva Defense: Top 5 Examiner Questions & Model Answers")
+# 3. Technical Deep-Dive FAQ
+st.markdown("### Technical Deep-Dive: Core Architecture FAQ")
 
 faq = [
     (

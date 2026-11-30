@@ -3,7 +3,7 @@
 Implements:
   - page_header, kpi_card, confidence_chip
   - rule_bar (transparency hero), listing_card, diff_text
-  - reason_list, empty_state, skeleton, stage_timeline
+  - reason_list, empty_state, skeleton, stage_timeline, top_navbar
   - before_after_table, and custom sidebar stepper with live progress
 """
 
@@ -13,7 +13,43 @@ from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 import streamlit as st
 
+from app.ui.icons import brand_logo_svg, icon_badge, svg_icon
 from catalogiq.store import get_all_decisions
+
+# Map legacy emoji inputs (if passed by callers) to crisp Lucide SVG icon names
+_LEGACY_EMOJI_MAP: Dict[str, Tuple[str, str]] = {
+    "📦": ("package", "brand"),
+    "🏪": ("store", "accent"),
+    "👥": ("users", "brand"),
+    "📉": ("trending_down", "ok"),
+    "📈": ("trending_up", "ok"),
+    "🏷️": ("tag", "brand"),
+    "⚠️": ("alert_triangle", "warn"),
+    "⚖️": ("scale", "brand"),
+    "⚙️": ("sliders", "brand"),
+    "📝": ("file_text", "brand"),
+    "🔍": ("search", "brand"),
+    "🟢": ("check_circle", "ok"),
+    "🟡": ("alert_triangle", "warn"),
+    "🔴": ("shield_alert", "bad"),
+    "✓": ("check_circle", "ok"),
+    "💰": ("indian_rupee", "ok"),
+    "🧪": ("flask", "brand"),
+    "🎯": ("target", "brand"),
+    "📡": ("activity", "accent"),
+    "⚡": ("bolt", "brand"),
+    "💡": ("lightbulb", "brand"),
+}
+
+
+def _resolve_icon(icon: Optional[str], default_tone: str = "brand") -> Tuple[Optional[str], str]:
+    """Resolve an icon name (or legacy emoji) to (svg_icon_name, tone)."""
+    if not icon:
+        return None, default_tone
+    if icon in _LEGACY_EMOJI_MAP:
+        return _LEGACY_EMOJI_MAP[icon]
+    return icon, default_tone
+
 
 # =====================================================================
 # 1. Page Header & Layout Elements
@@ -23,17 +59,20 @@ from catalogiq.store import get_all_decisions
 def page_header(title: str, subtitle: str, badge: Optional[str] = None):
     """Render standardized top-of-page header."""
     badge_html = (
-        f'<span style="background-color: var(--brand-weak); color: var(--brand); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip); margin-left: 8px; vertical-align: middle;">{html.escape(badge)}</span>'
+        f'<span style="background-color: var(--brand-weak); color: var(--brand); '
+        f"border: 1px solid var(--brand-border); font-size: 0.72rem; font-weight: 600; "
+        f'padding: 3px 10px; border-radius: var(--radius-chip); margin-left: 10px; '
+        f'letter-spacing: 0.01em; vertical-align: middle;">{html.escape(badge)}</span>'
         if badge
         else ""
     )
     st.markdown(
         f"""
         <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
-            <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--text); margin: 0; display: inline-flex; align-items: center;">
+            <h1 style="font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; color: var(--text); margin: 0; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;">
                 {html.escape(title)} {badge_html}
             </h1>
-            <p style="font-size: 0.9375rem; color: var(--muted); margin: 4px 0 0 0;">
+            <p style="font-size: 0.92rem; color: var(--muted); margin: 5px 0 0 0; line-height: 1.5;">
                 {html.escape(subtitle)}
             </p>
         </div>
@@ -45,7 +84,7 @@ def page_header(title: str, subtitle: str, badge: Optional[str] = None):
 
 
 def render_guided_tour():
-    """Render the 5-minute interactive viva guided tour banner if active."""
+    """Render the 5-minute interactive product walkthrough banner if active."""
     if not st.session_state.get("guided_tour_active", False):
         return
 
@@ -64,21 +103,21 @@ def render_guided_tour():
             "2. Raw Feed Health & Anomaly Rates",
             "pages/1_Data.py",
             "Our data profiler empirically quantifies 98.7% title noise, 24.4% missing/corrupt barcodes, and multi-seller listing distributions.",
-            "Show the examiner the exact breakdown of data defects CatalogIQ was built to resolve.",
+            "Highlight the exact breakdown of data defects CatalogIQ was engineered to resolve.",
         ),
         (
             3,
             "3. Deterministic Standardization",
             "pages/2_Standardize.py",
             "Our pure Python engine folds Unicode (NFKD), verifies GS1 Mod-10 barcodes, repairs Excel scientific notation, and parses fractional units (1/2 kg = 500.0 g).",
-            "Highlight the before/after diffs where 98.7% of titles and 59.3% of barcodes are standardized.",
+            "Inspect the before/after diffs where 98.7% of titles and 59.3% of barcodes are standardized.",
         ),
         (
             4,
             "4. Multi-Blocker & Hard-Negative Defense",
             "pages/3_Groups.py",
             "A 4-pass blocker reduces 2.84M comparisons to 6,140 candidates (>99.7% reduction). Crucially, rule vetoes and chain guards isolate hard-negative product variants (e.g. 500g vs 1kg).",
-            "Point out that different sizes/models of the same brand are never falsely merged.",
+            "Verify that different sizes, colours, and models of the same brand are never falsely merged.",
         ),
         (
             5,
@@ -91,14 +130,14 @@ def render_guided_tour():
             6,
             "6. Realized Business Impact",
             "pages/5_Impact.py",
-            "Deduplication consolidates multi-seller gross sales volume, drops duplicate fragmentation to 2.1%, and restores top-selling products to their rightful sales ranks on the bump chart.",
+            "Deduplication consolidates multi-seller gross sales volume, drops duplicate fragmentation sharply, and restores top-selling products to their rightful sales ranks on the bump chart.",
             "Demonstrate the commercial value: fragmented sales are unified under canonical products.",
         ),
         (
             7,
             "7. Hybrid Typo-Tolerant Search",
             "pages/6_Search.py",
-            "A hybrid TF-IDF + RapidFuzz engine instantly matches misspelled queries (e.g. 'tat salt') to canonical items with '★ N Listings Merged' badges and expandable merchant feeds.",
+            "A hybrid TF-IDF + RapidFuzz engine instantly matches misspelled queries (e.g. 'tat salt') to canonical items with consolidated seller badges and expandable merchant feeds.",
             "Type a deliberate typo and show how the unified product is retrieved in under 50ms.",
         ),
     ]
@@ -109,24 +148,30 @@ def render_guided_tour():
     curr_info = tour_steps[step - 1]
     _, step_title, _, talking_point, exam_tip = curr_info
 
+    compass_svg = svg_icon("compass", size=14, color="#FFFFFF", stroke_width=2.0)
+    mic_svg = svg_icon("mic", size=14, color="#C7D2FE", stroke_width=1.9)
+    tip_svg = svg_icon("lightbulb", size=14, color="#6EE7B7", stroke_width=1.9)
+
     with st.container(border=True):
         st.markdown(
             f"""
-            <div style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%); color: #FFF; border-radius: 8px; padding: 12px 18px; margin-bottom: 8px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="background-color: var(--brand); color: #FFF; font-size: 0.6875rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;">
-                            GUIDED TOUR • STEP {step} OF 7
+            <div style="background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 55%, #312E81 100%); color: #FFF; border-radius: 10px; padding: 14px 20px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="background-color: rgba(79, 70, 229, 0.85); border: 1px solid rgba(199, 210, 254, 0.3); color: #FFF; font-size: 0.6875rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0.04em;">
+                            {compass_svg} WALKTHROUGH • STEP {step} OF 7
                         </span>
-                        <span style="font-size: 0.9375rem; font-weight: 700;">{html.escape(step_title)}</span>
+                        <span style="font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em;">{html.escape(step_title)}</span>
                     </div>
-                    <span style="font-size: 0.75rem; color: #A5B4FC;">DEVL Viva Presentation Mode (≤ 5 mins)</span>
+                    <span style="font-size: 0.72rem; color: #A5B4FC; font-weight: 500;">Interactive Product Tour</span>
                 </div>
-                <div style="font-size: 0.8125rem; color: #E0E7FF; line-height: 1.4; margin-bottom: 4px;">
-                    🎙️ <b>Presenter Script:</b> "{html.escape(talking_point)}"
+                <div style="font-size: 0.8125rem; color: #E2E8F0; line-height: 1.5; margin-bottom: 6px; display: flex; align-items: flex-start; gap: 8px;">
+                    <span style="margin-top: 2px;">{mic_svg}</span>
+                    <span><b>Overview:</b> "{html.escape(talking_point)}"</span>
                 </div>
-                <div style="font-size: 0.75rem; color: #86EFAC;">
-                    💡 <b>Viva Talking Point:</b> {html.escape(exam_tip)}
+                <div style="font-size: 0.775rem; color: #6EE7B7; display: flex; align-items: flex-start; gap: 8px;">
+                    <span style="margin-top: 1px;">{tip_svg}</span>
+                    <span><b>Key Highlight:</b> {html.escape(exam_tip)}</span>
                 </div>
             </div>
             """,
@@ -136,25 +181,45 @@ def render_guided_tour():
         b_col1, b_col2, b_col3, b_col4 = st.columns([1, 1, 1.2, 1.2])
         with b_col1:
             if step > 1:
-                if st.button("← Previous Step", width="stretch", key=f"tour_prev_{step}"):
+                if st.button(
+                    "Previous Step",
+                    icon=":material/arrow_back:",
+                    width="stretch",
+                    key=f"tour_prev_{step}",
+                ):
                     st.session_state["guided_tour_step"] = step - 1
                     target_page = tour_steps[step - 2][2]
                     st.switch_page(target_page)
         with b_col2:
             if step < 7:
                 if st.button(
-                    "Next Step →", type="primary", width="stretch", key=f"tour_next_{step}"
+                    "Next Step",
+                    icon=":material/arrow_forward:",
+                    type="primary",
+                    width="stretch",
+                    key=f"tour_next_{step}",
                 ):
                     st.session_state["guided_tour_step"] = step + 1
                     target_page = tour_steps[step][2]
                     st.switch_page(target_page)
             else:
-                if st.button("✓ Finish Tour", type="primary", width="stretch", key="tour_finish"):
+                if st.button(
+                    "Finish Tour",
+                    icon=":material/check_circle:",
+                    type="primary",
+                    width="stretch",
+                    key="tour_finish",
+                ):
                     st.session_state["guided_tour_active"] = False
-                    st.toast("Viva Guided Tour completed!", icon="🎉")
+                    st.toast("Product Walkthrough completed.", icon=":material/check_circle:")
                     st.rerun()
         with b_col4:
-            if st.button("✕ Exit Tour Mode", width="stretch", key="tour_exit"):
+            if st.button(
+                "Exit Tour",
+                icon=":material/close:",
+                width="stretch",
+                key="tour_exit",
+            ):
                 st.session_state["guided_tour_active"] = False
                 st.rerun()
 
@@ -171,30 +236,48 @@ def kpi_card(
     delta_direction: str = "up",  # "up", "down", "neutral"
     help_text: Optional[str] = None,
     icon: Optional[str] = None,
+    tone: Optional[str] = None,
 ):
-    """Render clean Linear/Stripe style KPI card."""
-    delta_color = (
-        "var(--ok)"
-        if delta_direction == "up"
-        else ("var(--bad)" if delta_direction == "down" else "var(--muted)")
-    )
-    delta_arrow = "↑" if delta_direction == "up" else ("↓" if delta_direction == "down" else "•")
+    """Render clean Linear/Stripe style KPI card with crisp SVG badge."""
+    if delta_direction == "up":
+        delta_bg, delta_color = "var(--ok-weak)", "var(--ok)"
+        delta_arrow = "↑"
+    elif delta_direction == "down":
+        delta_bg, delta_color = "var(--bad-weak)", "var(--bad)"
+        delta_arrow = "↓"
+    else:
+        delta_bg, delta_color = "var(--bg-subtle)", "var(--muted)"
+        delta_arrow = "•"
+
     delta_html = (
-        f'<span style="color: {delta_color}; font-size: 0.75rem; font-weight: 600; margin-left: 6px;">{delta_arrow} {html.escape(delta)}</span>'
+        f'<span style="background-color: {delta_bg}; color: {delta_color}; font-size: 0.7rem; '
+        f'font-weight: 600; padding: 2px 7px; border-radius: var(--radius-chip); margin-left: 8px; '
+        f'white-space: nowrap;">{delta_arrow} {html.escape(delta)}</span>'
         if delta
         else ""
     )
-    icon_html = f'<span style="font-size: 1.1rem; margin-right: 6px;">{icon}</span>' if icon else ""
+
+    icon_name, resolved_tone = _resolve_icon(icon, default_tone=tone or "brand")
+    if tone:
+        resolved_tone = tone
+    icon_html = (
+        icon_badge(icon_name, tone=resolved_tone, box_size=30, icon_size=15)
+        if icon_name
+        else ""
+    )
     help_attr = f'title="{html.escape(help_text)}"' if help_text else ""
 
     st.markdown(
         f"""
-        <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); min-height: 104px;" {help_attr}>
-            <div style="font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; display: flex; align-items: center; margin-bottom: 6px;">
-                {icon_html}{html.escape(label)}
+        <div class="ciq-card" style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.15rem 1.25rem; box-shadow: var(--shadow-sm); min-height: 112px; display: flex; flex-direction: column; justify-content: space-between;" {help_attr}>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+                <span style="font-size: 0.72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.055em; line-height: 1.25;">
+                    {html.escape(label)}
+                </span>
+                {icon_html}
             </div>
-            <div style="font-size: 1.625rem; font-weight: 700; color: var(--text); display: flex; align-items: baseline;">
-                {html.escape(value)} {delta_html}
+            <div style="font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; color: var(--text); display: flex; align-items: center; flex-wrap: wrap; font-variant-numeric: tabular-nums;">
+                <span>{html.escape(value)}</span>{delta_html}
             </div>
         </div>
         """,
@@ -215,35 +298,41 @@ def confidence_chip(score_or_band: Any, show_pct: bool = True) -> str:
             band = "High"
             color = "var(--ok)"
             bg = "var(--ok-weak)"
-            border = "#86EFAC"
+            border = "#A7F3D0"
         elif score >= 0.65:
             band = "Medium"
             color = "var(--warn)"
             bg = "var(--warn-weak)"
-            border = "#FCD34D"
+            border = "#FDE68A"
         else:
             band = "Low"
             color = "var(--bad)"
             bg = "var(--bad-weak)"
-            border = "#FCA5A5"
+            border = "#FECACA"
         label = f"{band} ({score:.0%})" if show_pct else band
     else:
         band = str(score_or_band)
         if band.lower() == "high":
             color = "var(--ok)"
             bg = "var(--ok-weak)"
-            border = "#86EFAC"
+            border = "#A7F3D0"
         elif band.lower() == "medium":
             color = "var(--warn)"
             bg = "var(--warn-weak)"
-            border = "#FCD34D"
+            border = "#FDE68A"
         else:
             color = "var(--bad)"
             bg = "var(--bad-weak)"
-            border = "#FCA5A5"
+            border = "#FECACA"
         label = band
 
-    chip_html = f'<span style="background-color: {bg}; color: {color}; border: 1px solid {border}; font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-chip); display: inline-flex; align-items: center; gap: 4px;">● {html.escape(label)}</span>'
+    dot = f'<span style="width: 6px; height: 6px; border-radius: 50%; background-color: {color}; display: inline-block;"></span>'
+    chip_html = (
+        f'<span style="background-color: {bg}; color: {color}; border: 1px solid {border}; '
+        f"font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-chip); "
+        f'display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.01em;">'
+        f"{dot}{html.escape(label)}</span>"
+    )
     st.html(chip_html)
     return chip_html
 
@@ -304,21 +393,22 @@ def rule_bar(
             )
 
         rows_html.append(
-            f'<div style="margin-bottom: 8px;">'
-            f'<div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 3px;">'
+            f'<div style="margin-bottom: 10px;">'
+            f'<div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px;">'
             f'<span style="font-weight: 500; color: var(--text);">{r_name} <span style="color: var(--muted); font-size: 0.7rem;">(w={w:.2f})</span></span>'
-            f'<span style="font-family: var(--font-mono); color: var(--muted);">Score: <b>{score_text}</b> | Contrib: <b style="color: var(--brand);">{contrib_text}</b></span>'
+            f'<span style="font-family: var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums;">Score: <b style="color: var(--text);">{score_text}</b> &middot; Contrib: <b style="color: var(--brand);">{contrib_text}</b></span>'
             f"</div>"
             f'<div style="background-color: #F1F5F9; border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">'
-            f'<div style="background-color: {bar_color}; width: {pct}%; height: 100%; border-radius: 999px;"></div>'
+            f'<div style="background-color: {bar_color}; width: {pct}%; height: 100%; border-radius: 999px; transition: width 0.25s ease;"></div>'
             f"</div>"
             f"</div>"
         )
 
+    header_icon = svg_icon("sliders", size=14, color="var(--brand)", stroke_width=2.0)
     full_bar_html = (
-        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1rem 1.25rem; margin: 0.75rem 0;">'
-        f'<div style="font-size: 0.8125rem; font-weight: 600; color: var(--text); margin-bottom: 0.75rem;">'
-        f"Weighted Rule Agreement Breakdown"
+        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.1rem 1.3rem; margin: 0.75rem 0; box-shadow: var(--shadow-xs);">'
+        f'<div style="font-size: 0.8125rem; font-weight: 600; color: var(--text); margin-bottom: 0.85rem; display: flex; align-items: center; gap: 7px;">'
+        f"{header_icon}<span>Weighted Rule Agreement Breakdown</span>"
         f"</div>"
         f"{''.join(rows_html)}"
         f"</div>"
@@ -341,7 +431,6 @@ def listing_card(
     lid = listing.get("listing_id", "")
     title = listing.get("title_clean") or listing.get("title", "")
 
-    # Helper to clean pandas NaN/None/Float string artifacts
     def _clean_val(v: Any, fallback: str = "—") -> str:
         if v is None or pd.isna(v):
             return fallback
@@ -413,29 +502,40 @@ def listing_card(
 
     def field_style(name: str) -> str:
         if diff_map.get(name):
-            return "background-color: var(--warn-weak); color: #92400E; padding: 1px 4px; border-radius: 4px; font-weight: 500;"
+            return "background-color: var(--warn-weak); color: #92400E; padding: 1px 5px; border-radius: 4px; font-weight: 500; border: 1px solid #FDE68A;"
         return "color: var(--text);"
 
     badge_html = ""
     if badge_label:
-        badge_html = f'<span style="background-color: var(--brand); color: #FFF; font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip);">{badge_label}</span>'
+        clean_lbl = badge_label.replace("★ ", "").strip()
+        award_svg = svg_icon("award", size=12, color="#FFFFFF", stroke_width=2.0)
+        badge_html = (
+            f'<span style="background-color: var(--brand); color: #FFF; font-size: 0.6875rem; '
+            f'font-weight: 600; padding: 2px 9px; border-radius: var(--radius-chip); display: inline-flex; '
+            f'align-items: center; gap: 4px;">{award_svg}{html.escape(clean_lbl)}</span>'
+        )
     elif is_canonical:
-        badge_html = '<span style="background-color: var(--ok-weak); color: var(--ok); font-size: 0.6875rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-chip);">★ Canonical</span>'
+        award_svg = svg_icon("award", size=12, color="var(--ok)", stroke_width=2.0)
+        badge_html = (
+            f'<span style="background-color: var(--ok-weak); color: var(--ok); border: 1px solid #A7F3D0; '
+            f'font-size: 0.6875rem; font-weight: 600; padding: 2px 9px; border-radius: var(--radius-chip); '
+            f'display: inline-flex; align-items: center; gap: 4px;">{award_svg}Canonical</span>'
+        )
 
     card_html = (
         f'<div style="padding-top: 4px;">'
         f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">'
-        f'<span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);">{lid}</span>'
+        f'<span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);">{html.escape(str(lid))}</span>'
         f"{badge_html}"
         f"</div>"
-        f'<div style="font-size: 0.9375rem; font-weight: 600; line-height: 1.35; margin-bottom: 8px; {field_style("title")}">'
+        f'<div style="font-size: 0.9375rem; font-weight: 600; line-height: 1.4; margin-bottom: 10px; {field_style("title")}">'
         f"{html.escape(title)}"
         f"</div>"
-        f'<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.8125rem; border-top: 1px solid var(--border); padding-top: 8px;">'
+        f'<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 0.8125rem; border-top: 1px solid var(--border); padding-top: 10px;">'
         f'<div><span style="color: var(--muted);">Brand:</span> <span style="{field_style("brand")}">{html.escape(str(brand))}</span></div>'
         f'<div><span style="color: var(--muted);">Qty:</span> <span style="{field_style("quantity")}">{html.escape(qty_str)}</span></div>'
-        f'<div><span style="color: var(--muted);">Price:</span> <span style="{field_style("price")}"><b>{price_str}</b></span></div>'
-        f'<div><span style="color: var(--muted);">Sales (30d):</span> <b>{sales_num:,} units</b></div>'
+        f'<div><span style="color: var(--muted);">Price:</span> <span style="font-variant-numeric: tabular-nums; {field_style("price")}"><b>{price_str}</b></span></div>'
+        f'<div><span style="color: var(--muted);">Sales (30d):</span> <b style="font-variant-numeric: tabular-nums;">{sales_num:,} units</b></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Category:</span> <span style="{field_style("category")}">{html.escape(str(category))}</span></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">GTIN:</span> <span class="font-mono" style="{field_style("gtin")}">{html.escape(str(gtin_str))}</span></div>'
         f'<div style="grid-column: span 2;"><span style="color: var(--muted);">Seller:</span> <span style="color: var(--text);">{html.escape(str(seller))}</span></div>'
@@ -462,7 +562,7 @@ def diff_text(a: str, b: str) -> str:
         clean = w.lower().strip(".,;:()[]{}\"'-")
         if clean not in tokens_b:
             out_a.append(
-                f'<span style="background-color: var(--bad-weak); color: var(--bad); text-decoration: line-through; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>'
+                f'<span style="background-color: var(--bad-weak); color: var(--bad); text-decoration: line-through; padding: 1px 4px; border-radius: 4px;">{html.escape(w)}</span>'
             )
         else:
             out_a.append(html.escape(w))
@@ -472,15 +572,15 @@ def diff_text(a: str, b: str) -> str:
         clean = w.lower().strip(".,;:()[]{}\"'-")
         if clean not in tokens_a:
             out_b.append(
-                f'<span style="background-color: var(--ok-weak); color: var(--ok); font-weight: 500; padding: 1px 3px; border-radius: 3px;">{html.escape(w)}</span>'
+                f'<span style="background-color: var(--ok-weak); color: var(--ok); font-weight: 500; padding: 1px 4px; border-radius: 4px;">{html.escape(w)}</span>'
             )
         else:
             out_b.append(html.escape(w))
 
     return (
-        f'<div style="font-size: 0.875rem; line-height: 1.5; margin: 4px 0;">'
-        f'<div style="margin-bottom: 4px;"><span style="color: var(--muted); font-size: 0.75rem;">Listing 1:</span> {" ".join(out_a)}</div>'
-        f'<div><span style="color: var(--muted); font-size: 0.75rem;">Listing 2:</span> {" ".join(out_b)}</div>'
+        f'<div style="font-size: 0.875rem; line-height: 1.55; margin: 4px 0;">'
+        f'<div style="margin-bottom: 4px;"><span style="color: var(--muted); font-size: 0.75rem; font-weight: 500;">Listing 1:</span> {" ".join(out_a)}</div>'
+        f'<div><span style="color: var(--muted); font-size: 0.75rem; font-weight: 500;">Listing 2:</span> {" ".join(out_b)}</div>'
         f"</div>"
     )
 
@@ -497,20 +597,24 @@ def reason_list(
 ):
     """Render human-readable evidence reasons and veto alert."""
     if veto_reason:
+        veto_svg = svg_icon("shield_alert", size=17, color="#991B1B", stroke_width=2.0)
         st.markdown(
             f"""
-            <div style="background-color: var(--bad-weak); border: 1px solid #FCA5A5; border-radius: var(--radius-input); padding: 0.75rem 1rem; color: #991B1B; font-size: 0.8125rem; font-weight: 500; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 1.1rem;">🚫</span>
+            <div style="background-color: var(--bad-weak); border: 1px solid #FECACA; border-radius: var(--radius-input); padding: 0.75rem 1rem; color: #991B1B; font-size: 0.8125rem; font-weight: 500; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 10px;">
+                {veto_svg}
                 <div><b>VETO TRIGGERED:</b> {html.escape(veto_reason)}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
+    ok_svg = svg_icon("check_circle", size=14, color="var(--ok)", stroke_width=2.0)
+    bad_svg = svg_icon("x_circle", size=14, color="var(--bad)", stroke_width=2.0)
+
     col1, col2 = st.columns(2)
     with col1:
         st.markdown(
-            '<div style="font-size: 0.75rem; font-weight: 600; color: var(--ok); margin-bottom: 4px;">✓ Supporting Evidence</div>',
+            f'<div style="font-size: 0.75rem; font-weight: 600; color: var(--ok); margin-bottom: 6px; display: flex; align-items: center; gap: 5px;">{ok_svg}<span>Supporting Evidence</span></div>',
             unsafe_allow_html=True,
         )
         if reasons_for:
@@ -529,7 +633,7 @@ def reason_list(
 
     with col2:
         st.markdown(
-            '<div style="font-size: 0.75rem; font-weight: 600; color: var(--bad); margin-bottom: 4px;">✕ Conflicting Evidence</div>',
+            f'<div style="font-size: 0.75rem; font-weight: 600; color: var(--bad); margin-bottom: 6px; display: flex; align-items: center; gap: 5px;">{bad_svg}<span>Conflicting Evidence</span></div>',
             unsafe_allow_html=True,
         )
         if reasons_against:
@@ -553,13 +657,16 @@ def reason_list(
 
 
 def empty_state(icon: str, title: str, message: str, cta_label: Optional[str] = None):
-    """Render a polished empty state view with action prompt."""
+    """Render a polished empty state view with crisp SVG badge."""
+    icon_name, tone = _resolve_icon(icon, default_tone="brand")
+    badge_html = icon_badge(icon_name or "layers", tone=tone, box_size=52, icon_size=24)
+
     st.markdown(
         f"""
-        <div style="background-color: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius-card); padding: 3rem 2rem; text-align: center; margin: 1.5rem 0;">
-            <div style="font-size: 2.75rem; margin-bottom: 0.75rem;">{icon}</div>
-            <div style="font-size: 1.125rem; font-weight: 600; color: var(--text); margin-bottom: 0.25rem;">{html.escape(title)}</div>
-            <div style="font-size: 0.875rem; color: var(--muted); max-width: 480px; margin: 0 auto 1.25rem auto;">{html.escape(message)}</div>
+        <div style="background-color: var(--surface); border: 1.5px dashed var(--border-hover); border-radius: var(--radius-card); padding: 3rem 2rem; text-align: center; margin: 1.5rem 0;">
+            <div style="display: flex; justify-content: center; margin-bottom: 1rem;">{badge_html}</div>
+            <div style="font-size: 1.0625rem; font-weight: 600; color: var(--text); margin-bottom: 0.35rem; letter-spacing: -0.01em;">{html.escape(title)}</div>
+            <div style="font-size: 0.875rem; color: var(--muted); max-width: 480px; margin: 0 auto 1rem auto; line-height: 1.5;">{html.escape(message)}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -576,7 +683,7 @@ def skeleton(height: int = 120):
             100% {{ background-position: 468px 0; }}
         }}
         .skeleton-shimmer {{
-            background: linear-gradient(to right, #EEEEEE 8%, #DDDDDD 18%, #EEEEEE 33%);
+            background: linear-gradient(to right, #F1F5F9 8%, #E2E8F0 18%, #F1F5F9 33%);
             background-size: 800px 104px;
             animation: shimmer 1.2s linear infinite forwards;
             border-radius: var(--radius-card);
@@ -592,7 +699,7 @@ def skeleton(height: int = 120):
 
 
 # =====================================================================
-# 9. Pipeline Stage Timeline
+# 9. Pipeline Stage Timeline & Persistent Top Navbar
 # =====================================================================
 
 
@@ -606,33 +713,41 @@ def stage_timeline(active_step: int = 1):
         ("5", "Impact", "Consolidate", "/Impact"),
     ]
 
+    check_svg = svg_icon("check", size=14, color="#FFFFFF", stroke_width=2.5)
     items_html = []
     for num, name, sub, target in steps:
         step_idx = int(num)
         if step_idx < active_step:
             circle_bg = "var(--ok)"
-            circle_text = "✓"
+            circle_border = "var(--ok)"
+            circle_text = check_svg
+            circle_color = "#FFFFFF"
             title_color = "var(--text)"
         elif step_idx == active_step:
             circle_bg = "var(--brand)"
+            circle_border = "var(--brand)"
             circle_text = num
+            circle_color = "#FFFFFF"
             title_color = "var(--brand)"
         else:
-            circle_bg = "var(--border)"
+            circle_bg = "var(--surface)"
+            circle_border = "var(--border-hover)"
             circle_text = num
+            circle_color = "var(--muted)"
             title_color = "var(--muted)"
 
         items_html.append(
-            f'<a href="{target}" target="_self" style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; cursor: pointer;">'
-            f'<div style="width: 28px; height: 28px; border-radius: 50%; background-color: {circle_bg}; color: #FFF; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; z-index: 2; transition: transform 0.15s ease;">{circle_text}</div>'
-            f'<div style="font-size: 0.75rem; font-weight: 600; color: {title_color}; text-align: center;">{name}</div>'
-            f'<div style="font-size: 0.6875rem; color: var(--muted); text-align: center;">{sub}</div>'
+            f'<a class="ciq-stage-link" href="{target}" target="_self" style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; cursor: pointer; z-index: 2;">'
+            f'<div class="ciq-stage-circle" style="width: 30px; height: 30px; border-radius: 50%; background-color: {circle_bg}; border: 1.5px solid {circle_border}; color: {circle_color}; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 7px; transition: all 0.16s ease;">{circle_text}</div>'
+            f'<div style="font-size: 0.78rem; font-weight: 600; color: {title_color}; text-align: center; letter-spacing: -0.01em;">{name}</div>'
+            f'<div style="font-size: 0.69rem; color: var(--muted); text-align: center; margin-top: 1px;">{sub}</div>'
             f"</a>"
         )
 
     timeline_html = (
-        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.1rem 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">'
-        f'<div style="display: flex; align-items: flex-start; justify-content: space-between; position: relative;">'
+        f'<div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.15rem 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm); position: relative;">'
+        f'<div style="position: relative; display: flex; align-items: flex-start; justify-content: space-between;">'
+        f'<div style="position: absolute; top: 15px; left: 10%; right: 10%; height: 1.5px; background-color: var(--border); z-index: 1;"></div>'
         f"{''.join(items_html)}"
         f"</div></div>"
     )
@@ -640,53 +755,67 @@ def stage_timeline(active_step: int = 1):
 
 
 def top_navbar(active_page: str = "Home"):
-    """Render a persistent top navigation bar across all pages for 1-click stage navigation."""
+    """Render a sleek persistent top navigation bar across all pages with Lucide SVG icons."""
     nav_items = [
-        ("Home", "🏠 Home", "/"),
-        ("Data", "📊 1 Data", "/Data"),
-        ("Standardize", "⚙️ 2 Standardize", "/Standardize"),
-        ("Groups", "👥 3 Groups", "/Groups"),
-        ("Review", "⚖️ 4 Review", "/Review"),
-        ("Impact", "📈 5 Impact", "/Impact"),
-        ("Search", "🔍 6 Search", "/Search"),
-        ("Rules Lab", "🧪 7 Rules Lab", "/Rules_Lab"),
-        ("How It Works", "💡 8 Guide", "/How_It_Works"),
+        ("Home", "Home", "home", "/"),
+        ("Data", "Data", "database", "/Data"),
+        ("Standardize", "Standardize", "sliders", "/Standardize"),
+        ("Groups", "Groups", "layers", "/Groups"),
+        ("Review", "Review", "scale", "/Review"),
+        ("Impact", "Impact", "trending_up", "/Impact"),
+        ("Search", "Search", "search", "/Search"),
+        ("Rules Lab", "Rules Lab", "flask", "/Rules_Lab"),
+        ("How It Works", "Architecture", "book_open", "/How_It_Works"),
     ]
     links = []
-    for key, label, target in nav_items:
+    for key, label, icon_name, target in nav_items:
         is_active = key.lower() == active_page.lower()
         if is_active:
             bg = "var(--brand)"
             color = "#FFFFFF"
             border = "var(--brand)"
             fw = "600"
-            shadow = "0 1px 3px rgba(79, 70, 229, 0.3)"
+            shadow = "0 1px 3px rgba(79, 70, 229, 0.28)"
+            cls = "ciq-top-pill ciq-top-pill-active"
+            ic = svg_icon(icon_name, size=13, color="#FFFFFF", stroke_width=2.1)
         else:
-            bg = "var(--surface)"
-            color = "var(--text)"
-            border = "var(--border)"
+            bg = "transparent"
+            color = "var(--text-secondary)"
+            border = "transparent"
             fw = "500"
             shadow = "none"
+            cls = "ciq-top-pill"
+            ic = svg_icon(icon_name, size=13, color="var(--muted)", stroke_width=1.9)
+
         links.append(
-            f'<a href="{target}" target="_self" style="text-decoration: none; margin-right: 4px;">'
-            f'<span style="display: inline-flex; align-items: center; background-color: {bg}; color: {color}; '
-            f'border: 1px solid {border}; font-size: 0.8125rem; font-weight: {fw}; padding: 4px 10px; '
-            f'border-radius: var(--radius-chip); box-shadow: {shadow}; cursor: pointer; transition: all 0.1s ease;">'
-            f'{label}</span></a>'
+            f'<a href="{target}" target="_self" style="text-decoration: none;">'
+            f'<span class="{cls}" style="display: inline-flex; align-items: center; gap: 5px; background-color: {bg}; color: {color}; '
+            f'border: 1px solid {border}; font-size: 0.8rem; font-weight: {fw}; padding: 5px 10px; '
+            f'border-radius: 8px; box-shadow: {shadow}; cursor: pointer; white-space: nowrap;">'
+            f"{ic}<span>{label}</span></span></a>"
         )
+
+    df_raw = st.session_state.get("df_raw")
+    n_rows = len(df_raw) if df_raw is not None else 0
+    status_text = f"{n_rows:,} listings" if n_rows > 0 else "Engine Ready"
+
     html_bar = (
-        f'<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; '
-        f'background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); '
-        f'padding: 8px 14px; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);">'
-        f'<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">'
-        f'<span style="font-weight: 700; font-size: 0.875rem; color: var(--brand); letter-spacing: -0.01em;">CatalogIQ</span>'
-        f'<span style="color: var(--border);">|</span>'
-        f'<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">{"".join(links)}</div>'
-        f'</div>'
-        f'<div style="font-size: 0.6875rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">'
-        f'DEVL • 25 Rubric'
-        f'</div>'
-        f'</div>'
+        f'<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; '
+        f"background-color: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); border: 1px solid var(--border); "
+        f'border-radius: var(--radius-card); padding: 8px 14px; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);">'
+        f'<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">'
+        f'<a href="/" target="_self" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding-right: 4px;">'
+        f"{brand_logo_svg(24)}"
+        f'<span style="font-weight: 700; font-size: 0.9375rem; color: var(--text); letter-spacing: -0.02em;">CatalogIQ</span>'
+        f"</a>"
+        f'<span style="width: 1px; height: 18px; background-color: var(--border); display: inline-block;"></span>'
+        f'<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 3px;">{"".join(links)}</div>'
+        f"</div>"
+        f'<div style="display: inline-flex; align-items: center; gap: 6px; background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 3px 10px; border-radius: var(--radius-chip); font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono);">'
+        f'<span style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>'
+        f"<span>{html.escape(status_text)}</span>"
+        f"</div>"
+        f"</div>"
     )
     st.markdown(html_bar, unsafe_allow_html=True)
 
@@ -711,7 +840,7 @@ def before_after_table(
         std_row = df_std.loc[idx] if idx in df_std.index else {}
 
         cols_html = [
-            f'<td class="font-mono" style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);">{lid}</td>'
+            f'<td class="font-mono" style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);">{html.escape(str(lid))}</td>'
         ]
 
         for label, raw_col, std_col in fields:
@@ -720,27 +849,27 @@ def before_after_table(
 
             changed = (raw_v.strip() != std_v.strip()) and (std_v.strip() != "")
             tint = (
-                'style="background-color: var(--warn-weak); font-weight: 500;"' if changed else ""
+                'style="background-color: var(--warn-weak); font-weight: 500; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: #92400E;"'
+                if changed
+                else 'style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--text);"'
             )
 
             cols_html.append(
-                f'<td style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);">{html.escape(raw_v[:40])}</td>'
+                f'<td style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);">{html.escape(raw_v[:40])}</td>'
             )
-            cols_html.append(
-                f'<td {tint} style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--text);">{html.escape(std_v[:40])}</td>'
-            )
+            cols_html.append(f"<td {tint}>{html.escape(std_v[:40])}</td>")
 
         table_rows.append(f"<tr>{''.join(cols_html)}</tr>")
 
     header_cols = [
-        '<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">ID</th>'
+        '<th style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; color: var(--muted);">ID</th>'
     ]
     for label, _, _ in fields:
         header_cols.append(
-            f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--muted);">{html.escape(label)} (Raw)</th>'
+            f'<th style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; color: var(--muted);">{html.escape(label)} (Raw)</th>'
         )
         header_cols.append(
-            f'<th style="padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.75rem; text-align: left; color: var(--brand);">{html.escape(label)} (Clean)</th>'
+            f'<th style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; color: var(--brand);">{html.escape(label)} (Clean)</th>'
         )
 
     table_html = (
@@ -759,19 +888,17 @@ def before_after_table(
 
 
 def render_sidebar(active_page: str = "Home"):
-    """Render custom Linear/Stripe style sidebar with logo, stepper, and live progress."""
+    """Render custom Linear/Stripe style sidebar with geometric brand logo, SVG stepper, and live progress."""
     with st.sidebar:
         # Wordmark
         st.markdown(
-            """
-            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border);">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <div style="width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #4F46E5 0%, #14B8A6 100%); display: flex; align-items: center; justify-content: center; color: #FFF; font-weight: 800; font-size: 0.875rem;">
-                        IQ
-                    </div>
-                    <span style="font-size: 1.125rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em;">CatalogIQ</span>
+            f"""
+            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                <div style="display: flex; align-items: center; gap: 9px;">
+                    {brand_logo_svg(28)}
+                    <span style="font-size: 1.0625rem; font-weight: 700; color: var(--text); letter-spacing: -0.025em;">CatalogIQ</span>
                 </div>
-                <span style="background-color: var(--brand-weak); color: var(--brand); font-size: 0.6875rem; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-chip);">DEVL</span>
+                <span style="background-color: var(--bg-subtle); color: var(--muted); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600; padding: 2px 7px; border-radius: var(--radius-chip);">v1.0</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -779,53 +906,53 @@ def render_sidebar(active_page: str = "Home"):
 
         # Stepper Navigation
         st.markdown(
-            '<div style="font-size: 0.6875rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Pipeline Stepper</div>',
+            '<div style="font-size: 0.675rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; padding-left: 6px;">Workspace</div>',
             unsafe_allow_html=True,
         )
 
         nav_items = [
-            ("Home", "🏠 Home / Overview", "/"),
-            ("Data", "📊 1 Data Profile", "/Data"),
-            ("Standardize", "⚙️ 2 Standardize", "/Standardize"),
-            ("Groups", "👥 3 Duplicate Groups", "/Groups"),
-            ("Review", "⚖️ 4 Review Workbench", "/Review"),
-            ("Impact", "📈 5 Business Impact", "/Impact"),
-            ("Search", "🔍 6 Hybrid Search", "/Search"),
-            ("Rules Lab", "🧪 7 Rules Lab", "/Rules_Lab"),
-            ("How It Works", "💡 8 How It Works", "/How_It_Works"),
+            ("Home", "Overview", "home", "/"),
+            ("Data", "1. Data Profile", "database", "/Data"),
+            ("Standardize", "2. Standardize", "sliders", "/Standardize"),
+            ("Groups", "3. Duplicate Groups", "layers", "/Groups"),
+            ("Review", "4. Review Workbench", "scale", "/Review"),
+            ("Impact", "5. Business Impact", "trending_up", "/Impact"),
+            ("Search", "6. Hybrid Search", "search", "/Search"),
+            ("Rules Lab", "7. Rules Lab", "flask", "/Rules_Lab"),
+            ("How It Works", "8. Architecture", "book_open", "/How_It_Works"),
         ]
 
-        for key, label, target_path in nav_items:
+        nav_html_parts = []
+        for key, label, icon_name, target_path in nav_items:
             is_active = key.lower() == active_page.lower()
             bg = "var(--brand-weak)" if is_active else "transparent"
-            color = "var(--brand)" if is_active else "var(--text)"
+            color = "var(--brand)" if is_active else "var(--text-secondary)"
+            icon_color = "var(--brand)" if is_active else "var(--muted)"
             fw = "600" if is_active else "500"
-            border_left = "3px solid var(--brand)" if is_active else "3px solid transparent"
+            border_left = "2.5px solid var(--brand)" if is_active else "2.5px solid transparent"
+            cls = "ciq-nav-item ciq-nav-item-active" if is_active else "ciq-nav-item"
+            ic = svg_icon(icon_name, size=15, color=icon_color, stroke_width=1.9)
 
-            # Render custom pill item
-            st.markdown(
-                f"""
-                <a href="{target_path}" target="_self" style="text-decoration: none;">
-                    <div style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.8125rem; padding: 7px 12px; border-radius: 6px; border-left: {border_left}; margin-bottom: 3px; display: flex; align-items: center; transition: all 0.1s;">
-                        {label}
-                    </div>
-                </a>
-                """,
-                unsafe_allow_html=True,
+            nav_html_parts.append(
+                f'<a href="{target_path}" target="_self" style="text-decoration: none; display: block;">'
+                f'<div class="{cls}" style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.825rem; padding: 7px 11px; border-radius: 7px; border-left: {border_left}; margin-bottom: 2px; display: flex; align-items: center; gap: 9px;">'
+                f"{ic}<span>{label}</span>"
+                f"</div></a>"
             )
 
+        st.markdown("".join(nav_html_parts), unsafe_allow_html=True)
+
         st.markdown(
-            "<hr style='border: none; border-top: 1px solid var(--border); margin: 1.25rem 0 1rem 0;'>",
+            "<hr style='border: none; border-top: 1px solid var(--border); margin: 1.15rem 0 1rem 0;'>",
             unsafe_allow_html=True,
         )
 
         # Live Progress Tracker
         st.markdown(
-            '<div style="font-size: 0.6875rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">Review Progress</div>',
+            '<div style="font-size: 0.675rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; padding-left: 2px;">Review Progress</div>',
             unsafe_allow_html=True,
         )
 
-        # Read actual decisions from SQLite scoped to active dataset
         dataset_id = st.session_state.get("dataset_id")
         all_decisions = get_all_decisions(dataset_id=dataset_id)
         n_decisions = len(all_decisions)
@@ -836,13 +963,13 @@ def render_sidebar(active_page: str = "Home"):
 
         st.markdown(
             f"""
-            <div style="background-color: #F8FAFC; border: 1px solid var(--border); border-radius: var(--radius-input); padding: 10px 12px; margin-bottom: 1rem;">
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px;">
+            <div style="background-color: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-input); padding: 10px 12px; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; font-variant-numeric: tabular-nums;">
                     <span style="color: var(--text);">{n_decisions} / {n_groups} Groups</span>
                     <span style="color: var(--brand);">{pct:.1f}%</span>
                 </div>
                 <div style="background-color: var(--border); border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">
-                    <div style="background-color: var(--brand); width: {pct}%; height: 100%; border-radius: 999px;"></div>
+                    <div style="background: linear-gradient(90deg, var(--brand) 0%, var(--accent) 100%); width: {pct}%; height: 100%; border-radius: 999px; transition: width 0.3s ease;"></div>
                 </div>
             </div>
             """,
@@ -857,10 +984,13 @@ def render_sidebar(active_page: str = "Home"):
         st.markdown(
             f"""
             <div style="font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px;">
-                <div style="margin-bottom: 4px;"><b>Dataset:</b> {html.escape(ds_name)} ({n_listings:,} rows)</div>
+                <div style="margin-bottom: 5px; color: var(--text-secondary);">
+                    <span style="color: var(--muted);">Dataset:</span> <b>{html.escape(ds_name)}</b>
+                    <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);">({n_listings:,})</span>
+                </div>
                 <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="color: var(--ok); font-size: 0.8rem;">●</span>
-                    <span style="font-size: 0.6875rem;">SQLite WAL Mode Active</span>
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background-color: var(--ok); display: inline-block; box-shadow: 0 0 0 2px var(--ok-weak);"></span>
+                    <span style="font-size: 0.7rem; font-weight: 500;">SQLite WAL Mode Active</span>
                 </div>
             </div>
             """,

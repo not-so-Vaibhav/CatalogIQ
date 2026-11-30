@@ -17,6 +17,7 @@ from app.ui.components import (
     render_sidebar,
     top_navbar,
 )
+from app.ui.icons import svg_icon
 from app.ui.session import (
     get_search_engine,
     init_session_state,
@@ -24,8 +25,8 @@ from app.ui.session import (
 from app.ui.theme import apply_theme
 
 st.set_page_config(
-    page_title="CatalogIQ | 6 Search",
-    page_icon="🔍",
+    page_title="CatalogIQ | Hybrid Search",
+    page_icon=":material/search:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -44,11 +45,11 @@ page_header(
 df_std = st.session_state.get("df_std")
 if df_std is None or len(df_std) == 0:
     empty_state(
-        icon="🔍",
+        icon="search",
         title="No Catalogue Available for Search",
         message="Please return to the Home page and load or generate catalogue listings first.",
     )
-    if st.button("← Go to Home Page", type="primary"):
+    if st.button("Go to Home Page", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -111,7 +112,7 @@ query_input = st.text_input(
 )
 
 # 2. Search Filters Expander
-with st.expander("⚙️ Search Filters & Thresholds", expanded=False):
+with st.expander("Search Filters & Thresholds", icon=":material/tune:", expanded=False):
     f_col1, f_col2, f_col3, f_col4 = st.columns(4)
 
     all_brands = ["All Brands"] + sorted(list({str(p.brand) for p in canonical_prods if p.brand}))
@@ -184,21 +185,26 @@ else:
 
 if not display_results:
     empty_state(
-        icon="🔍",
+        icon="search",
         title="No Products Match Your Query",
         message=f"No results found for '{query_input}'. Try a broader query or clearing filters.",
     )
     st.stop()
 
 # 4. Render Search Result Cards
+merge_svg = svg_icon("git_merge", size=12, color="var(--ok)", stroke_width=2.1)
 for res in display_results:
     prod = res.canonical_product
     is_merged = prod.member_count > 1
 
     if is_merged:
-        merged_badge = f'<span style="background-color: var(--ok-weak); color: var(--ok); font-size: 0.6875rem; font-weight: 700; padding: 3px 8px; border-radius: var(--radius-chip);">★ {prod.member_count} Listings Merged</span>'
+        merged_badge = (
+            f'<span style="background-color: var(--ok-weak); color: var(--ok); border: 1px solid #A7F3D0; '
+            f'font-size: 0.6875rem; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-chip); '
+            f'display: inline-flex; align-items: center; gap: 4px;">{merge_svg}{prod.member_count} Listings Merged</span>'
+        )
     else:
-        merged_badge = '<span style="background-color: #F1F5F9; color: var(--muted); font-size: 0.6875rem; padding: 3px 8px; border-radius: var(--radius-chip);">Single Listing</span>'
+        merged_badge = '<span style="background-color: var(--bg-subtle); color: var(--muted); border: 1px solid var(--border); font-size: 0.6875rem; font-weight: 500; padding: 3px 9px; border-radius: var(--radius-chip);">Single Listing</span>'
 
     with st.container(border=True):
         # Top Row: Title, Merged Badge, Score
@@ -256,7 +262,10 @@ for res in display_results:
         )
 
         # Expandable Underlying Source Listings
-        with st.expander(f"📦 View {prod.member_count} Original Marketplace Listings"):
+        with st.expander(
+            f"View {prod.member_count} Original Marketplace Listings",
+            icon=":material/inventory_2:",
+        ):
             source_rows = []
             for lid in prod.member_listing_ids:
                 s_rec = id_to_listing.get(lid, {})

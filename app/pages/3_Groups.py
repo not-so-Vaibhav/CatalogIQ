@@ -26,8 +26,8 @@ from app.ui.session import (
 from app.ui.theme import apply_theme
 
 st.set_page_config(
-    page_title="CatalogIQ | 3 Duplicate Groups",
-    page_icon="👥",
+    page_title="CatalogIQ | Duplicate Groups",
+    page_icon=":material/layers:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -48,11 +48,11 @@ groups = load_candidate_groups_if_needed()
 
 if df_std is None or groups is None or len(groups) == 0:
     empty_state(
-        icon="👥",
+        icon="layers",
         title="No Candidate Groups Found",
         message="Please return to the Home page and generate data or run the duplicate clustering engine.",
     )
-    if st.button("← Go to Home Page", type="primary"):
+    if st.button("Go to Home Page", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -74,20 +74,23 @@ with k1:
         "Candidate Groups",
         f"{n_total_groups:,}",
         delta=f"{total_listings_in_groups:,} Listings",
-        icon="👥",
+        icon="layers",
+        tone="brand",
     )
 with k2:
-    kpi_card("High Confidence", f"{n_high:,}", delta=f"{n_high / n_total_groups:.1%}", icon="🟢")
+    kpi_card("High Confidence", f"{n_high:,}", delta=f"{n_high / n_total_groups:.1%}", icon="check_circle", tone="ok")
 with k3:
-    kpi_card("Medium Confidence", f"{n_med:,}", delta=f"{n_med / n_total_groups:.1%}", icon="🟡")
+    kpi_card("Medium Confidence", f"{n_med:,}", delta=f"{n_med / n_total_groups:.1%}", delta_direction="neutral", icon="alert_triangle", tone="warn")
 with k4:
-    kpi_card("Low Confidence", f"{n_low:,}", delta=f"{n_low / n_total_groups:.1%}", icon="🔴")
+    kpi_card("Low Confidence", f"{n_low:,}", delta=f"{n_low / n_total_groups:.1%}", delta_direction="down", icon="shield_alert", tone="bad")
 with k5:
     kpi_card(
         "Reviewed Decisions",
         f"{n_reviewed:,}",
         delta=f"{n_approved} Appr / {n_rejected} Rej",
-        icon="✓",
+        delta_direction="neutral",
+        icon="scale",
+        tone="accent",
     )
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
@@ -185,7 +188,7 @@ st.markdown(
 
 if not filtered_groups:
     empty_state(
-        icon="🔍",
+        icon="search",
         title="No Groups Match Current Filters",
         message="Try adjusting your band, status, or search filters to view candidate clusters.",
     )
@@ -217,7 +220,7 @@ if view_mode == "Dense Table View":
             }
         )
     df_table = pd.DataFrame(table_rows)
-    st.dataframe(df_table, use_container_width=True, hide_index=True, height=450)
+    st.dataframe(df_table, width="stretch", hide_index=True, height=450)
 
     # Direct action selector
     st.markdown("##### Open Group in Review Workbench")
@@ -232,7 +235,7 @@ if view_mode == "Dense Table View":
         )
     with btn_pick_col:
         st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-        if st.button("⚖️ Review Group", type="primary", width="stretch"):
+        if st.button("Review Group", icon=":material/fact_check:", type="primary", width="stretch"):
             st.session_state["selected_group_id"] = selected_gid
             st.switch_page("pages/4_Review.py")
 

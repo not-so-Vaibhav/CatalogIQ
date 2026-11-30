@@ -30,8 +30,8 @@ from catalogiq.impact import compute_impact_report
 from catalogiq.merge import consolidate_catalogue
 
 st.set_page_config(
-    page_title="CatalogIQ | 5 Impact",
-    page_icon="📈",
+    page_title="CatalogIQ | Business Impact",
+    page_icon=":material/trending_up:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -52,11 +52,11 @@ groups = load_candidate_groups_if_needed()
 
 if df_std is None or groups is None or len(groups) == 0:
     empty_state(
-        icon="📈",
+        icon="trending_up",
         title="No Catalogue Data Available",
         message="Please return to the Home page and load or generate catalogue listings first.",
     )
-    if st.button("← Go to Home Page", type="primary"):
+    if st.button("Go to Home Page", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -102,11 +102,11 @@ else:
 
 if not target_groups and not is_projected:
     empty_state(
-        icon="⚖️",
+        icon="scale",
         title="No Groups Approved Yet",
         message="No duplicate candidate groups have been confirmed in the Review Workbench yet. You can approve groups in Page 4 or toggle 'Projected Impact' above.",
     )
-    if st.button("Go to Page 4: Review Workbench", type="primary"):
+    if st.button("Open Review Workbench", icon=":material/fact_check:", type="primary"):
         st.switch_page("pages/4_Review.py")
     st.stop()
 
@@ -123,7 +123,8 @@ with k1:
         f"{impact.total_products_after:,}",
         delta=f"-{impact.duplicates_removed:,} Duplicates",
         delta_direction="up",
-        icon="📦",
+        icon="package",
+        tone="brand",
         help_text=f"Listings reduced from {impact.total_listings_before:,} down to {impact.total_products_after:,} unique products",
     )
 with k2:
@@ -132,7 +133,8 @@ with k2:
         f"{impact.duplicate_rate:.1%}",
         delta=f"-{impact.duplicates_removed / impact.total_listings_before:.1%}",
         delta_direction="down",
-        icon="📉",
+        icon="trending_down",
+        tone="ok",
         help_text="Proportion of catalogue listings identified as fragmented redundant duplicates",
     )
 with k3:
@@ -140,7 +142,9 @@ with k3:
         "Consolidated Sales Entities",
         f"{impact.products_with_consolidated_sales:,}",
         delta="Multi-seller",
-        icon="🏪",
+        delta_direction="neutral",
+        icon="store",
+        tone="accent",
         help_text="Number of distinct products whose sales were successfully pooled from 2+ sellers",
     )
 with k4:
@@ -148,7 +152,8 @@ with k4:
         "Consolidated Sales Units (30d)",
         f"{impact.total_sales_units_consolidated:,}",
         delta=f"₹{impact.total_revenue_consolidated:,.0f}",
-        icon="💰",
+        icon="indian_rupee",
+        tone="ok",
         help_text="Total unit volume and estimated revenue brought together under unified canonical items",
     )
 
@@ -199,7 +204,7 @@ with c_left:
             yaxis=dict(title="Items Count", showgrid=True, gridcolor="#E6E8F0"),
             xaxis=dict(title=""),
         )
-        st.plotly_chart(fig_bars, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig_bars, width="stretch", config={"displayModeBar": False})
 
 with c_right:
     with st.container(border=True):
@@ -245,7 +250,7 @@ with c_right:
                     gridcolor="#E6E8F0",
                 ),
             )
-            st.plotly_chart(fig_bump, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_bump, width="stretch", config={"displayModeBar": False})
         else:
             st.info("No multi-seller sales rank shifts recorded yet.")
 
@@ -288,7 +293,7 @@ with c_sec1:
                 xaxis=dict(title="% Duplicate Listings", showgrid=True, gridcolor="#E6E8F0"),
                 yaxis=dict(title=""),
             )
-            st.plotly_chart(fig_seller, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_seller, width="stretch", config={"displayModeBar": False})
 
 with c_sec2:
     with st.container(border=True):
@@ -328,7 +333,7 @@ with c_sec2:
                 ),
                 yaxis=dict(title=""),
             )
-            st.plotly_chart(fig_cat, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_cat, width="stretch", config={"displayModeBar": False})
 
 st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 
@@ -355,20 +360,22 @@ df_map = pd.DataFrame(mapping_rows)
 
 with exp1:
     st.download_button(
-        label="⬇️ Download Listing-to-Product Mapping CSV",
+        label="Download Listing-to-Product Mapping CSV",
+        icon=":material/download:",
         data=df_map.to_csv(index=False).encode("utf-8"),
         file_name="listing_product_mapping.csv",
         mime="text/csv",
-        use_container_width=True,
+        width="stretch",
     )
 
 with exp2:
     # Summary JSON / CSV
     summary_data = pd.DataFrame([impact.to_dict()])
     st.download_button(
-        label="⬇️ Download Executive Impact Metrics JSON",
+        label="Download Executive Impact Metrics JSON",
+        icon=":material/download:",
         data=summary_data.to_json(orient="records", indent=2).encode("utf-8"),
         file_name="catalogue_impact_summary.json",
         mime="application/json",
-        use_container_width=True,
+        width="stretch",
     )

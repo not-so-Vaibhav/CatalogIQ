@@ -1,6 +1,6 @@
 """Home / Overview page for CatalogIQ.
 
-Hero section, Problem -> Approach -> Outcome explanation cards (evaluating rubric Understanding),
+Hero section, Problem -> Approach -> Outcome explanation cards,
 dataset generation and upload controls, top-level KPIs, and pipeline progress timeline.
 """
 
@@ -14,6 +14,7 @@ from app.ui.components import (
     stage_timeline,
     top_navbar,
 )
+from app.ui.icons import icon_badge, svg_icon
 from app.ui.session import init_session_state, load_candidate_groups_if_needed
 from app.ui.theme import apply_theme
 from catalogiq.config import get_project_root
@@ -22,8 +23,8 @@ from catalogiq.synth.generate import generate_dataset
 
 # Page setup
 st.set_page_config(
-    page_title="CatalogIQ | Home",
-    page_icon="🔍",
+    page_title="CatalogIQ | Overview",
+    page_icon=":material/layers:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -36,29 +37,33 @@ render_guided_tour()
 top_navbar(active_page="Home")
 
 # Hero Section
+hero_icon = svg_icon("layers", size=13, color="#A5B4FC", stroke_width=2.1)
 st.markdown(
-    """
-    <div style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4338CA 100%); border-radius: var(--radius-card); padding: 2.25rem 2.5rem; color: #FFFFFF; margin-bottom: 1.75rem; box-shadow: var(--shadow-md);">
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
-            <span style="background: rgba(255, 255, 255, 0.2); font-size: 0.75rem; font-weight: 700; padding: 2px 10px; border-radius: var(--radius-chip); letter-spacing: 0.05em; text-transform: uppercase;">
-                DEVL Final Project • 25 Marks Rubric
-            </span>
+    f"""
+    <div style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2.5rem 2.75rem; color: #FFFFFF; margin-bottom: 1.75rem; box-shadow: var(--shadow-hero);">
+        <div style="position: absolute; top: -60px; right: -40px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, transparent 70%); pointer-events: none;"></div>
+        <div style="position: absolute; bottom: -80px; right: 20%; width: 260px; height: 260px; background: radial-gradient(circle, rgba(20, 184, 166, 0.22) 0%, transparent 70%); pointer-events: none;"></div>
+        <div style="position: relative; z-index: 1;">
+            <div style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); font-size: 0.72rem; font-weight: 600; color: #C7D2FE; padding: 4px 12px; border-radius: var(--radius-chip); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem;">
+                {hero_icon}
+                <span>Catalogue Intelligence Engine</span>
+            </div>
+            <h1 style="font-size: 2.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 0.75rem 0; color: #FFFFFF;">
+                Clean catalogues. Confirmed by humans.
+            </h1>
+            <p style="font-size: 1.025rem; color: #CBD5E1; max-width: 740px; margin: 0; line-height: 1.6;">
+                A multi-seller e-commerce catalogue deduplication and hybrid search platform. Standardizes noisy attributes,
+                proposes transparent duplicate clusters with full rule provenance, and consolidates fragmented marketplace sales.
+            </p>
         </div>
-        <h1 style="font-size: 2.25rem; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 0.5rem 0; color: #FFFFFF;">
-            Clean catalogues. Confirmed by humans.
-        </h1>
-        <p style="font-size: 1.0625rem; color: #E0E7FF; max-width: 780px; margin: 0; line-height: 1.5;">
-            A multi-seller e-commerce catalogue deduplication and hybrid search engine. Standardizes messy attributes,
-            generates transparent candidate duplicate clusters, preserves full original listing provenance, and consolidates fragmented marketplace sales.
-        </p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# Problem -> Approach -> Outcome (The Understanding Criterion - 4 Marks)
+# Problem -> Approach -> Outcome
 st.markdown(
-    '<div style="font-size: 0.8125rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">The Core Problem & Architecture</div>',
+    '<div style="font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">The Core Problem & Architecture</div>',
     unsafe_allow_html=True,
 )
 
@@ -66,14 +71,14 @@ c1, c2, c3 = st.columns(3)
 
 with c1:
     st.markdown(
-        """
-        <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.25rem 1.4rem; height: 100%; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <span style="background-color: var(--bad-weak); color: var(--bad); width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">1</span>
-                <span style="font-size: 0.9375rem; font-weight: 700; color: var(--text);">The Marketplace Problem</span>
+        f"""
+        <div class="ciq-card" style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.35rem 1.45rem; height: 100%; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                {icon_badge("alert_triangle", tone="bad", box_size=30, icon_size=15)}
+                <span style="font-size: 0.9375rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;">The Marketplace Problem</span>
             </div>
-            <p style="font-size: 0.8125rem; color: var(--muted); line-height: 1.5; margin: 0;">
-                Sellers upload identical products with inconsistent titles, conflicting units (<code>500g</code> vs <code>1/2 kg</code>), corrupted barcodes (<code>8.9E+12</code>), and taxonomy mismatches, fragmenting search and gross sales reporting.
+            <p style="font-size: 0.825rem; color: var(--muted); line-height: 1.55; margin: 0;">
+                Sellers upload identical products with inconsistent titles, conflicting units (<code>500g</code> vs <code>1/2 kg</code>), corrupted barcodes (<code>8.9E+12</code>), and taxonomy mismatches—fragmenting search and gross sales reporting.
             </p>
         </div>
         """,
@@ -82,14 +87,14 @@ with c1:
 
 with c2:
     st.markdown(
-        """
-        <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.25rem 1.4rem; height: 100%; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <span style="background-color: var(--brand-weak); color: var(--brand); width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">2</span>
-                <span style="font-size: 0.9375rem; font-weight: 700; color: var(--text);">Our Solution Approach</span>
+        f"""
+        <div class="ciq-card" style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.35rem 1.45rem; height: 100%; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                {icon_badge("cpu", tone="brand", box_size=30, icon_size=15)}
+                <span style="font-size: 0.9375rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;">Deterministic Resolution</span>
             </div>
-            <p style="font-size: 0.8125rem; color: var(--muted); line-height: 1.5; margin: 0;">
-                Deterministic regex attribute standardization, 4-pass multi-block candidate generation (>99% reduction), transparent weighted rules with missing-evidence exclusion, and hierarchical chain guards.
+            <p style="font-size: 0.825rem; color: var(--muted); line-height: 1.55; margin: 0;">
+                Regex attribute standardization, 4-pass multi-block candidate generation (&gt;99% reduction), transparent weighted rules with missing-evidence exclusion, and hierarchical chain guards.
             </p>
         </div>
         """,
@@ -98,13 +103,13 @@ with c2:
 
 with c3:
     st.markdown(
-        """
-        <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.25rem 1.4rem; height: 100%; box-shadow: var(--shadow-sm);">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <span style="background-color: var(--ok-weak); color: var(--ok); width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem;">3</span>
-                <span style="font-size: 0.9375rem; font-weight: 700; color: var(--text);">Human-Confirmed Value</span>
+        f"""
+        <div class="ciq-card" style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.35rem 1.45rem; height: 100%; box-shadow: var(--shadow-sm);">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                {icon_badge("shield_check", tone="ok", box_size=30, icon_size=15)}
+                <span style="font-size: 0.9375rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;">Human-Confirmed Value</span>
             </div>
-            <p style="font-size: 0.8125rem; color: var(--muted); line-height: 1.5; margin: 0;">
+            <p style="font-size: 0.825rem; color: var(--muted); line-height: 1.55; margin: 0;">
                 Analysts review proposed clusters. Merging builds immutable golden records with field-level provenance, reversible audit trails in SQLite, sales consolidation, and typo-tolerant hybrid search.
             </p>
         </div>
@@ -118,7 +123,12 @@ st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 b1, b2, b3 = st.columns([1.3, 1.0, 1.0])
 
 with b1:
-    if st.button("⚡ Generate Demo Data (Seed 42)", type="primary", width="stretch"):
+    if st.button(
+        "Generate Demo Data (Seed 42)",
+        icon=":material/bolt:",
+        type="primary",
+        width="stretch",
+    ):
         with st.spinner("Generating 2,385 synthetic listings with known ground truth..."):
             import uuid
 
@@ -136,11 +146,11 @@ with b1:
             st.session_state["dataset_id"] = f"seed42_{uuid.uuid4().hex[:6]}"
             st.session_state["candidate_groups"] = None
             load_candidate_groups_if_needed()
-            st.toast("Generated 2,385 raw listings and ground truth!", icon="✓")
+            st.toast("Generated 2,385 raw listings and ground truth.", icon=":material/check_circle:")
             st.rerun()
 
 with b2:
-    if st.button("📁 Load Small Sample", width="stretch"):
+    if st.button("Load Small Sample", icon=":material/folder_open:", width="stretch"):
         import uuid
 
         root = get_project_root()
@@ -153,17 +163,17 @@ with b2:
             st.session_state["dataset_id"] = f"sample_{uuid.uuid4().hex[:6]}"
             st.session_state["candidate_groups"] = None
             load_candidate_groups_if_needed()
-            st.toast("Loaded small sample fixture!", icon="✓")
+            st.toast("Loaded small sample fixture.", icon=":material/check_circle:")
             st.rerun()
 
 with b3:
-    if st.button("🧭 Start Guided Tour", width="stretch"):
+    if st.button("Start Guided Tour", icon=":material/explore:", width="stretch"):
         st.session_state["guided_tour_active"] = True
         st.session_state["guided_tour_step"] = 1
-        st.toast("Guided Tour initialized! Starting at Step 1.", icon="🚀")
+        st.toast("Guided Tour initialized at Step 1.", icon=":material/explore:")
         st.rerun()
 
-with st.expander("⬆️ Upload Custom Listings CSV (Optional)"):
+with st.expander("Upload Custom Listings CSV (Optional)", icon=":material/upload_file:"):
     uploaded = st.file_uploader(
         "Upload CSV with columns: title, brand, category, gtin, price, units_sold_30d",
         type=["csv"],
@@ -174,7 +184,7 @@ with st.expander("⬆️ Upload Custom Listings CSV (Optional)"):
         st.session_state["df_std"] = standardize_dataframe(df_up)
         st.session_state["dataset_name"] = f"Uploaded ({uploaded.name})"
         st.session_state["candidate_groups"] = None
-        st.success(f"Uploaded {len(df_up)} rows successfully!")
+        st.success(f"Uploaded {len(df_up)} rows successfully.")
         st.rerun()
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
@@ -205,8 +215,9 @@ if df_raw is not None:
         kpi_card(
             "Total Marketplace Listings",
             f"{n_listings:,}",
-            delta="10 Sellers",
-            icon="📦",
+            delta=f"{n_sellers} Sellers",
+            icon="package",
+            tone="brand",
             help_text="Total raw un-deduplicated listings ingested",
         )
     with m2:
@@ -214,15 +225,19 @@ if df_raw is not None:
             "Active Sellers",
             f"{n_sellers}",
             delta="Multi-seller",
-            icon="🏪",
+            delta_direction="neutral",
+            icon="store",
+            tone="accent",
             help_text="Number of distinct merchant storefronts",
         )
     with m3:
         kpi_card(
             "Proposed Duplicate Clusters",
             f"{n_groups:,}",
-            delta="High/Med/Low",
-            icon="👥",
+            delta="High / Med / Low",
+            delta_direction="neutral",
+            icon="layers",
+            tone="info",
             help_text="Algorithmic candidate duplicate groups awaiting analyst review",
         )
     with m4:
@@ -231,7 +246,8 @@ if df_raw is not None:
             f"{est_dup_rate:.1%}",
             delta_direction="down",
             delta="Actionable",
-            icon="📉",
+            icon="trending_down",
+            tone="ok",
             help_text="Estimated catalogue fragmentation rate across identical products",
         )
 
@@ -240,9 +256,9 @@ if df_raw is not None:
     # Dataset Quick Preview Table
     st.markdown(
         """
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div style="font-size: 0.9375rem; font-weight: 700; color: var(--text);">Ingested Listings Preview</div>
-            <a href="/Data" target="_self" style="font-size: 0.8125rem; font-weight: 600; color: var(--brand); text-decoration: none;">View Full Data Profile →</a>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="font-size: 0.9375rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;">Ingested Listings Preview</div>
+            <a href="/Data" target="_self" style="font-size: 0.8125rem; font-weight: 600; color: var(--brand); text-decoration: none;">View Full Data Profile &rarr;</a>
         </div>
         """,
         unsafe_allow_html=True,

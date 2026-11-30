@@ -22,6 +22,7 @@ from app.ui.components import (
     rule_bar,
     top_navbar,
 )
+from app.ui.icons import svg_icon
 from app.ui.session import (
     get_active_decisions_map,
     init_session_state,
@@ -36,8 +37,8 @@ from catalogiq.store import (
 )
 
 st.set_page_config(
-    page_title="CatalogIQ | 4 Review Workbench",
-    page_icon="⚖️",
+    page_title="CatalogIQ | Review Workbench",
+    page_icon=":material/fact_check:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -58,11 +59,11 @@ groups = load_candidate_groups_if_needed()
 
 if df_std is None or groups is None or len(groups) == 0:
     empty_state(
-        icon="⚖️",
+        icon="scale",
         title="No Candidate Groups Loaded",
         message="Please return to the Home page to generate data or compute duplicate candidate clusters first.",
     )
-    if st.button("← Go to Home Page", type="primary"):
+    if st.button("Go to Home Page", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -74,7 +75,7 @@ decisions_map = get_active_decisions_map()
 # =====================================================================
 # Bulk Confirmation Dialog
 # =====================================================================
-@st.dialog("⚡ Bulk Confirmation: Approve All High-Confidence Groups")
+@st.dialog("Bulk Confirmation: Approve All High-Confidence Groups")
 def bulk_approve_dialog(pending_high_groups):
     n_pending = len(pending_high_groups)
     total_listings = sum(len(g.member_listing_ids) for g in pending_high_groups)
@@ -103,7 +104,12 @@ def bulk_approve_dialog(pending_high_groups):
         if st.button("Cancel", width="stretch"):
             st.rerun()
     with b_col2:
-        if st.button("✓ Confirm Bulk Approve", type="primary", width="stretch"):
+        if st.button(
+            "Confirm Bulk Approve",
+            icon=":material/done_all:",
+            type="primary",
+            width="stretch",
+        ):
             merged_records = []
             dataset_id = st.session_state.get("dataset_id", "default")
             for g in pending_high_groups:
@@ -127,7 +133,10 @@ def bulk_approve_dialog(pending_high_groups):
             if merged_records:
                 save_merged_products(merged_records)
 
-            st.toast(f"Successfully bulk-approved {n_pending} High-confidence groups!", icon="✓")
+            st.toast(
+                f"Successfully bulk-approved {n_pending} High-confidence groups.",
+                icon=":material/check_circle:",
+            )
             st.rerun()
 
 
@@ -220,7 +229,10 @@ with col_queue:
         pending_high = [g for g in groups if g.band == "High" and g.group_id not in decisions_map]
         if len(pending_high) > 0:
             if st.button(
-                f"⚡ Approve All High ({len(pending_high)})", type="primary", width="stretch"
+                f"Approve All High ({len(pending_high)})",
+                icon=":material/bolt:",
+                type="primary",
+                width="stretch",
             ):
                 bulk_approve_dialog(pending_high)
 
@@ -302,7 +314,7 @@ with col_queue:
 with col_detail:
     if active_group is None:
         empty_state(
-            icon="⚖️",
+            icon="scale",
             title="No Duplicate Group Selected",
             message="Select a candidate group from the queue on the left to begin human review.",
         )
@@ -349,7 +361,13 @@ with col_detail:
         dataset_id = st.session_state.get("dataset_id", "default")
 
         with act1:
-            if st.button("✓ Approve Merge", type="primary", width="stretch", key=f"appr_{gid}"):
+            if st.button(
+                "Approve Merge",
+                icon=":material/check:",
+                type="primary",
+                width="stretch",
+                key=f"appr_{gid}",
+            ):
                 notes = st.session_state.get(f"notes_{gid}", "")
                 chosen_can = st.session_state.get(
                     f"chosen_can_{gid}", active_group.suggested_canonical_id
@@ -368,7 +386,8 @@ with col_detail:
                 can_rec = merge_group(member_records, group_id=gid)
                 save_merged_products([can_rec.to_dict()])
                 st.toast(
-                    f"Group {gid} approved! Merged {len(active_member_lids)} listings.", icon="✓"
+                    f"Group {gid} approved. Merged {len(active_member_lids)} listings.",
+                    icon=":material/check_circle:",
                 )
                 # Advance to next group
                 all_gids = [g.group_id for g in queue_items]
@@ -378,7 +397,12 @@ with col_detail:
                 st.rerun()
 
         with act2:
-            if st.button("✕ Reject Duplicate", width="stretch", key=f"rej_{gid}"):
+            if st.button(
+                "Reject Duplicate",
+                icon=":material/close:",
+                width="stretch",
+                key=f"rej_{gid}",
+            ):
                 notes = st.session_state.get(f"notes_{gid}", "")
                 record_decision(
                     group_id=gid,
@@ -389,7 +413,10 @@ with col_detail:
                     actor="human_analyst",
                     dataset_id=dataset_id,
                 )
-                st.toast(f"Group {gid} rejected. Marked as non-duplicate.", icon="✕")
+                st.toast(
+                    f"Group {gid} rejected. Marked as non-duplicate.",
+                    icon=":material/cancel:",
+                )
                 # Advance to next group
                 all_gids = [g.group_id for g in queue_items]
                 cur_idx = all_gids.index(gid) if gid in all_gids else 0
@@ -398,7 +425,7 @@ with col_detail:
                 st.rerun()
 
         with act3:
-            if st.button("↷ Skip", width="stretch", key=f"skip_{gid}"):
+            if st.button("Skip", icon=":material/skip_next:", width="stretch", key=f"skip_{gid}"):
                 all_gids = [g.group_id for g in queue_items]
                 cur_idx = all_gids.index(gid) if gid in all_gids else 0
                 if cur_idx + 1 < len(all_gids):
@@ -407,16 +434,23 @@ with col_detail:
 
         with act4:
             if st.button(
-                "↩ Undo",
+                "Undo",
+                icon=":material/undo:",
                 width="stretch",
                 key=f"undo_{gid}",
                 help="Revert the decision made on this group",
             ):
                 res = undo_decision(gid, dataset_id=dataset_id)
                 if res:
-                    st.toast(f"Reverted decision for {gid} back to previous state.", icon="↩")
+                    st.toast(
+                        f"Reverted decision for {gid} back to previous state.",
+                        icon=":material/undo:",
+                    )
                 else:
-                    st.toast("No decision found to undo for this group.", icon="ℹ")
+                    st.toast(
+                        "No decision found to undo for this group.",
+                        icon=":material/info:",
+                    )
                 st.rerun()
 
         # Optional Notes input
@@ -476,7 +510,8 @@ with col_detail:
                     with mc2:
                         if len(member_records) > 2:
                             if st.button(
-                                "✕ Remove",
+                                "Remove",
+                                icon=":material/close:",
                                 key=f"rem_{gid}_{lid}",
                                 help="Remove false positive from this group",
                             ):
@@ -490,7 +525,7 @@ with col_detail:
                         listing=rec,
                         highlight_diff=diff_keys,
                         is_canonical=(lid == chosen_canonical_id),
-                        badge_label="★ Suggested Canonical"
+                        badge_label="Suggested Canonical"
                         if lid == active_group.suggested_canonical_id
                         else None,
                     )
@@ -517,11 +552,13 @@ with col_detail:
 
     # Show warning flags if any (e.g. hard-negative adjacent)
     if active_group.warning_flags:
+        warn_svg = svg_icon("alert_triangle", size=15, color="#92400E", stroke_width=2.0)
         for w in active_group.warning_flags:
             st.markdown(
                 f"""
-                <div style="background-color: var(--warn-weak); border: 1px solid #FCD34D; border-radius: var(--radius-input); padding: 8px 12px; color: #92400E; font-size: 0.8125rem; margin-top: 8px;">
-                    ⚠️ <b>POTENTIAL HARD-NEGATIVE HAZARD:</b> {html.escape(w)}
+                <div style="background-color: var(--warn-weak); border: 1px solid #FDE68A; border-radius: var(--radius-input); padding: 9px 13px; color: #92400E; font-size: 0.8125rem; margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+                    {warn_svg}
+                    <span><b>POTENTIAL HARD-NEGATIVE HAZARD:</b> {html.escape(w)}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,

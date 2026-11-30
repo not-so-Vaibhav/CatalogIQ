@@ -20,8 +20,8 @@ from app.ui.session import init_session_state
 from app.ui.theme import apply_theme
 
 st.set_page_config(
-    page_title="CatalogIQ | 2 Standardize",
-    page_icon="⚙️",
+    page_title="CatalogIQ | Standardize",
+    page_icon=":material/tune:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -42,11 +42,11 @@ df_std: pd.DataFrame = st.session_state.get("df_std")
 
 if df_raw is None or df_std is None or len(df_raw) == 0:
     empty_state(
-        icon="⚙️",
+        icon="sliders",
         title="No Data Available for Standardization",
         message="Please return to the Home page to generate demo data or ingest a dataset first.",
     )
-    if st.button("← Go to Home Page to Load Data", type="primary"):
+    if st.button("Go to Home Page to Load Data", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -66,46 +66,58 @@ with m1:
         "Cleaned Titles",
         f"{title_changes:,}",
         delta=f"{title_changes / n_total:.1%} Transformed",
-        icon="📝",
+        icon="file_text",
+        tone="brand",
     )
 with m2:
     kpi_card(
         "Brand Normalization",
         f"{brand_coverage:,}",
         delta=f"{brand_coverage / n_total:.1%} Coverage",
-        icon="🏷️",
+        icon="tag",
+        tone="accent",
     )
 with m3:
     kpi_card(
         "Unit Standardisation",
         f"{qty_parsed:,}",
         delta=f"{qty_parsed / n_total:.1%} Parsed",
-        icon="⚖️",
+        icon="scale",
+        tone="info",
     )
 with m4:
     kpi_card(
         "Valid Barcodes (GTIN)",
         f"{gtin_valid:,}",
         delta=f"{gtin_valid / n_total:.1%} Verified",
-        icon="🔍",
+        icon="barcode",
+        tone="ok",
     )
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
 # Download Standardized CSV Button
 st.download_button(
-    label="⬇️ Download Standardized CSV (listings_std.csv)",
+    label="Download Standardized CSV (listings_std.csv)",
+    icon=":material/download:",
     data=df_std.to_csv(index=False).encode("utf-8"),
     file_name="listings_std.csv",
     mime="text/csv",
-    use_container_width=False,
+    width="content",
 )
 
 st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
 
 # 6 Attribute Standardization Tabs
 tab_name, tab_brand, tab_units, tab_cat, tab_gtin, tab_price = st.tabs(
-    ["📝 Name / Title", "🏷️ Brand", "⚖️ Units & Pack", "📁 Category", "🔢 GTIN Barcodes", "💰 Price"]
+    [
+        ":material/title: Name / Title",
+        ":material/sell: Brand",
+        ":material/scale: Units & Pack",
+        ":material/category: Category",
+        ":material/barcode: GTIN Barcodes",
+        ":material/currency_rupee: Price",
+    ]
 )
 
 # -------------------------------------------------------------

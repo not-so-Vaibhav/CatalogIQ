@@ -19,8 +19,8 @@ from app.ui.session import init_session_state
 from app.ui.theme import apply_theme
 
 st.set_page_config(
-    page_title="CatalogIQ | 1 Data Profile",
-    page_icon="📊",
+    page_title="CatalogIQ | Data Profile",
+    page_icon=":material/database:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -40,11 +40,11 @@ df_raw: pd.DataFrame = st.session_state.get("df_raw")
 
 if df_raw is None or len(df_raw) == 0:
     empty_state(
-        icon="📦",
+        icon="package",
         title="No Catalogue Listings Ingested",
         message="Please return to the Home page and generate the synthetic demo dataset or upload a listings CSV.",
     )
-    if st.button("← Go to Home Page to Load Data", type="primary"):
+    if st.button("Go to Home Page to Load Data", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -77,14 +77,15 @@ if "title" in df_raw.columns:
 
 k1, k2, k3, k4 = st.columns(4)
 with k1:
-    kpi_card("Ingested Listings", f"{n_total:,}", delta=f"{n_sellers} Sellers", icon="📦")
+    kpi_card("Ingested Listings", f"{n_total:,}", delta=f"{n_sellers} Sellers", icon="package", tone="brand")
 with k2:
     kpi_card(
         "Missing GTIN Barcodes",
         f"{n_missing_gtin:,}",
         delta=f"{n_missing_gtin / n_total:.1%}",
         delta_direction="down",
-        icon="🏷️",
+        icon="barcode",
+        tone="warn",
     )
 with k3:
     kpi_card(
@@ -92,7 +93,8 @@ with k3:
         f"{gtin_issues:,}",
         delta=f"{gtin_issues / n_total:.1%}",
         delta_direction="down",
-        icon="⚠️",
+        icon="alert_triangle",
+        tone="bad",
     )
 with k4:
     kpi_card(
@@ -100,7 +102,8 @@ with k4:
         f"{unit_variant_count:,}",
         delta=f"{unit_variant_count / n_total:.1%}",
         delta_direction="down",
-        icon="⚖️",
+        icon="scale",
+        tone="info",
     )
 
 st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
@@ -169,7 +172,7 @@ with col_left:
             xaxis=dict(title="% of Feed Requiring Cleaning", showgrid=True, gridcolor="#E6E8F0"),
             yaxis=dict(title="", autorange="reversed"),
         )
-        st.plotly_chart(fig_quality, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig_quality, width="stretch", config={"displayModeBar": False})
 
 with col_right:
     with st.container(border=True):
@@ -204,7 +207,7 @@ with col_right:
                 xaxis=dict(title="Listings Count", showgrid=True, gridcolor="#E6E8F0"),
                 yaxis=dict(title="", autorange="reversed"),
             )
-            st.plotly_chart(fig_seller, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_seller, width="stretch", config={"displayModeBar": False})
 
 st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
 
@@ -279,7 +282,7 @@ display_cols = [
 ]
 st.dataframe(
     filtered_df[display_cols],
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
     height=420,
 )

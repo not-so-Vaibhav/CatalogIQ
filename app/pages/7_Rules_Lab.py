@@ -21,6 +21,7 @@ from app.ui.components import (
     render_sidebar,
     top_navbar,
 )
+from app.ui.icons import svg_icon
 from app.ui.session import (
     init_session_state,
     load_candidate_groups_if_needed,
@@ -29,8 +30,8 @@ from app.ui.theme import apply_theme
 from catalogiq.config import load_rules_config
 
 st.set_page_config(
-    page_title="CatalogIQ | 7 Rules Lab",
-    page_icon="🧪",
+    page_title="CatalogIQ | Rules Lab",
+    page_icon=":material/science:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -52,11 +53,11 @@ groups = load_candidate_groups_if_needed()
 
 if df_std is None or df_gt is None or len(df_std) == 0:
     empty_state(
-        icon="🧪",
+        icon="flask",
         title="Ground Truth or Ingested Feed Missing",
         message="Please return to the Home page and load the synthetic demo dataset with ground truth.",
     )
-    if st.button("← Go to Home Page", type="primary"):
+    if st.button("Go to Home Page", icon=":material/arrow_back:", type="primary"):
         st.switch_page("Home.py")
     st.stop()
 
@@ -238,24 +239,39 @@ with col_analytics:
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         kpi_card(
-            "Live Precision", f"{live_prec:.1%}", delta="Dev Set", delta_direction="up", icon="🎯"
+            "Live Precision",
+            f"{live_prec:.1%}",
+            delta="Dev Set",
+            delta_direction="up",
+            icon="target",
+            tone="brand",
         )
     with k2:
-        kpi_card("Live Recall", f"{live_rec:.1%}", delta="Dev Set", delta_direction="up", icon="📡")
+        kpi_card(
+            "Live Recall",
+            f"{live_rec:.1%}",
+            delta="Dev Set",
+            delta_direction="up",
+            icon="activity",
+            tone="accent",
+        )
     with k3:
         kpi_card(
             "Live F1 Score",
             f"{live_f1:.4f}",
             delta="Harmonic Mean",
             delta_direction="up",
-            icon="⚡",
+            icon="bolt",
+            tone="ok",
         )
     with k4:
         kpi_card(
             "Predicted Pairs",
             f"{len(re_predicted_pairs):,}",
             delta=f"{tp} True / {fp} False",
-            icon="👥",
+            delta_direction="neutral",
+            icon="layers",
+            tone="info",
         )
 
     st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
@@ -320,7 +336,7 @@ with col_analytics:
             xaxis=dict(title="Recall", range=[0.65, 1.02], showgrid=True, gridcolor="#E6E8F0"),
             yaxis=dict(title="Precision", range=[0.70, 1.02], showgrid=True, gridcolor="#E6E8F0"),
         )
-        st.plotly_chart(fig_pr, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig_pr, width="stretch", config={"displayModeBar": False})
 
     # 5. Ablation Bar Chart & Hard Negative Confusion Table
     ab_col, hn_col = st.columns(2)
@@ -363,7 +379,7 @@ with col_analytics:
                 xaxis=dict(title="Delta F1 Score", showgrid=True, gridcolor="#E6E8F0"),
                 yaxis=dict(title="", autorange="reversed"),
             )
-            st.plotly_chart(fig_ab, use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(fig_ab, width="stretch", config={"displayModeBar": False})
 
     with hn_col:
         with st.container(border=True):
@@ -424,20 +440,24 @@ with col_analytics:
 
             # Prominent warning banner when exceeding 5% target threshold
             if hn_fm_rate > 0.05:
+                warn_svg = svg_icon("alert_triangle", size=15, color="#991B1B", stroke_width=2.0)
                 st.markdown(
                     f"""
-                    <div style="background-color: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; color: #991B1B; font-size: 0.75rem;">
-                        ⚠️ <b>Warning: Hard-Negative False-Merge Rate ({hn_fm_rate:.2%}) exceeds target (≤ 5.0%)!</b><br>
-                        Review variant conflict overrides and model token weights to prevent false duplicate grouping.
+                    <div style="background-color: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; color: #991B1B; font-size: 0.75rem; display: flex; align-items: flex-start; gap: 8px;">
+                        <span style="margin-top: 1px;">{warn_svg}</span>
+                        <div><b>Warning: Hard-Negative False-Merge Rate ({hn_fm_rate:.2%}) exceeds target (&le; 5.0%).</b><br>
+                        Review variant conflict overrides and model token weights to prevent false duplicate grouping.</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
             else:
+                ok_svg = svg_icon("check_circle", size=15, color="#166534", stroke_width=2.0)
                 st.markdown(
                     f"""
-                    <div style="background-color: #F0FDF4; border: 1px solid #86EFAC; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; color: #166534; font-size: 0.75rem;">
-                        ✓ <b>Within Target:</b> Hard-negative false-merge rate is <b>{hn_fm_rate:.2%}</b> (Target ≤ 5.0%).
+                    <div style="background-color: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; color: #166534; font-size: 0.75rem; display: flex; align-items: center; gap: 8px;">
+                        {ok_svg}
+                        <span><b>Within Target:</b> Hard-negative false-merge rate is <b>{hn_fm_rate:.2%}</b> (Target &le; 5.0%).</span>
                     </div>
                     """,
                     unsafe_allow_html=True,
