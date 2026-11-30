@@ -14,7 +14,7 @@ from app.ui.components import (
     stage_timeline,
     top_navbar,
 )
-from app.ui.icons import icon_badge, svg_icon
+from app.ui.icons import icon_badge
 from app.ui.session import init_session_state, load_candidate_groups_if_needed
 from app.ui.theme import apply_theme
 from catalogiq.config import get_project_root
@@ -37,21 +37,16 @@ render_guided_tour()
 top_navbar(active_page="Home")
 
 # Hero Section
-hero_icon = svg_icon("layers", size=13, color="#A5B4FC", stroke_width=2.1)
 st.markdown(
-    f"""
-    <div style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2.35rem 2.75rem; color: #FFFFFF; margin-bottom: 1.5rem; box-shadow: var(--shadow-hero);">
-        <div class="ciq-orb-a" style="position: absolute; top: -60px; right: -40px; width: 340px; height: 340px; background: radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, transparent 70%); pointer-events: none;"></div>
-        <div class="ciq-orb-b" style="position: absolute; bottom: -85px; right: 18%; width: 280px; height: 280px; background: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 70%); pointer-events: none;"></div>
+    """
+    <div style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2.15rem 2.65rem; color: #FFFFFF; margin-bottom: 1.4rem; box-shadow: var(--shadow-hero); display: flex; flex-direction: column; justify-content: center;">
+        <div class="ciq-orb-a" style="position: absolute; top: -65px; right: -35px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, transparent 70%); pointer-events: none;"></div>
+        <div class="ciq-orb-b" style="position: absolute; bottom: -85px; right: 18%; width: 260px; height: 260px; background: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 70%); pointer-events: none;"></div>
         <div style="position: relative; z-index: 1;">
-            <div class="ciq-pop" style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); font-size: 0.72rem; font-weight: 600; color: #C7D2FE; padding: 4px 12px; border-radius: var(--radius-chip); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.9rem;">
-                {hero_icon}
-                <span>Catalogue Intelligence Engine</span>
-            </div>
-            <h1 style="font-size: 2.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 0.7rem 0; color: #FFFFFF;">
+            <h1 style="font-size: 2.45rem; font-weight: 800; letter-spacing: -0.032em; line-height: 1.15; margin: 0 0 0.65rem 0; color: #FFFFFF;">
                 Clean catalogues. Confirmed by humans.
             </h1>
-            <p style="font-size: 1.025rem; color: #CBD5E1; max-width: 740px; margin: 0; line-height: 1.6;">
+            <p style="font-size: 1.02rem; color: #CBD5E1; max-width: 760px; margin: 0; line-height: 1.6;">
                 A multi-seller e-commerce catalogue deduplication and hybrid search platform. Standardizes noisy attributes,
                 proposes transparent duplicate clusters with full rule provenance, and consolidates fragmented marketplace sales.
             </p>
