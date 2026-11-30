@@ -1054,12 +1054,360 @@ div[data-testid="stHorizontalBlock"] {
     background: #94A3B8;
 }
 
+/* =====================================================================
+   11. Flagship Landing Page & Native CSS Scroll-Driven Animation Engine
+   ===================================================================== */
+
+/* Bind scroll timeline on Streamlit's primary scrolling container */
+section[data-testid="stMain"] {
+    scroll-timeline-name: --ciq-main-scroll;
+    scroll-timeline-axis: block;
+}
+
+/* Scroll Progress Laser Bar pinned to very top of viewport */
+.ciq-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #4F46E5 0%, #818CF8 48%, #14B8A6 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    z-index: 999999;
+    pointer-events: none;
+    box-shadow: 0 0 14px rgba(79, 70, 229, 0.65);
+}
+
+@keyframes ciqScrollProgress {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@keyframes ciqSrUp {
+    from { opacity: 0; transform: translateY(38px) scale(0.985); filter: blur(4px); }
+    to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+}
+
+@keyframes ciqSrLeft {
+    from { opacity: 0; transform: translateX(-42px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateX(0); filter: blur(0px); }
+}
+
+@keyframes ciqSrRight {
+    from { opacity: 0; transform: translateX(42px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateX(0); filter: blur(0px); }
+}
+
+@keyframes ciqSrScale {
+    from { opacity: 0; transform: scale(0.90) translateY(24px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes ciqSrTilt3D {
+    from {
+        opacity: 0.72;
+        transform: perspective(1200px) rotateX(11deg) scale(0.94) translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: perspective(1200px) rotateX(0deg) scale(1) translateY(0px);
+    }
+}
+
+@keyframes ciqSrBarGrow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@keyframes ciqMarqueeScroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+@keyframes ciqHeroReveal {
+    0%   { opacity: 0; transform: translateY(22px); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0); filter: blur(0px); }
+}
+
+@keyframes ciqOrbDriftSlow {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    33%      { transform: translate(35px, -25px) scale(1.1); }
+    66%      { transform: translate(-25px, 20px) scale(0.95); }
+}
+
+/* Activate GPU scroll-driven animations natively on Chrome 115+ / modern engines */
+@supports (animation-timeline: view()) {
+    .ciq-scroll-progress {
+        animation: ciqScrollProgress linear both;
+        animation-timeline: scroll(nearest block);
+    }
+    .ciq-sr-up {
+        animation: ciqSrUp linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 28%;
+    }
+    .ciq-sr-left {
+        animation: ciqSrLeft linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 30%;
+    }
+    .ciq-sr-right {
+        animation: ciqSrRight linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 30%;
+    }
+    .ciq-sr-scale {
+        animation: ciqSrScale linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 28%;
+    }
+    .ciq-sr-tilt3d {
+        animation: ciqSrTilt3D linear both;
+        animation-timeline: view(block);
+        animation-range: entry 0% cover 40%;
+        will-change: transform, opacity;
+    }
+    .ciq-sr-bar {
+        transform-origin: left center;
+        animation: ciqSrBarGrow linear both;
+        animation-timeline: view(block);
+        animation-range: entry 5% cover 36%;
+    }
+}
+
+/* Landing Page Cinematic Hero Canvas */
+.ciq-lp-hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(79, 70, 229, 0.36) 0%, transparent 60%),
+                radial-gradient(ellipse 65% 55% at 85% 95%, rgba(20, 184, 166, 0.22) 0%, transparent 60%),
+                linear-gradient(160deg, #060917 0%, #0E1230 50%, #17174A 100%);
+    border: 1px solid rgba(165, 180, 252, 0.16);
+    border-radius: 22px;
+    padding: 4rem 3rem 3.5rem 3rem;
+    color: #FFFFFF;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 32px 72px -20px rgba(9, 13, 31, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ciq-lp-perspective-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(165, 180, 252, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(165, 180, 252, 0.07) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 100%);
+    pointer-events: none;
+}
+
+.ciq-lp-hero-title {
+    font-size: clamp(2.55rem, 4.5vw, 3.85rem);
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    line-height: 1.06;
+    margin: 0 auto 1.15rem auto;
+    max-width: 860px;
+    color: #FFFFFF;
+    animation: ciqHeroReveal 0.72s var(--ease-spring) 0.05s both;
+}
+
+.ciq-lp-hero-sub {
+    font-size: 1.1rem;
+    color: #CBD5E1;
+    max-width: 670px;
+    margin: 0 auto 2rem auto;
+    line-height: 1.65;
+    animation: ciqHeroReveal 0.75s var(--ease-spring) 0.16s both;
+}
+
+.ciq-lp-hero-metrics {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 1.75rem;
+    animation: ciqHeroReveal 0.78s var(--ease-spring) 0.28s both;
+}
+
+/* Infinite Kinetic Noise-to-Clarity Marquee */
+.ciq-marquee-wrap {
+    position: relative;
+    overflow: hidden;
+    padding: 10px 0;
+    margin: 0.75rem 0 2.25rem 0;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.ciq-marquee-track {
+    display: flex;
+    gap: 14px;
+    width: max-content;
+    animation: ciqMarqueeScroll 34s linear infinite;
+}
+.ciq-marquee-wrap:hover .ciq-marquee-track {
+    animation-play-state: paused;
+}
+.ciq-marquee-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    box-shadow: var(--shadow-xs);
+    white-space: nowrap;
+    transition: border-color 0.2s ease, transform 0.2s var(--ease-spring);
+}
+.ciq-marquee-chip:hover {
+    border-color: var(--brand-border);
+    transform: translateY(-2px);
+}
+
+/* 3D Scroll-Tilting Product Window Mockup */
+.ciq-lp-window {
+    background: linear-gradient(160deg, #0B1024 0%, #13183A 55%, #1D1E52 100%);
+    border: 1px solid rgba(165, 180, 252, 0.22);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px -18px rgba(15, 23, 42, 0.42),
+                0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    margin-bottom: 2.5rem;
+}
+.ciq-lp-window-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Section Eyebrow & Headings */
+.ciq-lp-section-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 2.75rem auto 1.85rem auto;
+}
+.ciq-lp-section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--brand-weak);
+    border: 1px solid var(--brand-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+}
+.ciq-lp-section-title {
+    font-size: clamp(1.7rem, 2.7vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    line-height: 1.15;
+    color: var(--text);
+    margin: 0 0 0.65rem 0;
+}
+.ciq-lp-section-sub {
+    font-size: 0.98rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Numbered Scroll-Journey Cards (01..04) */
+.ciq-lp-step-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.65rem 1.7rem;
+    height: 100%;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ciq-lp-step-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md);
+}
+.ciq-lp-step-watermark {
+    position: absolute;
+    top: 8px;
+    right: 16px;
+    font-size: 3.4rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: rgba(79, 70, 229, 0.06);
+    font-family: var(--font-mono);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Benchmark Metric Cards with Scroll-Driven Bars */
+.ciq-lp-bench-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.55rem;
+    height: 100%;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.24s var(--ease-spring), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+.ciq-lp-bench-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md);
+}
+.ciq-lp-bench-num {
+    font-size: 2.35rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(135deg, #0F172A 0%, #4F46E5 65%, #0D9488 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.1;
+    margin-bottom: 6px;
+}
+
+/* Final Dark Aurora CTA Banner */
+.ciq-lp-cta {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse 75% 80% at 20% 0%, rgba(99, 102, 241, 0.35) 0%, transparent 65%),
+                radial-gradient(ellipse 60% 80% at 85% 100%, rgba(20, 184, 166, 0.25) 0%, transparent 65%),
+                linear-gradient(135deg, #090D1F 0%, #17174A 100%);
+    border: 1px solid rgba(165, 180, 252, 0.18);
+    border-radius: 20px;
+    padding: 3rem 2.5rem 2.4rem 2.5rem;
+    text-align: center;
+    color: #FFFFFF;
+    margin-top: 2.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.42);
+}
+
 /* Accessibility: Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        animation-timeline: auto !important;
     }
 }
 </style>

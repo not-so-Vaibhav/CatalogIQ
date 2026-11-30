@@ -95,7 +95,7 @@ def render_guided_tour():
         (
             1,
             "1. The Multi-Seller Challenge",
-            "Home.py",
+            "pages/0_Dashboard.py",
             "Multi-seller marketplace listings arrive with conflicting titles, broken units, corrupted barcodes, and inconsistent categories. Duplicate products fragment gross sales reporting.",
             "Demonstrate how messy feeds create duplicate entities across 10 competing sellers.",
         ),
@@ -763,6 +763,7 @@ def top_navbar(active_page: str = "Home"):
     """Render a persistent single-row SPA top navigation bar with zero-reload page transitions."""
     nav_items = [
         ("Home", "Home", "Home.py", ":material/home:", "home", "/"),
+        ("Dashboard", "Dashboard", "pages/0_Dashboard.py", ":material/dashboard:", "layers", "/Dashboard"),
         ("Data", "Data", "pages/1_Data.py", ":material/database:", "database", "/Data"),
         ("Standardize", "Standardize", "pages/2_Standardize.py", ":material/tune:", "sliders", "/Standardize"),
         ("Groups", "Groups", "pages/3_Groups.py", ":material/layers:", "layers", "/Groups"),
@@ -917,7 +918,8 @@ def render_sidebar(active_page: str = "Home"):
         )
 
         nav_items = [
-            ("Home", "Overview", "Home.py", ":material/home:", "home", "/"),
+            ("Home", "Home", "Home.py", ":material/home:", "home", "/"),
+            ("Dashboard", "Dashboard", "pages/0_Dashboard.py", ":material/dashboard:", "layers", "/Dashboard"),
             ("Data", "1. Data Profile", "pages/1_Data.py", ":material/database:", "database", "/Data"),
             ("Standardize", "2. Standardize", "pages/2_Standardize.py", ":material/tune:", "sliders", "/Standardize"),
             ("Groups", "3. Duplicate Groups", "pages/3_Groups.py", ":material/layers:", "layers", "/Groups"),
