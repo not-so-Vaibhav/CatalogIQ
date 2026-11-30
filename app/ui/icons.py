@@ -86,7 +86,7 @@ def icon_badge(
     bg, fg, border = _TONE_STYLES.get(tone, _TONE_STYLES["brand"])
     svg = svg_icon(name, size=icon_size, color=fg, stroke_width=1.9)
     return (
-        f'<span style="display: inline-flex; align-items: center; justify-content: center; '
+        f'<span class="ciq-icon-badge" style="display: inline-flex; align-items: center; justify-content: center; '
         f"width: {box_size}px; height: {box_size}px; border-radius: 8px; "
         f"background-color: {bg}; border: 1px solid {border}; color: {fg}; flex-shrink: 0;\">"
         f"{svg}</span>"

@@ -31,24 +31,28 @@ page_header(
 # 1. Pipeline High-Level Flowchart
 st.markdown(
     """
-    <div style="background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem 2rem; color: #FFFFFF; margin-bottom: 1.5rem; box-shadow: var(--shadow-hero);">
-        <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #A5B4FC; margin-bottom: 10px;">
-            End-to-End Resolution Pipeline
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; overflow-x: auto; gap: 8px; font-size: 0.8rem; font-weight: 600; padding: 4px 0;">
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">1. Multi-Feed Ingest</div>
-            <div style="color: #818CF8;">&rarr;</div>
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">2. Standardization</div>
-            <div style="color: #818CF8;">&rarr;</div>
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">3. 4-Pass Blocking</div>
-            <div style="color: #818CF8;">&rarr;</div>
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">4. Weighted Scoring</div>
-            <div style="color: #818CF8;">&rarr;</div>
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">5. Chain-Guard Clustering</div>
-            <div style="color: #818CF8;">&rarr;</div>
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">6. Human Confirmation</div>
-            <div style="color: #818CF8;">&rarr;</div>
-            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">7. Hybrid Search</div>
+    <div style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.5rem 2rem; color: #FFFFFF; margin-bottom: 1.5rem; box-shadow: var(--shadow-hero);">
+        <div class="ciq-orb-a" style="position: absolute; top: -50px; right: -30px; width: 240px; height: 240px; background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, transparent 70%); pointer-events: none;"></div>
+        <div class="ciq-orb-b" style="position: absolute; bottom: -60px; left: 20%; width: 220px; height: 220px; background: radial-gradient(circle, rgba(20, 184, 166, 0.2) 0%, transparent 70%); pointer-events: none;"></div>
+        <div style="position: relative; z-index: 1;">
+            <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #A5B4FC; margin-bottom: 10px;">
+                End-to-End Resolution Pipeline
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; overflow-x: auto; gap: 8px; font-size: 0.8rem; font-weight: 600; padding: 4px 0;">
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">1. Multi-Feed Ingest</div>
+                <div class="ciq-pipe-arrow" style="color: #818CF8;">&rarr;</div>
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">2. Standardization</div>
+                <div class="ciq-pipe-arrow" style="color: #818CF8; animation-delay: 0.25s;">&rarr;</div>
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">3. 4-Pass Blocking</div>
+                <div class="ciq-pipe-arrow" style="color: #818CF8; animation-delay: 0.5s;">&rarr;</div>
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">4. Weighted Scoring</div>
+                <div class="ciq-pipe-arrow" style="color: #818CF8; animation-delay: 0.75s;">&rarr;</div>
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">5. Chain-Guard Clustering</div>
+                <div class="ciq-pipe-arrow" style="color: #818CF8; animation-delay: 1.0s;">&rarr;</div>
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">6. Human Confirmation</div>
+                <div class="ciq-pipe-arrow" style="color: #818CF8; animation-delay: 1.25s;">&rarr;</div>
+                <div class="ciq-pipe-node" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.12); padding: 8px 12px; border-radius: 8px; text-align: center;">7. Hybrid Search</div>
+            </div>
         </div>
     </div>
     """,

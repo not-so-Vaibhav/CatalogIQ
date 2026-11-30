@@ -40,15 +40,15 @@ top_navbar(active_page="Home")
 hero_icon = svg_icon("layers", size=13, color="#A5B4FC", stroke_width=2.1)
 st.markdown(
     f"""
-    <div style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2.5rem 2.75rem; color: #FFFFFF; margin-bottom: 1.75rem; box-shadow: var(--shadow-hero);">
-        <div style="position: absolute; top: -60px; right: -40px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, transparent 70%); pointer-events: none;"></div>
-        <div style="position: absolute; bottom: -80px; right: 20%; width: 260px; height: 260px; background: radial-gradient(circle, rgba(20, 184, 166, 0.22) 0%, transparent 70%); pointer-events: none;"></div>
+    <div style="position: relative; overflow: hidden; background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 52%, #3730A3 100%); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 2.35rem 2.75rem; color: #FFFFFF; margin-bottom: 1.5rem; box-shadow: var(--shadow-hero);">
+        <div class="ciq-orb-a" style="position: absolute; top: -60px; right: -40px; width: 340px; height: 340px; background: radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, transparent 70%); pointer-events: none;"></div>
+        <div class="ciq-orb-b" style="position: absolute; bottom: -85px; right: 18%; width: 280px; height: 280px; background: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 70%); pointer-events: none;"></div>
         <div style="position: relative; z-index: 1;">
-            <div style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); font-size: 0.72rem; font-weight: 600; color: #C7D2FE; padding: 4px 12px; border-radius: var(--radius-chip); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem;">
+            <div class="ciq-pop" style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px); font-size: 0.72rem; font-weight: 600; color: #C7D2FE; padding: 4px 12px; border-radius: var(--radius-chip); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.9rem;">
                 {hero_icon}
                 <span>Catalogue Intelligence Engine</span>
             </div>
-            <h1 style="font-size: 2.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 0.75rem 0; color: #FFFFFF;">
+            <h1 style="font-size: 2.35rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 0.7rem 0; color: #FFFFFF;">
                 Clean catalogues. Confirmed by humans.
             </h1>
             <p style="font-size: 1.025rem; color: #CBD5E1; max-width: 740px; margin: 0; line-height: 1.6;">

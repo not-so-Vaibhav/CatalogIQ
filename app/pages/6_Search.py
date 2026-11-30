@@ -69,13 +69,13 @@ n_merged_prods = sum(1 for p in canonical_prods if p.member_count > 1)
 st.markdown(
     f"""
     <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 0.75rem 1.25rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-sm);">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="color: var(--ok); font-size: 0.9rem;">●</span>
+        <div style="display: flex; align-items: center; gap: 9px;">
+            <span class="ciq-pulse-dot" style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>
             <span style="font-size: 0.8125rem; font-weight: 600; color: var(--text);">Hybrid Search Index Active</span>
             <span style="font-size: 0.75rem; color: var(--muted);">(TF-IDF Cosine Similarity w=0.60 + RapidFuzz WRatio w=0.40)</span>
         </div>
-        <div style="font-size: 0.8125rem; color: var(--muted);">
-            <b>{total_can:,}</b> Canonical Products • <b>{n_merged_prods:,}</b> Merged Entities ({total_merged_listings:,} Listings)
+        <div style="font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums;">
+            <b>{total_can:,}</b> Canonical Products &middot; <b>{n_merged_prods:,}</b> Merged Entities ({total_merged_listings:,} Listings)
         </div>
     </div>
     """,
@@ -199,7 +199,7 @@ for res in display_results:
 
     if is_merged:
         merged_badge = (
-            f'<span style="background-color: var(--ok-weak); color: var(--ok); border: 1px solid #A7F3D0; '
+            f'<span class="ciq-pop" style="background-color: var(--ok-weak); color: var(--ok); border: 1px solid #A7F3D0; '
             f'font-size: 0.6875rem; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-chip); '
             f'display: inline-flex; align-items: center; gap: 4px;">{merge_svg}{prod.member_count} Listings Merged</span>'
         )

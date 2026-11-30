@@ -1,9 +1,10 @@
-"""Global design system, CSS injection, tokens, and chrome-hiding for CatalogIQ.
+"""Global design system, CSS injection, tokens, motion choreography, and chrome-hiding for CatalogIQ.
 
 Adheres strictly to docs/03_DESIGN_SYSTEM.md:
   - Linear/Stripe style calm, high-density analyst UI
   - Inter for typography, JetBrains Mono for identifiers/GTINs/scores
   - Custom tokens for colors, radii, shadows, and spacing
+  - Smooth cross-page transitions, staggered entrance choreography, and tactile micro-interactions
   - Complete elimination of default Streamlit chrome
 """
 
@@ -13,6 +14,22 @@ GLOBAL_CSS = """
 <style>
 /* 1. Google Fonts: Inter & JetBrains Mono */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* 1b. Native Cross-Document View Transitions (smooth cross-fade on hard links too) */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(ciq-main) {
+    animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both ciqViewOut;
+}
+::view-transition-new(ciq-main) {
+    animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both ciqViewIn;
+}
+::view-transition-old(ciq-sidebar),
+::view-transition-new(ciq-sidebar) {
+    animation: none;
+}
 
 /* 2. Design Tokens */
 :root {
@@ -42,12 +59,87 @@ GLOBAL_CSS = """
     --radius-card: 12px;
     --radius-input: 8px;
     --radius-chip: 999px;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
     --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
-    --shadow-hero: 0 16px 40px -12px rgba(30, 27, 75, 0.28), 0 4px 12px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 10px 26px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    --shadow-hero: 0 18px 44px -14px rgba(30, 27, 75, 0.32), 0 4px 14px rgba(15, 23, 42, 0.08);
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* 2b. Motion Keyframes */
+@keyframes ciqViewOut {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes ciqViewIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ciqFadeSlideUp {
+    0%   { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ciqScaleReveal {
+    0%   { opacity: 0; transform: translateY(8px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ciqTabEnter {
+    0%   { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ciqPopIn {
+    0%   { opacity: 0; transform: scale(0.92); }
+    70%  { opacity: 1; transform: scale(1.02); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ciqBarGrow {
+    0%   { transform: scaleX(0); opacity: 0.4; }
+    100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes ciqFloatOrbA {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    50%      { transform: translate(-22px, 16px) scale(1.1); }
+}
+
+@keyframes ciqFloatOrbB {
+    0%, 100% { transform: translate(0px, 0px) scale(1); }
+    50%      { transform: translate(20px, -14px) scale(1.12); }
+}
+
+@keyframes ciqPulseDot {
+    0%   { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+    70%  { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+}
+
+@keyframes ciqStepPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.38); }
+    70%  { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+}
+
+@keyframes ciqShimmerSweep {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+@keyframes ciqArrowNudge {
+    0%, 100% { transform: translateX(0px); opacity: 0.65; }
+    50%      { transform: translateX(3px); opacity: 1; }
+}
+
+@keyframes ciqVetoPulse {
+    0%, 100% { border-color: #FECACA; }
+    50%      { border-color: #F87171; }
 }
 
 /* 3. Global Typography & Background */
@@ -58,13 +150,14 @@ html, body, [class*="css"] {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    scroll-behavior: smooth;
 }
 
 /* Base App Container */
 .stApp {
     background-color: var(--bg);
-    background-image: radial-gradient(circle at 100% 0%, rgba(79, 70, 229, 0.035) 0%, transparent 40%),
-                      radial-gradient(circle at 0% 100%, rgba(13, 148, 136, 0.03) 0%, transparent 40%);
+    background-image: radial-gradient(circle at 100% 0%, rgba(79, 70, 229, 0.04) 0%, transparent 42%),
+                      radial-gradient(circle at 0% 100%, rgba(13, 148, 136, 0.035) 0%, transparent 42%);
 }
 
 .main .block-container,
@@ -75,6 +168,41 @@ div[data-testid="stMainBlockContainer"],
     padding-bottom: 3rem !important;
     padding-left: 1.75rem !important;
     padding-right: 1.75rem !important;
+    view-transition-name: ciq-main;
+}
+
+/* Smooth page-content entrance on every SPA route switch */
+div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div[data-testid="stElementContainer"],
+div[data-testid="stMainBlockContainer"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"] {
+    animation: ciqFadeSlideUp 0.38s var(--ease-spring) both;
+}
+
+/* Keep the top navbar completely steady (no bounce) when switching pages */
+div[data-testid="stMainBlockContainer"] .st-key-ciq_top_navbar {
+    animation: none !important;
+}
+
+/* Staggered left-to-right column cascade for KPI strips & feature cards */
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(1) {
+    animation: ciqScaleReveal 0.42s var(--ease-spring) 0.03s both;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(2) {
+    animation: ciqScaleReveal 0.42s var(--ease-spring) 0.08s both;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(3) {
+    animation: ciqScaleReveal 0.42s var(--ease-spring) 0.13s both;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(4) {
+    animation: ciqScaleReveal 0.42s var(--ease-spring) 0.18s both;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(5) {
+    animation: ciqScaleReveal 0.42s var(--ease-spring) 0.23s both;
+}
+
+/* Smooth reveal for charts & dataframes */
+div[data-testid="stPlotlyChart"],
+div[data-testid="stDataFrame"] {
+    animation: ciqScaleReveal 0.46s var(--ease-spring) 0.1s both;
 }
 
 /* Remove vertical flex gap caused by invisible <style> injection containers */
@@ -160,14 +288,15 @@ button[data-testid="stExpandSidebarButton"],
     align-items: center !important;
     justify-content: center !important;
     gap: 4px !important;
-    transition: all 0.16s ease !important;
+    transition: all 0.2s var(--ease-spring) !important;
 }
 
 button[data-testid="stExpandSidebarButton"]:hover,
 [data-testid="stExpandSidebarButton"]:hover {
     background-color: var(--surface) !important;
     border-color: var(--brand-border) !important;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.14) !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16) !important;
+    transform: translateY(-1px);
 }
 
 button[data-testid="stExpandSidebarButton"] svg,
@@ -201,7 +330,7 @@ button[data-testid="stSidebarCollapseButton"],
     border: 1px solid transparent !important;
     border-radius: 6px !important;
     padding: 4px !important;
-    transition: all 0.15s ease !important;
+    transition: all 0.18s var(--ease-spring) !important;
 }
 
 button[data-testid="stSidebarCollapseButton"]:hover,
@@ -209,6 +338,7 @@ button[data-testid="stSidebarCollapseButton"]:hover,
     color: var(--text) !important;
     background-color: var(--bg-subtle) !important;
     border-color: var(--border) !important;
+    transform: scale(1.06);
 }
 
 /* 5. Custom Sidebar Styling */
@@ -218,6 +348,7 @@ section[data-testid="stSidebar"] {
     box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
     padding-top: 0 !important;
     z-index: 100 !important;
+    view-transition-name: ciq-sidebar;
 }
 
 div[data-testid="stSidebarHeader"] {
@@ -244,60 +375,250 @@ section[data-testid="stSidebar"] .block-container {
     padding-right: 1rem !important;
 }
 
-/* Interactive Navigation & Card Hover Polish */
+/* 5b. Native SPA st.page_link Styling — Sidebar */
+section[data-testid="stSidebar"] div[data-testid="stPageLink"] {
+    margin: 0 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
+    padding: 7px 11px !important;
+    margin: 1px 0 !important;
+    border-radius: 8px !important;
+    border-left: 2.5px solid transparent !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.825rem !important;
+    font-weight: 500 !important;
+    background-color: transparent !important;
+    transition: background-color 0.18s var(--ease-spring),
+                color 0.18s var(--ease-spring),
+                transform 0.18s var(--ease-spring),
+                border-color 0.18s var(--ease-spring) !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {
+    background-color: var(--bg-subtle) !important;
+    color: var(--text) !important;
+    transform: translateX(3px);
+}
+
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] span[data-testid="stIconMaterial"] {
+    color: var(--muted) !important;
+    font-size: 1.05rem !important;
+    transition: color 0.18s var(--ease-spring), transform 0.18s var(--ease-spring) !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover span[data-testid="stIconMaterial"] {
+    color: var(--brand) !important;
+    transform: scale(1.06);
+}
+
+/* Active Sidebar SPA Link (Streamlit bolds the active page label) */
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong),
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {
+    background-color: var(--brand-weak) !important;
+    border-left: 2.5px solid var(--brand) !important;
+    color: var(--brand) !important;
+    font-weight: 600 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong) p,
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong) strong,
+section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong) span[data-testid="stIconMaterial"] {
+    color: var(--brand) !important;
+    font-weight: 600 !important;
+}
+
+/* 5c. Native SPA Top Navigation Bar (.st-key-ciq_top_navbar) */
+.st-key-ciq_top_navbar {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-card) !important;
+    padding: 6px 10px !important;
+    margin-bottom: 0.75rem !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] {
+    padding: 4px 9px !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    border: 1px solid transparent !important;
+    font-size: 0.775rem !important;
+    font-weight: 500 !important;
+    color: var(--text-secondary) !important;
+    background-color: transparent !important;
+    transition: all 0.18s var(--ease-spring) !important;
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] p {
+    font-size: 0.775rem !important;
+    line-height: 1.35 !important;
+    white-space: nowrap !important;
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] span[data-testid="stIconMaterial"] {
+    font-size: 0.95rem !important;
+    color: var(--muted) !important;
+    transition: color 0.18s var(--ease-spring) !important;
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"]:hover {
+    background-color: var(--bg-subtle) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+    transform: translateY(-1px);
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"]:hover span[data-testid="stIconMaterial"] {
+    color: var(--brand) !important;
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"]:has(strong),
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"][aria-current="page"] {
+    background: linear-gradient(180deg, #5249F0 0%, #4F46E5 100%) !important;
+    border-color: #4338CA !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.26) !important;
+}
+
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"]:has(strong) p,
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"]:has(strong) strong,
+.st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"]:has(strong) span[data-testid="stIconMaterial"] {
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+/* Fallback HTML Nav & Card Hover Polish */
 a.ciq-nav-item,
 a.ciq-nav-item:visited {
     text-decoration: none !important;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+    transition: all 0.18s var(--ease-spring) !important;
 }
 a.ciq-nav-item:hover {
     background-color: #F1F5F9 !important;
     color: var(--text) !important;
-    text-decoration: none !important;
+    transform: translateX(3px);
 }
-a.ciq-nav-item-active:hover {
-    background-color: var(--brand-weak) !important;
-    color: var(--brand) !important;
-}
-
 a.ciq-top-pill,
 a.ciq-top-pill:visited {
     text-decoration: none !important;
-    transition: all 0.15s ease !important;
+    transition: all 0.18s var(--ease-spring) !important;
 }
 a.ciq-top-pill:hover {
     background-color: #F8FAFC !important;
     border-color: var(--border-hover) !important;
     color: var(--text) !important;
-    text-decoration: none !important;
-}
-a.ciq-top-pill-active:hover {
-    background-color: var(--brand-hover) !important;
-    border-color: var(--brand-hover) !important;
-    color: #FFFFFF !important;
+    transform: translateY(-1px);
 }
 
+/* 5d. Cards, Badges, Bars, Orbs, Pulses & Micro-Interactions */
 .ciq-card {
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease !important;
+    transition: border-color 0.22s var(--ease-spring),
+                box-shadow 0.22s var(--ease-spring),
+                transform 0.22s var(--ease-spring) !important;
 }
 .ciq-card:hover {
-    border-color: var(--border-hover) !important;
+    border-color: var(--brand-border) !important;
     box-shadow: var(--shadow-md) !important;
+    transform: translateY(-3px);
+}
+.ciq-card .ciq-icon-badge {
+    transition: transform 0.24s var(--ease-spring), box-shadow 0.24s var(--ease-spring) !important;
+}
+.ciq-card:hover .ciq-icon-badge {
+    transform: scale(1.09) rotate(-3deg);
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.14);
 }
 
+/* Bordered Streamlit containers subtle interactive polish */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    transition: border-color 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-spring) !important;
+}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    border-color: var(--border-hover) !important;
+}
+
+/* Ambient floating aurora orbs inside dark Hero / Pipeline headers */
+.ciq-orb-a {
+    animation: ciqFloatOrbA 14s ease-in-out infinite;
+    will-change: transform;
+}
+.ciq-orb-b {
+    animation: ciqFloatOrbB 18s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* Live emerald status pulse dot */
+.ciq-pulse-dot {
+    animation: ciqPulseDot 2.4s ease-out infinite;
+}
+
+/* Active pipeline stage circle halo + hover lift */
+.ciq-stage-active {
+    animation: ciqStepPulse 2.6s ease-out infinite;
+}
 .ciq-stage-link:hover .ciq-stage-circle {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22);
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.26);
 }
 
-/* 6. Button Refinement */
-.stButton > button {
+/* Animated weighted rule breakdown bars */
+.ciq-rule-fill {
+    transform-origin: left center;
+    animation: ciqBarGrow 0.65s var(--ease-spring) both;
+}
+
+/* Animated gradient shimmer on sidebar progress fill */
+.ciq-progress-fill {
+    background: linear-gradient(90deg, #4F46E5 0%, #0D9488 50%, #4F46E5 100%) !important;
+    background-size: 200% 100% !important;
+    animation: ciqShimmerSweep 3.6s linear infinite;
+    transition: width 0.5s var(--ease-spring) !important;
+}
+
+/* Crisp pop-in for chips, badges & veto alerts */
+.ciq-pop {
+    animation: ciqPopIn 0.34s var(--ease-spring) both;
+}
+.ciq-veto-banner {
+    animation: ciqPopIn 0.36s var(--ease-spring) both, ciqVetoPulse 2.8s ease-in-out infinite;
+}
+
+/* Pipeline flowchart nodes & animated arrows (Architecture page) */
+.ciq-pipe-node {
+    transition: transform 0.2s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease !important;
+}
+.ciq-pipe-node:hover {
+    transform: translateY(-2px);
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    border-color: rgba(199, 210, 254, 0.4) !important;
+}
+.ciq-pipe-arrow {
+    display: inline-block;
+    animation: ciqArrowNudge 2.2s ease-in-out infinite;
+}
+
+/* Before/after comparison table row hover */
+tr.ciq-table-row {
+    transition: background-color 0.15s ease;
+}
+tr.ciq-table-row:hover {
+    background-color: #F8FAFC;
+}
+
+/* 6. Button Refinement & Tactile Press */
+.stButton > button,
+.stDownloadButton > button {
     font-family: var(--font-sans) !important;
     font-weight: 500 !important;
     font-size: 0.875rem !important;
     border-radius: var(--radius-input) !important;
     padding: 0.55rem 1.05rem !important;
-    transition: all 0.16s ease !important;
+    transition: transform 0.18s var(--ease-spring),
+                box-shadow 0.18s var(--ease-spring),
+                background-color 0.18s ease,
+                border-color 0.18s ease !important;
     border: 1px solid var(--border) !important;
     background-color: var(--surface) !important;
     color: var(--text) !important;
@@ -305,26 +626,33 @@ a.ciq-top-pill-active:hover {
     letter-spacing: -0.005em !important;
 }
 
-.stButton > button:hover {
+.stButton > button:hover,
+.stDownloadButton > button:hover {
     border-color: var(--border-hover) !important;
     background-color: #F8FAFC !important;
     color: var(--text) !important;
     box-shadow: var(--shadow-sm) !important;
-    transform: translateY(-0.5px);
+    transform: translateY(-1.5px);
+}
+
+.stButton > button:active,
+.stDownloadButton > button:active {
+    transform: translateY(0px) scale(0.982) !important;
+    box-shadow: var(--shadow-xs) !important;
 }
 
 .stButton > button[kind="primary"] {
     background: linear-gradient(180deg, #5249F0 0%, #4F46E5 100%) !important;
     color: #FFFFFF !important;
     border: 1px solid #4338CA !important;
-    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 2px 4px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
 }
 
 .stButton > button[kind="primary"]:hover {
     background: linear-gradient(180deg, #473EE6 0%, #4338CA 100%) !important;
     border-color: #3730A3 !important;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-    transform: translateY(-0.5px);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    transform: translateY(-1.5px);
 }
 
 /* 7. Inputs, Selects, Expanders, and Tabs */
@@ -334,6 +662,11 @@ div[data-baseweb="input"] {
     background-color: var(--surface) !important;
     font-family: var(--font-sans) !important;
     box-shadow: var(--shadow-xs) !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+div[data-baseweb="input"]:focus-within {
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
 }
 
 div[data-baseweb="select"] {
@@ -347,6 +680,16 @@ div[data-testid="stExpander"] {
     border-radius: var(--radius-card) !important;
     box-shadow: var(--shadow-xs) !important;
     overflow: hidden !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+div[data-testid="stExpander"]:hover {
+    border-color: var(--border-hover) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+div[data-testid="stExpander"] details[open] > div {
+    animation: ciqTabEnter 0.26s var(--ease-spring) both;
 }
 
 div[data-testid="stExpander"] summary {
@@ -355,10 +698,12 @@ div[data-testid="stExpander"] summary {
     font-size: 0.875rem !important;
     color: var(--text-secondary) !important;
     padding: 0.75rem 1rem !important;
+    transition: color 0.15s ease, background-color 0.15s ease !important;
 }
 
 div[data-testid="stExpander"] summary:hover {
     color: var(--text) !important;
+    background-color: #F8FAFC !important;
 }
 
 .stTabs [data-baseweb="tab-list"] {
@@ -377,12 +722,13 @@ div[data-testid="stExpander"] summary:hover {
     padding: 0.45rem 0.85rem;
     border: 1px solid transparent;
     background-color: transparent;
-    transition: all 0.15s ease;
+    transition: all 0.18s var(--ease-spring);
 }
 
 .stTabs [data-baseweb="tab"]:hover {
     color: var(--text);
     background-color: var(--bg-subtle);
+    transform: translateY(-1px);
 }
 
 .stTabs [data-baseweb="tab"][aria-selected="true"] {
@@ -390,6 +736,10 @@ div[data-testid="stExpander"] summary:hover {
     background-color: var(--brand-weak) !important;
     border-color: var(--brand-border) !important;
     font-weight: 600;
+}
+
+.stTabs [role="tabpanel"] {
+    animation: ciqTabEnter 0.28s var(--ease-spring) both;
 }
 
 /* 8. Modern Dataframe Table Style */
@@ -461,6 +811,15 @@ div[data-testid="stHorizontalBlock"] {
 }
 ::-webkit-scrollbar-thumb:hover {
     background: #94A3B8;
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 </style>
 """

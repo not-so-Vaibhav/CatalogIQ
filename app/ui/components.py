@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
 import streamlit as st
+from streamlit.errors import StreamlitPageNotFoundError
 
 from app.ui.icons import brand_logo_svg, icon_badge, svg_icon
 from catalogiq.store import get_all_decisions
@@ -328,7 +329,7 @@ def confidence_chip(score_or_band: Any, show_pct: bool = True) -> str:
 
     dot = f'<span style="width: 6px; height: 6px; border-radius: 50%; background-color: {color}; display: inline-block;"></span>'
     chip_html = (
-        f'<span style="background-color: {bg}; color: {color}; border: 1px solid {border}; '
+        f'<span class="ciq-pop" style="background-color: {bg}; color: {color}; border: 1px solid {border}; '
         f"font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-chip); "
         f'display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.01em;">'
         f"{dot}{html.escape(label)}</span>"
@@ -370,7 +371,7 @@ def rule_bar(
     }
 
     rows_html = []
-    for r_key, r_name in rule_labels.items():
+    for row_idx, (r_key, r_name) in enumerate(rule_labels.items()):
         score = rule_scores.get(r_key)
         w = weights.get(r_key, 0.0)
         c = (
@@ -392,6 +393,7 @@ def rule_bar(
                 "var(--brand)" if pct >= 80 else ("var(--accent)" if pct >= 50 else "var(--muted)")
             )
 
+        delay_s = 0.05 * row_idx
         rows_html.append(
             f'<div style="margin-bottom: 10px;">'
             f'<div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px;">'
@@ -399,7 +401,7 @@ def rule_bar(
             f'<span style="font-family: var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums;">Score: <b style="color: var(--text);">{score_text}</b> &middot; Contrib: <b style="color: var(--brand);">{contrib_text}</b></span>'
             f"</div>"
             f'<div style="background-color: #F1F5F9; border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">'
-            f'<div style="background-color: {bar_color}; width: {pct}%; height: 100%; border-radius: 999px; transition: width 0.25s ease;"></div>'
+            f'<div class="ciq-rule-fill" style="background-color: {bar_color}; width: {pct}%; height: 100%; border-radius: 999px; animation-delay: {delay_s:.2f}s;"></div>'
             f"</div>"
             f"</div>"
         )
@@ -600,7 +602,7 @@ def reason_list(
         veto_svg = svg_icon("shield_alert", size=17, color="#991B1B", stroke_width=2.0)
         st.markdown(
             f"""
-            <div style="background-color: var(--bad-weak); border: 1px solid #FECACA; border-radius: var(--radius-input); padding: 0.75rem 1rem; color: #991B1B; font-size: 0.8125rem; font-weight: 500; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 10px;">
+            <div class="ciq-veto-banner" style="background-color: var(--bad-weak); border: 1px solid #FECACA; border-radius: var(--radius-input); padding: 0.75rem 1rem; color: #991B1B; font-size: 0.8125rem; font-weight: 500; margin-bottom: 0.85rem; display: flex; align-items: center; gap: 10px;">
                 {veto_svg}
                 <div><b>VETO TRIGGERED:</b> {html.escape(veto_reason)}</div>
             </div>
@@ -717,6 +719,7 @@ def stage_timeline(active_step: int = 1):
     items_html = []
     for num, name, sub, target in steps:
         step_idx = int(num)
+        active_cls = ""
         if step_idx < active_step:
             circle_bg = "var(--ok)"
             circle_border = "var(--ok)"
@@ -729,6 +732,7 @@ def stage_timeline(active_step: int = 1):
             circle_text = num
             circle_color = "#FFFFFF"
             title_color = "var(--brand)"
+            active_cls = " ciq-stage-active"
         else:
             circle_bg = "var(--surface)"
             circle_border = "var(--border-hover)"
@@ -738,7 +742,7 @@ def stage_timeline(active_step: int = 1):
 
         items_html.append(
             f'<a class="ciq-stage-link" href="{target}" target="_self" style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; cursor: pointer; z-index: 2;">'
-            f'<div class="ciq-stage-circle" style="width: 30px; height: 30px; border-radius: 50%; background-color: {circle_bg}; border: 1.5px solid {circle_border}; color: {circle_color}; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 7px; transition: all 0.16s ease;">{circle_text}</div>'
+            f'<div class="ciq-stage-circle{active_cls}" style="width: 30px; height: 30px; border-radius: 50%; background-color: {circle_bg}; border: 1.5px solid {circle_border}; color: {circle_color}; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 7px; transition: all 0.2s var(--ease-spring);">{circle_text}</div>'
             f'<div style="font-size: 0.78rem; font-weight: 600; color: {title_color}; text-align: center; letter-spacing: -0.01em;">{name}</div>'
             f'<div style="font-size: 0.69rem; color: var(--muted); text-align: center; margin-top: 1px;">{sub}</div>'
             f"</a>"
@@ -755,63 +759,70 @@ def stage_timeline(active_step: int = 1):
 
 
 def top_navbar(active_page: str = "Home"):
-    """Render a sleek persistent top navigation bar across all pages with Lucide SVG icons."""
+    """Render a persistent single-row SPA top navigation bar with zero-reload page transitions."""
     nav_items = [
-        ("Home", "Home", "home", "/"),
-        ("Data", "Data", "database", "/Data"),
-        ("Standardize", "Standardize", "sliders", "/Standardize"),
-        ("Groups", "Groups", "layers", "/Groups"),
-        ("Review", "Review", "scale", "/Review"),
-        ("Impact", "Impact", "trending_up", "/Impact"),
-        ("Search", "Search", "search", "/Search"),
-        ("Rules Lab", "Rules Lab", "flask", "/Rules_Lab"),
-        ("How It Works", "Architecture", "book_open", "/How_It_Works"),
+        ("Home", "Home", "Home.py", ":material/home:", "home", "/"),
+        ("Data", "Data", "pages/1_Data.py", ":material/database:", "database", "/Data"),
+        ("Standardize", "Standardize", "pages/2_Standardize.py", ":material/tune:", "sliders", "/Standardize"),
+        ("Groups", "Groups", "pages/3_Groups.py", ":material/layers:", "layers", "/Groups"),
+        ("Review", "Review", "pages/4_Review.py", ":material/balance:", "scale", "/Review"),
+        ("Impact", "Impact", "pages/5_Impact.py", ":material/trending_up:", "trending_up", "/Impact"),
+        ("Search", "Search", "pages/6_Search.py", ":material/search:", "search", "/Search"),
+        ("Rules Lab", "Rules Lab", "pages/7_Rules_Lab.py", ":material/science:", "flask", "/Rules_Lab"),
+        ("How It Works", "Architecture", "pages/8_How_It_Works.py", ":material/menu_book:", "book_open", "/How_It_Works"),
     ]
-    links = []
-    for key, label, icon_name, target in nav_items:
-        is_active = key.lower() == active_page.lower()
-        if is_active:
-            bg = "var(--brand)"
-            color = "#FFFFFF"
-            border = "var(--brand)"
-            fw = "600"
-            shadow = "0 1px 3px rgba(79, 70, 229, 0.28)"
-            cls = "ciq-top-pill ciq-top-pill-active"
-            ic = svg_icon(icon_name, size=13, color="#FFFFFF", stroke_width=2.1)
-        else:
-            bg = "transparent"
-            color = "var(--text-secondary)"
-            border = "transparent"
-            fw = "500"
-            shadow = "none"
-            cls = "ciq-top-pill"
-            ic = svg_icon(icon_name, size=13, color="var(--muted)", stroke_width=1.9)
-
-        links.append(
-            f'<a class="{cls}" href="{target}" target="_self" style="display: inline-flex; align-items: center; gap: 5px; background-color: {bg}; color: {color}; '
-            f'border: 1px solid {border}; font-size: 0.765rem; font-weight: {fw}; padding: 4px 8px; '
-            f'border-radius: 7px; box-shadow: {shadow}; cursor: pointer; white-space: nowrap; text-decoration: none;">'
-            f"{ic}<span>{label}</span></a>"
-        )
 
     df_raw = st.session_state.get("df_raw")
     n_rows = len(df_raw) if df_raw is not None else 0
     status_text = f"{n_rows:,} rows" if n_rows > 0 else "Ready"
 
-    html_bar = (
-        f'<nav style="display: flex; align-items: center; justify-content: space-between; gap: 8px; '
-        f"background-color: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border: 1px solid var(--border); "
-        f'border-radius: var(--radius-card); padding: 7px 12px; margin-bottom: 1.15rem; box-shadow: var(--shadow-sm); overflow-x: auto;">'
-        f'<div style="display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;">'
-        f"{''.join(links)}"
-        f"</div>"
-        f'<div style="display: inline-flex; align-items: center; gap: 6px; background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 3px 9px; border-radius: var(--radius-chip); font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap; flex-shrink: 0;">'
-        f'<span style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>'
-        f"<span>{html.escape(status_text)}</span>"
-        f"</div>"
-        f"</nav>"
-    )
-    st.markdown(html_bar, unsafe_allow_html=True)
+    try:
+        with st.container(
+            border=True,
+            key="ciq_top_navbar",
+            horizontal=True,
+            horizontal_alignment="distribute",
+            vertical_alignment="center",
+            gap="small",
+        ):
+            with st.container(
+                horizontal=True,
+                vertical_alignment="center",
+                gap="small",
+                width="content",
+            ):
+                for _key, label, page_file, mat_icon, _svg_name, _href in nav_items:
+                    st.page_link(page_file, label=label, icon=mat_icon, width="content")
+
+            st.markdown(
+                f'<div style="display: inline-flex; align-items: center; gap: 6px; background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 3px 10px; border-radius: var(--radius-chip); font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap;">'
+                f'<span class="ciq-pulse-dot" style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>'
+                f"<span>{html.escape(status_text)}</span>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+    except StreamlitPageNotFoundError:
+        # Fallback for standalone single-page AppTest runs outside Home.py entrypoint
+        links = []
+        for key, label, _pf, _mi, icon_name, target in nav_items:
+            is_active = key.lower() == active_page.lower()
+            bg = "var(--brand)" if is_active else "transparent"
+            color = "#FFFFFF" if is_active else "var(--text-secondary)"
+            border = "var(--brand)" if is_active else "transparent"
+            fw = "600" if is_active else "500"
+            ic = svg_icon(icon_name, size=13, color="#FFFFFF" if is_active else "var(--muted)", stroke_width=2.0)
+            links.append(
+                f'<a class="ciq-top-pill" href="{target}" target="_self" style="display: inline-flex; align-items: center; gap: 5px; background-color: {bg}; color: {color}; '
+                f'border: 1px solid {border}; font-size: 0.765rem; font-weight: {fw}; padding: 4px 8px; border-radius: 7px; white-space: nowrap; text-decoration: none;">'
+                f"{ic}<span>{label}</span></a>"
+            )
+        st.markdown(
+            f'<nav style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 7px 12px; margin-bottom: 1rem;">'
+            f'<div style="display: flex; align-items: center; gap: 4px;">{"".join(links)}</div>'
+            f'<div style="font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-secondary);">{html.escape(status_text)}</div>'
+            f"</nav>",
+            unsafe_allow_html=True,
+        )
 
 
 # =====================================================================
@@ -853,7 +864,7 @@ def before_after_table(
             )
             cols_html.append(f"<td {tint}>{html.escape(std_v[:40])}</td>")
 
-        table_rows.append(f"<tr>{''.join(cols_html)}</tr>")
+        table_rows.append(f'<tr class="ciq-table-row">{"".join(cols_html)}</tr>')
 
     header_cols = [
         '<th style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; color: var(--muted);">ID</th>'
@@ -905,38 +916,39 @@ def render_sidebar(active_page: str = "Home"):
         )
 
         nav_items = [
-            ("Home", "Overview", "home", "/"),
-            ("Data", "1. Data Profile", "database", "/Data"),
-            ("Standardize", "2. Standardize", "sliders", "/Standardize"),
-            ("Groups", "3. Duplicate Groups", "layers", "/Groups"),
-            ("Review", "4. Review Workbench", "scale", "/Review"),
-            ("Impact", "5. Business Impact", "trending_up", "/Impact"),
-            ("Search", "6. Hybrid Search", "search", "/Search"),
-            ("Rules Lab", "7. Rules Lab", "flask", "/Rules_Lab"),
-            ("How It Works", "8. Architecture", "book_open", "/How_It_Works"),
+            ("Home", "Overview", "Home.py", ":material/home:", "home", "/"),
+            ("Data", "1. Data Profile", "pages/1_Data.py", ":material/database:", "database", "/Data"),
+            ("Standardize", "2. Standardize", "pages/2_Standardize.py", ":material/tune:", "sliders", "/Standardize"),
+            ("Groups", "3. Duplicate Groups", "pages/3_Groups.py", ":material/layers:", "layers", "/Groups"),
+            ("Review", "4. Review Workbench", "pages/4_Review.py", ":material/balance:", "scale", "/Review"),
+            ("Impact", "5. Business Impact", "pages/5_Impact.py", ":material/trending_up:", "trending_up", "/Impact"),
+            ("Search", "6. Hybrid Search", "pages/6_Search.py", ":material/search:", "search", "/Search"),
+            ("Rules Lab", "7. Rules Lab", "pages/7_Rules_Lab.py", ":material/science:", "flask", "/Rules_Lab"),
+            ("How It Works", "8. Architecture", "pages/8_How_It_Works.py", ":material/menu_book:", "book_open", "/How_It_Works"),
         ]
 
-        nav_html_parts = []
-        for key, label, icon_name, target_path in nav_items:
-            is_active = key.lower() == active_page.lower()
-            bg = "var(--brand-weak)" if is_active else "transparent"
-            color = "var(--brand)" if is_active else "var(--text-secondary)"
-            icon_color = "var(--brand)" if is_active else "var(--muted)"
-            fw = "600" if is_active else "500"
-            border_left = "2.5px solid var(--brand)" if is_active else "2.5px solid transparent"
-            cls = "ciq-nav-item ciq-nav-item-active" if is_active else "ciq-nav-item"
-            ic = svg_icon(icon_name, size=15, color=icon_color, stroke_width=1.9)
-
-            nav_html_parts.append(
-                f'<a class="{cls}" href="{target_path}" target="_self" style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.825rem; padding: 7px 11px; border-radius: 7px; border-left: {border_left}; margin-bottom: 2px; display: flex; align-items: center; gap: 9px; text-decoration: none;">'
-                f"{ic}<span>{label}</span>"
-                f"</a>"
-            )
-
-        st.markdown(f'<nav style="display: flex; flex-direction: column;">{"".join(nav_html_parts)}</nav>', unsafe_allow_html=True)
+        try:
+            for _key, label, page_file, mat_icon, _svg_name, _href in nav_items:
+                st.page_link(page_file, label=label, icon=mat_icon, width="stretch")
+        except StreamlitPageNotFoundError:
+            nav_html_parts = []
+            for key, label, _pf, _mi, icon_name, target_path in nav_items:
+                is_active = key.lower() == active_page.lower()
+                bg = "var(--brand-weak)" if is_active else "transparent"
+                color = "var(--brand)" if is_active else "var(--text-secondary)"
+                icon_color = "var(--brand)" if is_active else "var(--muted)"
+                fw = "600" if is_active else "500"
+                border_left = "2.5px solid var(--brand)" if is_active else "2.5px solid transparent"
+                cls = "ciq-nav-item ciq-nav-item-active" if is_active else "ciq-nav-item"
+                ic = svg_icon(icon_name, size=15, color=icon_color, stroke_width=1.9)
+                nav_html_parts.append(
+                    f'<a class="{cls}" href="{target_path}" target="_self" style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.825rem; padding: 7px 11px; border-radius: 7px; border-left: {border_left}; margin-bottom: 2px; display: flex; align-items: center; gap: 9px; text-decoration: none;">'
+                    f"{ic}<span>{label}</span></a>"
+                )
+            st.markdown(f'<nav style="display: flex; flex-direction: column;">{"".join(nav_html_parts)}</nav>', unsafe_allow_html=True)
 
         st.markdown(
-            "<hr style='border: none; border-top: 1px solid var(--border); margin: 1.15rem 0 1rem 0;'>",
+            "<hr style='border: none; border-top: 1px solid var(--border); margin: 1.05rem 0 0.95rem 0;'>",
             unsafe_allow_html=True,
         )
 
@@ -962,7 +974,7 @@ def render_sidebar(active_page: str = "Home"):
                     <span style="color: var(--brand);">{pct:.1f}%</span>
                 </div>
                 <div style="background-color: var(--border); border-radius: 999px; height: 6px; overflow: hidden; width: 100%;">
-                    <div style="background: linear-gradient(90deg, var(--brand) 0%, var(--accent) 100%); width: {pct}%; height: 100%; border-radius: 999px; transition: width 0.3s ease;"></div>
+                    <div class="ciq-progress-fill" style="width: {pct}%; height: 100%; border-radius: 999px;"></div>
                 </div>
             </div>
             """,
@@ -981,8 +993,8 @@ def render_sidebar(active_page: str = "Home"):
                     <span style="color: var(--muted);">Dataset:</span> <b>{html.escape(ds_name)}</b>
                     <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);">({n_listings:,})</span>
                 </div>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="width: 7px; height: 7px; border-radius: 50%; background-color: var(--ok); display: inline-block; box-shadow: 0 0 0 2px var(--ok-weak);"></span>
+                <div style="display: flex; align-items: center; gap: 7px;">
+                    <span class="ciq-pulse-dot" style="width: 7px; height: 7px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>
                     <span style="font-size: 0.7rem; font-weight: 500;">SQLite WAL Mode Active</span>
                 </div>
             </div>
