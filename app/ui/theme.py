@@ -474,11 +474,11 @@ section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong) 
 }
 
 .st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] {
-    padding: 4px 9px !important;
+    padding: 4px 7px !important;
     margin: 0 !important;
     border-radius: 7px !important;
     border: 1px solid transparent !important;
-    font-size: 0.775rem !important;
+    font-size: 0.74rem !important;
     font-weight: 500 !important;
     color: var(--text-secondary) !important;
     background-color: transparent !important;
@@ -486,13 +486,13 @@ section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong) 
 }
 
 .st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] p {
-    font-size: 0.775rem !important;
+    font-size: 0.74rem !important;
     line-height: 1.35 !important;
     white-space: nowrap !important;
 }
 
 .st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] span[data-testid="stIconMaterial"] {
-    font-size: 0.95rem !important;
+    font-size: 0.9rem !important;
     color: var(--muted) !important;
     transition: color 0.18s var(--ease-spring) !important;
 }

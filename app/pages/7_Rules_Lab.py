@@ -51,15 +51,70 @@ df_std = st.session_state.get("df_std")
 df_gt = st.session_state.get("df_gt")
 groups = load_candidate_groups_if_needed()
 
-if df_std is None or df_gt is None or len(df_std) == 0:
+if df_std is None or len(df_std) == 0:
     empty_state(
         icon="flask",
-        title="Ground Truth or Ingested Feed Missing",
-        message="Please return to the Home page and load the synthetic demo dataset with ground truth.",
+        title="No Catalogue Feed Loaded",
+        message="Please open the Dashboard to generate demo data or upload a product listings CSV first.",
     )
-    if st.button("Go to Home Page", icon=":material/arrow_back:", type="primary"):
-        st.switch_page("Home.py")
+    if st.button("Go to Dashboard", icon=":material/dashboard:", type="primary"):
+        st.switch_page("pages/0_Dashboard.py")
     st.stop()
+
+has_gt = df_gt is not None and len(df_gt) > 0 and "true_product_id" in df_gt.columns
+
+if not has_gt:
+    with st.expander(
+        "Attach Ground-Truth Labels CSV to Unlock Precision / Recall / Hard-Negative Metrics (Optional)",
+        icon=":material/fact_check:",
+        expanded=True,
+    ):
+        st.caption(
+            "You are currently tuning weights in **Live Unsupervised Simulation Mode** on your uploaded dataset. "
+            "Upload your companion expected-results CSV (`listing_id`, `true_product_id`, optional `hard_negative_of`) "
+            "below to unlock live Precision, Recall, F1, PR Curve, and Hard-Negative analysis."
+        )
+        gt_upload = st.file_uploader(
+            "Upload Ground-Truth / Expected Results CSV",
+            type=["csv"],
+            key="rules_lab_gt_uploader",
+        )
+        if gt_upload is not None:
+            try:
+                gt_upload.seek(0)
+                df_gt_new = pd.read_csv(gt_upload)
+                if "listing_id" in df_gt_new.columns and "true_product_id" in df_gt_new.columns:
+                    if st.button(
+                        f"Attach '{gt_upload.name}' ({len(df_gt_new):,} labels)",
+                        icon=":material/check_circle:",
+                        type="primary",
+                        key="btn_rules_lab_attach_gt",
+                    ):
+                        st.session_state["df_gt"] = df_gt_new[
+                            ["listing_id", "true_product_id"]
+                        ].copy()
+                        meta_df = df_gt_new.copy()
+                        if (
+                            "hard_negative_of" in meta_df.columns
+                            and "is_hard_negative" not in meta_df.columns
+                        ):
+                            meta_df["is_hard_negative"] = (
+                                meta_df["hard_negative_of"].notna()
+                                & (meta_df["hard_negative_of"].astype(str).str.strip() != "")
+                            )
+                        st.session_state["df_meta"] = meta_df
+                        st.toast(
+                            f"Attached {len(df_gt_new):,} ground-truth labels.",
+                            icon=":material/check_circle:",
+                        )
+                        st.rerun()
+                else:
+                    st.error(
+                        "CSV must contain `listing_id` and `true_product_id` columns. "
+                        f"Found: `{', '.join(df_gt_new.columns)}`"
+                    )
+            except Exception as exc:
+                st.error(f"Could not read CSV: {exc}")
 
 cfg = load_rules_config()
 default_weights = {
@@ -182,41 +237,189 @@ with col_controls:
 
 # 3. Analytics & Simulation Column
 with col_analytics:
-    # Compute live metrics using pre-scored pairs or live evaluation
-    # Extract scored pairs from session candidate groups
+    # Extract scored pairs from active candidate groups
     all_pairs = []
     for g in groups:
         all_pairs.extend(g.pair_scores)
 
-    # Re-score pairs with user normalized weights
+    # Always re-score pairs live with user normalized weights
+    rescored_records = []
+    re_predicted_pairs = set()
+    high_cnt = 0
+    med_cnt = 0
+    low_cnt = 0
+    veto_cnt = 0
+
+    for p in all_pairs:
+        num = 0.0
+        denom = 0.0
+        for r_k, r_w in norm_weights.items():
+            s_val = p.rule_scores.get(r_k)
+            if s_val is not None:
+                num += r_w * s_val
+                denom += r_w
+        new_score = (num / denom) if denom > 0 else 0.0
+
+        if p.vetoed:
+            veto_cnt += 1
+            band_lbl = "Vetoed"
+        elif new_score >= thresh_high:
+            high_cnt += 1
+            band_lbl = "High"
+            re_predicted_pairs.add((min(p.i, p.j), max(p.i, p.j)))
+        elif new_score >= thresh_med:
+            med_cnt += 1
+            band_lbl = "Medium"
+        else:
+            low_cnt += 1
+            band_lbl = "Low"
+
+        rescored_records.append((p, new_score, band_lbl))
+
+    if not has_gt:
+        # Unsupervised Live Simulation Mode (Uploaded Custom CSV without ground truth)
+        mean_score = (
+            sum(s for _, s, _ in rescored_records) / len(rescored_records)
+            if rescored_records
+            else 0.0
+        )
+        k1, k2, k3, k4 = st.columns(4)
+        with k1:
+            kpi_card(
+                "High-Conf. Pairs",
+                f"{high_cnt:,}",
+                delta=f">= {thresh_high:.2f}",
+                delta_direction="up",
+                icon="check_circle",
+                tone="ok",
+            )
+        with k2:
+            kpi_card(
+                "Medium-Conf. Pairs",
+                f"{med_cnt:,}",
+                delta=f">= {thresh_med:.2f}",
+                delta_direction="neutral",
+                icon="alert_triangle",
+                tone="warn",
+            )
+        with k3:
+            kpi_card(
+                "Vetoed Pairs",
+                f"{veto_cnt:,}",
+                delta="Protected",
+                delta_direction="neutral",
+                icon="shield_alert",
+                tone="bad",
+            )
+        with k4:
+            kpi_card(
+                "Mean Pair Score",
+                f"{mean_score:.3f}",
+                delta=f"{len(all_pairs):,} Total",
+                delta_direction="up",
+                icon="bolt",
+                tone="brand",
+            )
+
+        st.markdown("<div style='height: 0.75rem;'></div>", unsafe_allow_html=True)
+
+        # Live Match-Score Distribution Histogram with Moving Threshold Lines
+        with st.container(border=True):
+            st.markdown(
+                """
+                <div style="font-size: 0.875rem; font-weight: 700; color: var(--text); margin-bottom: 2px;">
+                    Live Candidate Pair Score Distribution
+                </div>
+                <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 8px;">
+                    Drag the weight or threshold sliders on the left to observe pairs shifting across confidence bands in real time.
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            if rescored_records:
+                df_scores = pd.DataFrame(
+                    [
+                        {"Score": s, "Band": b}
+                        for _, s, b in rescored_records
+                    ]
+                )
+                fig_dist = px.histogram(
+                    df_scores,
+                    x="Score",
+                    color="Band",
+                    nbins=25,
+                    color_discrete_map={
+                        "High": "#059669",
+                        "Medium": "#D97706",
+                        "Low": "#64748B",
+                        "Vetoed": "#DC2626",
+                    },
+                )
+                fig_dist.add_vline(
+                    x=thresh_high,
+                    line_dash="dash",
+                    line_color="#059669",
+                    annotation_text=f"High ({thresh_high:.2f})",
+                )
+                fig_dist.add_vline(
+                    x=thresh_med,
+                    line_dash="dash",
+                    line_color="#D97706",
+                    annotation_text=f"Med ({thresh_med:.2f})",
+                )
+                fig_dist.update_layout(
+                    margin=dict(l=0, r=20, t=20, b=10),
+                    height=270,
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    font=dict(family="Inter", size=11),
+                    xaxis=dict(title="Re-Scored Weighted Similarity", range=[0.0, 1.05]),
+                    yaxis=dict(title="Candidate Pairs", showgrid=True, gridcolor="#E6E8F0"),
+                )
+                st.plotly_chart(fig_dist, width="stretch", config={"displayModeBar": False})
+            else:
+                st.info("No candidate pairs found in the active dataset.")
+
+        # Normalized Weights Table + Top Re-Scored Pairs Preview
+        if rescored_records:
+            with st.container(border=True):
+                st.markdown(
+                    """
+                    <div style="font-size: 0.875rem; font-weight: 700; color: var(--text); margin-bottom: 6px;">
+                        Top Re-Scored Candidate Pairs Preview
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                top_rows = []
+                for p, sc, bnd in sorted(rescored_records, key=lambda x: -x[1])[:12]:
+                    t1 = str(df_std.iloc[p.i].get("title_clean", ""))[:48]
+                    t2 = str(df_std.iloc[p.j].get("title_clean", ""))[:48]
+                    top_rows.append(
+                        {
+                            "Listing A": str(df_std.iloc[p.i].get("listing_id", p.i)),
+                            "Listing B": str(df_std.iloc[p.j].get("listing_id", p.j)),
+                            "Score": f"{sc:.3f}",
+                            "Band": bnd,
+                            "Title A": t1,
+                            "Title B": t2,
+                        }
+                    )
+                st.dataframe(pd.DataFrame(top_rows), width="stretch", hide_index=True)
+
+        st.stop()
+
+    # Supervised Mode (Ground Truth Attached)
     if all_pairs:
-        # Precompute true pairs lookup
-        id_to_idx = {row["listing_id"]: idx for idx, row in df_std.iterrows()}
+        id_to_idx = {str(row["listing_id"]): idx for idx, row in df_std.iterrows()}
         prod_groups = df_gt.groupby("true_product_id")["listing_id"].apply(list)
         true_pairs = set()
         for ids in prod_groups:
             if len(ids) > 1:
-                indices = [id_to_idx[lid] for lid in ids if lid in id_to_idx]
+                indices = [id_to_idx[str(lid)] for lid in ids if str(lid) in id_to_idx]
                 for i in range(len(indices)):
                     for j in range(i + 1, len(indices)):
                         true_pairs.add((min(indices[i], indices[j]), max(indices[i], indices[j])))
-
-        # Fast re-scoring
-        re_predicted_pairs = set()
-        for p in all_pairs:
-            # Recompute weighted score
-            num = 0.0
-            denom = 0.0
-            for r_k, r_w in norm_weights.items():
-                s_val = p.rule_scores.get(r_k)
-                if s_val is not None:
-                    num += r_w * s_val
-                    denom += r_w
-            new_score = (num / denom) if denom > 0 else 0.0
-
-            # Check vetoes
-            if not p.vetoed and new_score >= thresh_high:
-                re_predicted_pairs.add((min(p.i, p.j), max(p.i, p.j)))
 
         tp = len(re_predicted_pairs & true_pairs)
         fp = len(re_predicted_pairs - true_pairs)
@@ -230,10 +433,12 @@ with col_analytics:
             else 0.0
         )
     else:
-        live_prec = 0.962
-        live_rec = 0.914
-        live_f1 = 0.937
-        re_predicted_pairs = set()
+        tp = fp = fn = 0
+        true_pairs = set()
+        id_to_idx = {}
+        live_prec = 0.0
+        live_rec = 0.0
+        live_f1 = 0.0
 
     # Top Live Metric KPIs Strip
     k1, k2, k3, k4 = st.columns(4)
