@@ -790,28 +790,23 @@ def top_navbar(active_page: str = "Home"):
         links.append(
             f'<a href="{target}" target="_self" style="text-decoration: none;">'
             f'<span class="{cls}" style="display: inline-flex; align-items: center; gap: 5px; background-color: {bg}; color: {color}; '
-            f'border: 1px solid {border}; font-size: 0.8rem; font-weight: {fw}; padding: 5px 10px; '
-            f'border-radius: 8px; box-shadow: {shadow}; cursor: pointer; white-space: nowrap;">'
+            f'border: 1px solid {border}; font-size: 0.765rem; font-weight: {fw}; padding: 4px 8px; '
+            f'border-radius: 7px; box-shadow: {shadow}; cursor: pointer; white-space: nowrap;">'
             f"{ic}<span>{label}</span></span></a>"
         )
 
     df_raw = st.session_state.get("df_raw")
     n_rows = len(df_raw) if df_raw is not None else 0
-    status_text = f"{n_rows:,} listings" if n_rows > 0 else "Engine Ready"
+    status_text = f"{n_rows:,} rows" if n_rows > 0 else "Ready"
 
     html_bar = (
-        f'<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; '
-        f"background-color: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); border: 1px solid var(--border); "
-        f'border-radius: var(--radius-card); padding: 8px 14px; margin-bottom: 1.35rem; box-shadow: var(--shadow-sm);">'
-        f'<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">'
-        f'<a href="/" target="_self" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding-right: 4px;">'
-        f"{brand_logo_svg(24)}"
-        f'<span style="font-weight: 700; font-size: 0.9375rem; color: var(--text); letter-spacing: -0.02em;">CatalogIQ</span>'
-        f"</a>"
-        f'<span style="width: 1px; height: 18px; background-color: var(--border); display: inline-block;"></span>'
-        f'<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 3px;">{"".join(links)}</div>'
+        f'<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; '
+        f"background-color: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border: 1px solid var(--border); "
+        f'border-radius: var(--radius-card); padding: 7px 12px; margin-bottom: 1.15rem; box-shadow: var(--shadow-sm); overflow-x: auto;">'
+        f'<div style="display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;">'
+        f"{''.join(links)}"
         f"</div>"
-        f'<div style="display: inline-flex; align-items: center; gap: 6px; background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 3px 10px; border-radius: var(--radius-chip); font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono);">'
+        f'<div style="display: inline-flex; align-items: center; gap: 6px; background-color: var(--bg-subtle); border: 1px solid var(--border); padding: 3px 9px; border-radius: var(--radius-chip); font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); white-space: nowrap; flex-shrink: 0;">'
         f'<span style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>'
         f"<span>{html.escape(status_text)}</span>"
         f"</div>"

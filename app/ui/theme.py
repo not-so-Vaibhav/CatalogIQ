@@ -67,18 +67,31 @@ html, body, [class*="css"] {
                       radial-gradient(circle at 0% 100%, rgba(13, 148, 136, 0.03) 0%, transparent 40%);
 }
 
-.main .block-container {
-    max-width: 1320px;
-    padding-top: 3.15rem;
-    padding-bottom: 3.5rem;
-    padding-left: 2rem;
-    padding-right: 2rem;
+.main .block-container,
+div[data-testid="stMainBlockContainer"],
+.stMainBlockContainer {
+    max-width: 1320px !important;
+    padding-top: 1.1rem !important;
+    padding-bottom: 3rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
 }
 
-/* 4. Streamlit Chrome Clean-up: Transparent header, KEEP sidebar expand button visible */
-header[data-testid="stHeader"] {
+/* 4. Streamlit Chrome Clean-up: Zero-height header, remove Deploy/Menu, KEEP sidebar expand toggle */
+header[data-testid="stHeader"],
+.stAppHeader {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
     background: transparent !important;
-    height: 3.25rem !important;
+    border: none !important;
+    box-shadow: none !important;
     color: var(--text) !important;
     pointer-events: none !important;
     z-index: 99999 !important;
@@ -87,17 +100,22 @@ header[data-testid="stHeader"] [data-testid="stToolbar"] {
     display: flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+    height: 0 !important;
+    padding: 0 !important;
     background: transparent !important;
     pointer-events: none !important;
 }
 header[data-testid="stHeader"] [data-testid="stDecoration"],
 header[data-testid="stHeader"] [data-testid="stStatusWidget"],
 #MainMenu,
+[data-testid="stMainMenu"],
 footer,
 *[data-testid="stDecoration"],
 *[data-testid="stStatusWidget"],
 *[data-testid="stToolbarActions"],
 *[data-testid="stToolbarActionButton"],
+[data-testid="stAppDeployButton"],
+.stAppDeployButton,
 button[data-testid="stDeployButton"] {
     display: none !important;
     visibility: hidden !important;
@@ -189,14 +207,27 @@ section[data-testid="stSidebar"] {
     background-color: var(--surface) !important;
     border-right: 1px solid var(--border) !important;
     box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
-    padding-top: 0.75rem;
+    padding-top: 0 !important;
     z-index: 100 !important;
 }
 
+div[data-testid="stSidebarHeader"] {
+    height: 2.25rem !important;
+    min-height: 0 !important;
+    padding: 0.45rem 0.75rem 0 0.75rem !important;
+    margin-bottom: 0 !important;
+}
+
+div[data-testid="stSidebarUserContent"] {
+    padding-top: 0.25rem !important;
+    padding-left: 1.05rem !important;
+    padding-right: 1.05rem !important;
+}
+
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 0.75rem;
-    padding-left: 1.1rem;
-    padding-right: 1.1rem;
+    padding-top: 0.25rem !important;
+    padding-left: 1.05rem !important;
+    padding-right: 1.05rem !important;
 }
 
 /* Interactive Navigation & Card Hover Polish */
