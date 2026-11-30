@@ -21,6 +21,7 @@ st.set_page_config(
     page_title="CatalogIQ | 1 Data Profile",
     page_icon="📊",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 apply_theme()

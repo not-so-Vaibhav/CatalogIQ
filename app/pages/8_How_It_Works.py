@@ -14,6 +14,7 @@ st.set_page_config(
     page_title="CatalogIQ | 8 How It Works",
     page_icon="💡",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 apply_theme()

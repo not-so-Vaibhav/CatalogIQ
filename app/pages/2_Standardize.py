@@ -22,6 +22,7 @@ st.set_page_config(
     page_title="CatalogIQ | 2 Standardize",
     page_icon="⚙️",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 apply_theme()

@@ -28,6 +28,7 @@ st.set_page_config(
     page_title="CatalogIQ | 3 Duplicate Groups",
     page_icon="👥",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 apply_theme()

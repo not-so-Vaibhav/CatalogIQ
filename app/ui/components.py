@@ -597,17 +597,17 @@ def skeleton(height: int = 120):
 
 
 def stage_timeline(active_step: int = 1):
-    """Render a horizontal pipeline step indicator."""
+    """Render a horizontal pipeline step indicator with direct clickable links."""
     steps = [
-        ("1", "Data Ingest", "Load & Profile"),
-        ("2", "Standardize", "Units & GTIN"),
-        ("3", "Groups", "Block & Score"),
-        ("4", "Review", "Human Confirm"),
-        ("5", "Impact", "Consolidate"),
+        ("1", "Data Ingest", "Load & Profile", "Data"),
+        ("2", "Standardize", "Units & GTIN", "Standardize"),
+        ("3", "Groups", "Block & Score", "Groups"),
+        ("4", "Review", "Human Confirm", "Review"),
+        ("5", "Impact", "Consolidate", "Impact"),
     ]
 
     items_html = []
-    for num, name, sub in steps:
+    for num, name, sub, target in steps:
         step_idx = int(num)
         if step_idx < active_step:
             circle_bg = "var(--ok)"
@@ -623,11 +623,11 @@ def stage_timeline(active_step: int = 1):
             title_color = "var(--muted)"
 
         items_html.append(
-            f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative;">'
-            f'<div style="width: 28px; height: 28px; border-radius: 50%; background-color: {circle_bg}; color: #FFF; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; z-index: 2;">{circle_text}</div>'
+            f'<a href="{target}" target="_self" style="flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; cursor: pointer;">'
+            f'<div style="width: 28px; height: 28px; border-radius: 50%; background-color: {circle_bg}; color: #FFF; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; z-index: 2; transition: transform 0.15s ease;">{circle_text}</div>'
             f'<div style="font-size: 0.75rem; font-weight: 600; color: {title_color}; text-align: center;">{name}</div>'
             f'<div style="font-size: 0.6875rem; color: var(--muted); text-align: center;">{sub}</div>'
-            f"</div>"
+            f"</a>"
         )
 
     timeline_html = (

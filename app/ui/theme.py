@@ -64,8 +64,19 @@ html, body, [class*="css"] {
     padding-right: 2rem;
 }
 
-/* 4. Complete Streamlit Chrome Elimination */
-*[data-testid="stHeader"], header {
+/* 4. Streamlit Chrome Clean-up: Transparent header, KEEP sidebar expand button visible */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 3.5rem !important;
+    color: var(--text) !important;
+}
+header[data-testid="stHeader"] [data-testid="stToolbar"] {
+    display: none !important;
+}
+header[data-testid="stHeader"] [data-testid="stDecoration"] {
+    display: none !important;
+}
+header[data-testid="stHeader"] [data-testid="stStatusWidget"] {
     display: none !important;
 }
 #MainMenu {
@@ -90,12 +101,37 @@ ul[data-testid="stSidebarNavItems"] {
     display: none !important;
 }
 
+/* Ensure the sidebar toggle / collapsed control is ALWAYS visible, prominent, and styled */
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: fixed !important;
+    top: 14px !important;
+    left: 14px !important;
+    z-index: 999999 !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+    padding: 2px !important;
+    cursor: pointer !important;
+}
+
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="collapsedControl"] button,
+button[data-testid="stSidebarCollapseButton"] {
+    color: var(--brand) !important;
+}
+
 /* 5. Custom Sidebar Styling */
 section[data-testid="stSidebar"] {
     background-color: var(--surface) !important;
     border-right: 1px solid var(--border) !important;
     box-shadow: var(--shadow-sm);
     padding-top: 1rem;
+    z-index: 100 !important;
 }
 
 section[data-testid="stSidebar"] .block-container {
