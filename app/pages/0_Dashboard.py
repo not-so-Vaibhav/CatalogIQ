@@ -25,7 +25,11 @@ from app.ui.components import (
     top_navbar,
 )
 from app.ui.icons import icon_badge, svg_icon
-from app.ui.session import init_session_state, load_candidate_groups_if_needed
+from app.ui.session import (
+    init_session_state,
+    load_candidate_groups_if_needed,
+    reset_derived_state,
+)
 from app.ui.theme import apply_theme
 from catalogiq.config import get_project_root
 from catalogiq.ingest import load_listings_csv, match_columns
@@ -216,6 +220,15 @@ if showcase:
         f"</div>"
         f"</div>"
     )
+elif df_raw is not None and len(df_raw) > 0:
+    check_svg = svg_icon("shield_check", size=22, color="#34D399", stroke_width=2.0)
+    hero_right_html = (
+        f'<div class="ciq-gold-record" style="text-align: center; padding: 1.75rem 1.5rem;">'
+        f'<div style="display: flex; justify-content: center; margin-bottom: 8px;">{check_svg}</div>'
+        f'<div style="font-size: 0.95rem; font-weight: 700; color: #FFFFFF; margin-bottom: 4px;">0 Duplicate Clusters Detected</div>'
+        f'<div style="font-size: 0.78rem; color: #CBD5E1; line-height: 1.5;">All {n_listings:,} listings in the active feed are distinct unique products under current rule thresholds.</div>'
+        f"</div>"
+    )
 else:
     hero_right_html = (
         '<div class="ciq-gold-record" style="text-align: center; padding: 2rem;">'
@@ -291,7 +304,7 @@ with b1:
             st.session_state["df_std"] = df_std_new
             st.session_state["dataset_name"] = "Dev Set (Seed 42)"
             st.session_state["dataset_id"] = f"seed42_{uuid.uuid4().hex[:6]}"
-            st.session_state["candidate_groups"] = None
+            reset_derived_state()
             load_candidate_groups_if_needed()
             st.toast(
                 f"Generated {len(df_listings):,} raw listings and ground truth.",
@@ -309,7 +322,7 @@ with b2:
             st.session_state["df_std"] = standardize_dataframe(df_sample)
             st.session_state["dataset_name"] = "Sample Fixture"
             st.session_state["dataset_id"] = f"sample_{uuid.uuid4().hex[:6]}"
-            st.session_state["candidate_groups"] = None
+            reset_derived_state()
             load_candidate_groups_if_needed()
             st.toast("Loaded small sample fixture.", icon=":material/check_circle:")
             st.rerun()
@@ -358,7 +371,7 @@ with st.expander("Upload Custom Listings CSV (Optional)", icon=":material/upload
                         st.session_state["df_meta"] = None
                         st.session_state["dataset_name"] = f"Uploaded ({uploaded.name})"
                         st.session_state["dataset_id"] = f"upload_{uuid.uuid4().hex[:6]}"
-                        st.session_state["candidate_groups"] = None
+                        reset_derived_state()
                         load_candidate_groups_if_needed()
                         st.toast(
                             f"Loaded {len(df_aligned):,} rows from {uploaded.name}.",
@@ -413,7 +426,7 @@ with st.expander("Upload Custom Listings CSV (Optional)", icon=":material/upload
                         st.session_state["df_meta"] = None
                         st.session_state["dataset_name"] = f"Uploaded ({uploaded.name})"
                         st.session_state["dataset_id"] = f"upload_{uuid.uuid4().hex[:6]}"
-                        st.session_state["candidate_groups"] = None
+                        reset_derived_state()
                         load_candidate_groups_if_needed()
                         st.toast(
                             f"Mapped & loaded {len(df_aligned):,} rows from {uploaded.name}.",

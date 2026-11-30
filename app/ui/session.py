@@ -64,31 +64,49 @@ def init_session_state():
         st.session_state["pipeline_stage"] = 1
 
 
+def reset_derived_state():
+    """Clear cached candidate groups and search indexes when switching datasets."""
+    st.session_state["candidate_groups"] = None
+    st.session_state["search_engine_projected"] = None
+    st.session_state["search_engine_realized"] = None
+
+
 def load_candidate_groups_if_needed():
-    """Compute or load candidate groups for progress tracking."""
+    """Compute or load candidate groups strictly matching the active dataset."""
     if st.session_state.get("candidate_groups") is not None:
         return st.session_state["candidate_groups"]
 
+    df_std = st.session_state.get("df_std")
+    if df_std is None or len(df_std) == 0:
+        st.session_state["candidate_groups"] = []
+        return []
+
+    dataset_name = st.session_state.get("dataset_name", "")
     root = get_project_root()
     cache_file = root / "data" / "processed" / "candidate_groups.pkl"
-    if cache_file.exists():
+
+    # Only use the precomputed Seed-42 pickle when the active dataset actually IS Dev Set (Seed 42)
+    # and its listing IDs match the cached groups.
+    if dataset_name == "Dev Set (Seed 42)" and cache_file.exists():
         import pickle
 
         with open(cache_file, "rb") as f:
-            groups = pickle.load(f)
-        st.session_state["candidate_groups"] = groups
-        return groups
+            cached_groups = pickle.load(f)
 
-    if st.session_state.get("df_std") is not None:
-        cfg = load_rules_config()
-        df_std = st.session_state["df_std"]
-        c_pairs, _ = generate_candidate_pairs(df_std)
-        scored_pairs = score_candidate_pairs(df_std, c_pairs, config=cfg)
-        groups = form_candidate_groups(df_std, scored_pairs, config=cfg)
-        st.session_state["candidate_groups"] = groups
-        return groups
+        valid_ids = set(df_std["listing_id"].astype(str)) if "listing_id" in df_std.columns else set()
+        if cached_groups and all(
+            str(lid) in valid_ids for lid in cached_groups[0].member_listing_ids
+        ):
+            st.session_state["candidate_groups"] = cached_groups
+            return cached_groups
 
-    return []
+    # Compute fresh candidate groups directly on the active dataset
+    cfg = load_rules_config()
+    c_pairs, _ = generate_candidate_pairs(df_std)
+    scored_pairs = score_candidate_pairs(df_std, c_pairs, config=cfg)
+    groups = form_candidate_groups(df_std, scored_pairs, config=cfg)
+    st.session_state["candidate_groups"] = groups
+    return groups
 
 
 def get_active_decisions_map():

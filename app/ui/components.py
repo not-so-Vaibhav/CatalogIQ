@@ -965,7 +965,7 @@ def render_sidebar(active_page: str = "Home"):
         all_decisions = get_all_decisions(dataset_id=dataset_id)
         n_decisions = len(all_decisions)
         candidate_groups = st.session_state.get("candidate_groups") or []
-        n_groups = len(candidate_groups) if candidate_groups else 438
+        n_groups = len(candidate_groups)
 
         pct = min(100.0, (n_decisions / n_groups * 100.0)) if n_groups > 0 else 0.0
 

@@ -470,6 +470,7 @@ section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:has(strong) 
     padding: 6px 10px !important;
     margin-bottom: 0.75rem !important;
     box-shadow: var(--shadow-sm) !important;
+    overflow-x: auto !important;
 }
 
 .st-key-ciq_top_navbar [data-testid="stPageLink-NavLink"] {
