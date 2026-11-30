@@ -28,6 +28,7 @@ from app.ui.icons import icon_badge, svg_icon
 from app.ui.session import init_session_state, load_candidate_groups_if_needed
 from app.ui.theme import apply_theme
 from catalogiq.config import get_project_root
+from catalogiq.ingest import load_listings_csv, match_columns
 from catalogiq.standardize import standardize_dataframe
 from catalogiq.store import get_all_decisions
 from catalogiq.synth.generate import generate_dataset
@@ -322,18 +323,103 @@ with b3:
 
 with st.expander("Upload Custom Listings CSV (Optional)", icon=":material/upload_file:"):
     uploaded = st.file_uploader(
-        "Upload CSV with columns: title, brand, category, gtin, price, units_sold_30d",
+        "Upload any product listings CSV (auto-detects or lets you map title, brand, category, gtin, price, seller, sales)",
         type=["csv"],
     )
     if uploaded is not None:
-        df_up = pd.read_csv(uploaded)
-        st.session_state["df_raw"] = df_up
-        st.session_state["df_std"] = standardize_dataframe(df_up)
-        st.session_state["dataset_name"] = f"Uploaded ({uploaded.name})"
-        st.session_state["dataset_id"] = f"upload_{uuid.uuid4().hex[:6]}"
-        st.session_state["candidate_groups"] = None
-        st.success(f"Uploaded {len(df_up):,} rows successfully.")
-        st.rerun()
+        try:
+            uploaded.seek(0)
+            df_preview_raw = pd.read_csv(uploaded, nrows=5, keep_default_na=False)
+            raw_cols = list(df_preview_raw.columns)
+        except Exception as exc:
+            st.error(f"Could not read CSV file '{uploaded.name}': {exc}")
+            raw_cols = []
+
+        if raw_cols:
+            mapping_res = match_columns(raw_cols)
+            if mapping_res.is_valid:
+                mapped_summary = ", ".join(
+                    f"`{std}` ← `{raw}`" for std, raw in mapping_res.mapped_columns.items()
+                )
+                st.info(f"Auto-mapped columns for **{uploaded.name}**: {mapped_summary}")
+                if st.button(
+                    f"Load & Standardize '{uploaded.name}'",
+                    icon=":material/check_circle:",
+                    type="primary",
+                    key="btn_load_auto_csv",
+                ):
+                    with st.spinner("Ingesting, standardizing, and clustering uploaded catalogue..."):
+                        uploaded.seek(0)
+                        df_aligned = load_listings_csv(uploaded)
+                        df_std_up = standardize_dataframe(df_aligned)
+                        st.session_state["df_raw"] = df_aligned
+                        st.session_state["df_std"] = df_std_up
+                        st.session_state["df_gt"] = None
+                        st.session_state["df_meta"] = None
+                        st.session_state["dataset_name"] = f"Uploaded ({uploaded.name})"
+                        st.session_state["dataset_id"] = f"upload_{uuid.uuid4().hex[:6]}"
+                        st.session_state["candidate_groups"] = None
+                        load_candidate_groups_if_needed()
+                        st.toast(
+                            f"Loaded {len(df_aligned):,} rows from {uploaded.name}.",
+                            icon=":material/check_circle:",
+                        )
+                        st.rerun()
+            else:
+                st.warning(
+                    f"Could not auto-detect a product `title` column in **{uploaded.name}** "
+                    f"(found columns: `{', '.join(raw_cols)}`). Map your columns below to import it:"
+                )
+                none_opt = "— None / Skip —"
+                col_opts = [none_opt] + raw_cols
+                m_c1, m_c2, m_c3 = st.columns(3)
+                with m_c1:
+                    sel_title = st.selectbox(
+                        "Product Title Column (Required)",
+                        options=raw_cols,
+                        key="map_title_col",
+                    )
+                    sel_brand = st.selectbox("Brand Column", options=col_opts, key="map_brand_col")
+                with m_c2:
+                    sel_cat = st.selectbox("Category Column", options=col_opts, key="map_cat_col")
+                    sel_gtin = st.selectbox("GTIN / Barcode Column", options=col_opts, key="map_gtin_col")
+                with m_c3:
+                    sel_price = st.selectbox("Price Column", options=col_opts, key="map_price_col")
+                    sel_seller = st.selectbox("Seller Column", options=col_opts, key="map_seller_col")
+
+                if st.button(
+                    "Map Columns & Load Catalogue",
+                    icon=":material/check_circle:",
+                    type="primary",
+                    key="btn_load_mapped_csv",
+                ):
+                    custom_map = {"title": sel_title}
+                    for std_k, chosen in [
+                        ("brand", sel_brand),
+                        ("category", sel_cat),
+                        ("gtin", sel_gtin),
+                        ("price", sel_price),
+                        ("seller_name", sel_seller),
+                    ]:
+                        if chosen != none_opt:
+                            custom_map[std_k] = chosen
+                    with st.spinner("Ingesting, standardizing, and clustering mapped catalogue..."):
+                        uploaded.seek(0)
+                        df_aligned = load_listings_csv(uploaded, column_mapping=custom_map)
+                        df_std_up = standardize_dataframe(df_aligned)
+                        st.session_state["df_raw"] = df_aligned
+                        st.session_state["df_std"] = df_std_up
+                        st.session_state["df_gt"] = None
+                        st.session_state["df_meta"] = None
+                        st.session_state["dataset_name"] = f"Uploaded ({uploaded.name})"
+                        st.session_state["dataset_id"] = f"upload_{uuid.uuid4().hex[:6]}"
+                        st.session_state["candidate_groups"] = None
+                        load_candidate_groups_if_needed()
+                        st.toast(
+                            f"Mapped & loaded {len(df_aligned):,} rows from {uploaded.name}.",
+                            icon=":material/check_circle:",
+                        )
+                        st.rerun()
 
 st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 

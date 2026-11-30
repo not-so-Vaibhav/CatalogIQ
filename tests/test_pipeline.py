@@ -104,3 +104,34 @@ def test_generate_standardize_summary():
     title_summary = summary["fields"]["title"]
     assert title_summary["total_rows"] == 2
     assert len(title_summary["sample_diffs"]) > 0
+
+
+def test_standardize_dataframe_minimal_and_missing_title():
+    """Verify standardization handles minimal columns and raises ValueError if title is missing."""
+    import io
+
+    import pytest
+
+    from catalogiq.ingest import load_listings_csv
+
+    # 1. Missing 'title' raises descriptive ValueError rather than raw KeyError
+    with pytest.raises(ValueError, match="missing required column 'title'"):
+        standardize_dataframe(pd.DataFrame({"foo": ["bar"]}))
+
+    # 2. Minimal DataFrame with only 'title' (no sku, price, gtin, brand, category) succeeds
+    df_min = pd.DataFrame({"title": ["Tata Salt 500g Pack"]})
+    df_std = standardize_dataframe(df_min)
+    assert df_std.loc[0, "title_clean"] == "tata salt 500g pack"
+    assert df_std.loc[0, "total_qty_base"] == 500.0
+    assert df_std.loc[0, "sku_std"] is None
+
+    # 3. Exported/aliased CSV headers (canonical_title, price_inr, total_units_sold_30d) auto-map
+    csv_buf = io.StringIO(
+        "canonical_title,brand,price_inr,total_units_sold_30d\n"
+        "Tata Salt 1kg,Tata,28,120\n"
+    )
+    df_loaded = load_listings_csv(csv_buf)
+    df_loaded_std = standardize_dataframe(df_loaded)
+    assert df_loaded_std.loc[0, "title"] == "Tata Salt 1kg"
+    assert df_loaded_std.loc[0, "price_inr"] == 28.0
+    assert df_loaded_std.loc[0, "units_sold_30d"] == 120

@@ -41,6 +41,13 @@ def standardize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     """
     df_out = df.copy()
 
+    if "title" not in df_out.columns:
+        raise ValueError(
+            "Input DataFrame is missing required column 'title'. "
+            f"Found columns: {list(df_out.columns)}. "
+            "Use catalogiq.ingest.load_listings_csv() to map custom CSV headers."
+        )
+
     # 1. Text & Token Standardization
     raw_titles = df_out["title"].fillna("").astype(str)
     tokens_series = raw_titles.apply(extract_tokens)
@@ -84,10 +91,18 @@ def standardize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     gtin_df = df_out.apply(_standardize_gtin_row, axis=1)
     df_out["gtin_std"] = gtin_df["gtin_std"]
     df_out["gtin_status"] = gtin_df["gtin_status"]
-    df_out["sku_std"] = df_out["sku"].apply(standardize_sku)
+    if "sku" in df_out.columns:
+        df_out["sku_std"] = df_out["sku"].apply(standardize_sku)
+    else:
+        df_out["sku_std"] = None
 
     # 6. Price Standardization
-    df_out["price_inr"] = df_out["price"].apply(parse_price)
+    if "price" in df_out.columns:
+        df_out["price_inr"] = df_out["price"].apply(parse_price)
+    elif "price_inr" in df_out.columns:
+        df_out["price_inr"] = df_out["price_inr"].apply(parse_price)
+    else:
+        df_out["price_inr"] = None
 
     return df_out
 
