@@ -15,6 +15,7 @@ from app.ui.components import (
     empty_state,
     page_header,
     render_sidebar,
+    top_navbar,
 )
 from app.ui.session import (
     get_search_engine,
@@ -32,6 +33,7 @@ st.set_page_config(
 apply_theme()
 init_session_state()
 render_sidebar(active_page="Search")
+top_navbar(active_page="Search")
 
 page_header(
     title="6. Hybrid Typo-Tolerant Search Engine",

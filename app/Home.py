@@ -12,6 +12,7 @@ from app.ui.components import (
     render_guided_tour,
     render_sidebar,
     stage_timeline,
+    top_navbar,
 )
 from app.ui.session import init_session_state, load_candidate_groups_if_needed
 from app.ui.theme import apply_theme
@@ -32,6 +33,7 @@ init_session_state()
 load_candidate_groups_if_needed()
 render_sidebar(active_page="Home")
 render_guided_tour()
+top_navbar(active_page="Home")
 
 # Hero Section
 st.markdown(

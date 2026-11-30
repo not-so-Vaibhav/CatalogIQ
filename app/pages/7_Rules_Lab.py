@@ -19,6 +19,7 @@ from app.ui.components import (
     kpi_card,
     page_header,
     render_sidebar,
+    top_navbar,
 )
 from app.ui.session import (
     init_session_state,
@@ -37,6 +38,7 @@ st.set_page_config(
 apply_theme()
 init_session_state()
 render_sidebar(active_page="Rules Lab")
+top_navbar(active_page="Rules Lab")
 
 page_header(
     title="7. Rules & Weights Optimization Lab",

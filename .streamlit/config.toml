@@ -7,7 +7,7 @@ font = "sans serif"
 
 [client]
 showErrorDetails = true
-showSidebarNavigation = false
+showSidebarNavigation = true
 
 [server]
 headless = true

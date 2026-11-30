@@ -20,6 +20,7 @@ from app.ui.components import (
     reason_list,
     render_sidebar,
     rule_bar,
+    top_navbar,
 )
 from app.ui.session import (
     get_active_decisions_map,
@@ -44,6 +45,7 @@ st.set_page_config(
 apply_theme()
 init_session_state()
 render_sidebar(active_page="Review")
+top_navbar(active_page="Review")
 
 page_header(
     title="4. Human Confirmation Review Workbench",

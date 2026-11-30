@@ -69,9 +69,15 @@ header[data-testid="stHeader"] {
     background: transparent !important;
     height: 3.5rem !important;
     color: var(--text) !important;
+    pointer-events: none !important;
+    z-index: 99999 !important;
 }
 header[data-testid="stHeader"] [data-testid="stToolbar"] {
-    display: none !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    pointer-events: none !important;
 }
 header[data-testid="stHeader"] [data-testid="stDecoration"] {
     display: none !important;
@@ -81,11 +87,10 @@ header[data-testid="stHeader"] [data-testid="stStatusWidget"] {
 }
 #MainMenu {
     visibility: hidden !important;
+    display: none !important;
 }
 footer {
     visibility: hidden !important;
-}
-*[data-testid="stToolbar"] {
     display: none !important;
 }
 *[data-testid="stDecoration"] {
@@ -94,6 +99,12 @@ footer {
 *[data-testid="stStatusWidget"] {
     display: none !important;
 }
+*[data-testid="stToolbarActions"],
+*[data-testid="stToolbarActionButton"],
+button[data-testid="stDeployButton"] {
+    display: none !important;
+}
+
 /* Hide default native multipage navigation link list */
 *[data-testid="stSidebarNav"],
 nav[data-testid="stSidebarNav"],
@@ -102,27 +113,66 @@ ul[data-testid="stSidebarNavItems"] {
 }
 
 /* Ensure the sidebar toggle / collapsed control is ALWAYS visible, prominent, and styled */
+button[data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"],
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="collapsedControl"] {
-    display: flex !important;
+    display: inline-flex !important;
     visibility: visible !important;
     opacity: 1 !important;
+    pointer-events: auto !important;
     position: fixed !important;
     top: 14px !important;
     left: 14px !important;
     z-index: 999999 !important;
-    background-color: var(--surface) !important;
-    border: 1px solid var(--border) !important;
+    background-color: #FFFFFF !important;
+    border: 1.5px solid #CBD5E1 !important;
     border-radius: 8px !important;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
-    padding: 2px !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15) !important;
+    padding: 6px 12px !important;
     cursor: pointer !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    transition: all 0.15s ease-in-out !important;
 }
 
-[data-testid="stSidebarCollapsedControl"] button,
-[data-testid="collapsedControl"] button,
-button[data-testid="stSidebarCollapseButton"] {
+button[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stExpandSidebarButton"]:hover {
+    background-color: var(--brand-weak) !important;
+    border-color: var(--brand) !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
+}
+
+button[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stExpandSidebarButton"] svg {
     color: var(--brand) !important;
+    fill: var(--brand) !important;
+}
+
+button[data-testid="stExpandSidebarButton"]::after,
+[data-testid="stExpandSidebarButton"]::after {
+    content: "Open Menu" !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    color: var(--brand) !important;
+    margin-left: 4px !important;
+    white-space: nowrap !important;
+}
+
+button[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapseButton"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    color: var(--brand) !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 6px !important;
+    padding: 4px !important;
 }
 
 /* 5. Custom Sidebar Styling */

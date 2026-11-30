@@ -6,7 +6,7 @@ and viva defense talking points for the university evaluation committee.
 
 import streamlit as st
 
-from app.ui.components import page_header, render_sidebar
+from app.ui.components import page_header, render_sidebar, top_navbar
 from app.ui.session import init_session_state
 from app.ui.theme import apply_theme
 
@@ -20,6 +20,7 @@ st.set_page_config(
 apply_theme()
 init_session_state()
 render_sidebar(active_page="How It Works")
+top_navbar(active_page="How It Works")
 
 page_header(
     title="8. System Architecture & Viva Defense Guide",

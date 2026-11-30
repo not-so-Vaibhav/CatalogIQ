@@ -16,6 +16,7 @@ from app.ui.components import (
     kpi_card,
     page_header,
     render_sidebar,
+    top_navbar,
 )
 from app.ui.session import (
     get_active_decisions_map,
@@ -34,6 +35,7 @@ st.set_page_config(
 apply_theme()
 init_session_state()
 render_sidebar(active_page="Groups")
+top_navbar(active_page="Groups")
 
 page_header(
     title="3. Candidate Duplicate Groups",

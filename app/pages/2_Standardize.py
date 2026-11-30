@@ -14,6 +14,7 @@ from app.ui.components import (
     kpi_card,
     page_header,
     render_sidebar,
+    top_navbar,
 )
 from app.ui.session import init_session_state
 from app.ui.theme import apply_theme
@@ -28,6 +29,7 @@ st.set_page_config(
 apply_theme()
 init_session_state()
 render_sidebar(active_page="Standardize")
+top_navbar(active_page="Standardize")
 
 page_header(
     title="2. Attribute Standardization Engine",

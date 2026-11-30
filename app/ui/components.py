@@ -599,11 +599,11 @@ def skeleton(height: int = 120):
 def stage_timeline(active_step: int = 1):
     """Render a horizontal pipeline step indicator with direct clickable links."""
     steps = [
-        ("1", "Data Ingest", "Load & Profile", "Data"),
-        ("2", "Standardize", "Units & GTIN", "Standardize"),
-        ("3", "Groups", "Block & Score", "Groups"),
-        ("4", "Review", "Human Confirm", "Review"),
-        ("5", "Impact", "Consolidate", "Impact"),
+        ("1", "Data Ingest", "Load & Profile", "/Data"),
+        ("2", "Standardize", "Units & GTIN", "/Standardize"),
+        ("3", "Groups", "Block & Score", "/Groups"),
+        ("4", "Review", "Human Confirm", "/Review"),
+        ("5", "Impact", "Consolidate", "/Impact"),
     ]
 
     items_html = []
@@ -637,6 +637,58 @@ def stage_timeline(active_step: int = 1):
         f"</div></div>"
     )
     st.html(timeline_html)
+
+
+def top_navbar(active_page: str = "Home"):
+    """Render a persistent top navigation bar across all pages for 1-click stage navigation."""
+    nav_items = [
+        ("Home", "🏠 Home", "/"),
+        ("Data", "📊 1 Data", "/Data"),
+        ("Standardize", "⚙️ 2 Standardize", "/Standardize"),
+        ("Groups", "👥 3 Groups", "/Groups"),
+        ("Review", "⚖️ 4 Review", "/Review"),
+        ("Impact", "📈 5 Impact", "/Impact"),
+        ("Search", "🔍 6 Search", "/Search"),
+        ("Rules Lab", "🧪 7 Rules Lab", "/Rules_Lab"),
+        ("How It Works", "💡 8 Guide", "/How_It_Works"),
+    ]
+    links = []
+    for key, label, target in nav_items:
+        is_active = key.lower() == active_page.lower()
+        if is_active:
+            bg = "var(--brand)"
+            color = "#FFFFFF"
+            border = "var(--brand)"
+            fw = "600"
+            shadow = "0 1px 3px rgba(79, 70, 229, 0.3)"
+        else:
+            bg = "var(--surface)"
+            color = "var(--text)"
+            border = "var(--border)"
+            fw = "500"
+            shadow = "none"
+        links.append(
+            f'<a href="{target}" target="_self" style="text-decoration: none; margin-right: 4px;">'
+            f'<span style="display: inline-flex; align-items: center; background-color: {bg}; color: {color}; '
+            f'border: 1px solid {border}; font-size: 0.8125rem; font-weight: {fw}; padding: 4px 10px; '
+            f'border-radius: var(--radius-chip); box-shadow: {shadow}; cursor: pointer; transition: all 0.1s ease;">'
+            f'{label}</span></a>'
+        )
+    html_bar = (
+        f'<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; '
+        f'background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); '
+        f'padding: 8px 14px; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm);">'
+        f'<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">'
+        f'<span style="font-weight: 700; font-size: 0.875rem; color: var(--brand); letter-spacing: -0.01em;">CatalogIQ</span>'
+        f'<span style="color: var(--border);">|</span>'
+        f'<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">{"".join(links)}</div>'
+        f'</div>'
+        f'<div style="font-size: 0.6875rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">'
+        f'DEVL • 25 Rubric'
+        f'</div>'
+        f'</div>'
+    )
+    st.markdown(html_bar, unsafe_allow_html=True)
 
 
 # =====================================================================
@@ -733,14 +785,14 @@ def render_sidebar(active_page: str = "Home"):
 
         nav_items = [
             ("Home", "🏠 Home / Overview", "/"),
-            ("Data", "📊 1 Data Profile", "Data"),
-            ("Standardize", "⚙️ 2 Standardize", "Standardize"),
-            ("Groups", "👥 3 Duplicate Groups", "Groups"),
-            ("Review", "⚖️ 4 Review Workbench", "Review"),
-            ("Impact", "📈 5 Business Impact", "Impact"),
-            ("Search", "🔍 6 Hybrid Search", "Search"),
-            ("Rules Lab", "🧪 7 Rules Lab", "Rules_Lab"),
-            ("How It Works", "💡 8 How It Works", "How_It_Works"),
+            ("Data", "📊 1 Data Profile", "/Data"),
+            ("Standardize", "⚙️ 2 Standardize", "/Standardize"),
+            ("Groups", "👥 3 Duplicate Groups", "/Groups"),
+            ("Review", "⚖️ 4 Review Workbench", "/Review"),
+            ("Impact", "📈 5 Business Impact", "/Impact"),
+            ("Search", "🔍 6 Hybrid Search", "/Search"),
+            ("Rules Lab", "🧪 7 Rules Lab", "/Rules_Lab"),
+            ("How It Works", "💡 8 How It Works", "/How_It_Works"),
         ]
 
         for key, label, target_path in nav_items:
