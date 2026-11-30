@@ -71,10 +71,19 @@ html, body, [class*="css"] {
 div[data-testid="stMainBlockContainer"],
 .stMainBlockContainer {
     max-width: 1320px !important;
-    padding-top: 1.1rem !important;
+    padding-top: 0.75rem !important;
     padding-bottom: 3rem !important;
-    padding-left: 2rem !important;
-    padding-right: 2rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+}
+
+/* Remove vertical flex gap caused by invisible <style> injection containers */
+div[data-testid="stElementContainer"]:has(> div > div > style),
+div[data-testid="stElementContainer"]:has(style) {
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 0 !important;
 }
 
 /* 4. Streamlit Chrome Clean-up: Zero-height header, remove Deploy/Menu, KEEP sidebar expand toggle */
@@ -212,46 +221,57 @@ section[data-testid="stSidebar"] {
 }
 
 div[data-testid="stSidebarHeader"] {
-    height: 2.25rem !important;
+    position: absolute !important;
+    top: 10px !important;
+    right: 10px !important;
+    height: auto !important;
     min-height: 0 !important;
-    padding: 0.45rem 0.75rem 0 0.75rem !important;
-    margin-bottom: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 20 !important;
+    background: transparent !important;
 }
 
 div[data-testid="stSidebarUserContent"] {
-    padding-top: 0.25rem !important;
-    padding-left: 1.05rem !important;
-    padding-right: 1.05rem !important;
+    padding-top: 0.75rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
 }
 
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 0.25rem !important;
-    padding-left: 1.05rem !important;
-    padding-right: 1.05rem !important;
+    padding-top: 0.75rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
 }
 
 /* Interactive Navigation & Card Hover Polish */
-.ciq-nav-item {
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+a.ciq-nav-item,
+a.ciq-nav-item:visited {
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
 }
-.ciq-nav-item:hover {
+a.ciq-nav-item:hover {
     background-color: #F1F5F9 !important;
     color: var(--text) !important;
+    text-decoration: none !important;
 }
-.ciq-nav-item-active:hover {
+a.ciq-nav-item-active:hover {
     background-color: var(--brand-weak) !important;
     color: var(--brand) !important;
 }
 
-.ciq-top-pill {
+a.ciq-top-pill,
+a.ciq-top-pill:visited {
+    text-decoration: none !important;
     transition: all 0.15s ease !important;
 }
-.ciq-top-pill:hover {
+a.ciq-top-pill:hover {
     background-color: #F8FAFC !important;
     border-color: var(--border-hover) !important;
     color: var(--text) !important;
+    text-decoration: none !important;
 }
-.ciq-top-pill-active:hover {
+a.ciq-top-pill-active:hover {
     background-color: var(--brand-hover) !important;
     border-color: var(--brand-hover) !important;
     color: #FFFFFF !important;

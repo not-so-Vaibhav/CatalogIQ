@@ -788,11 +788,10 @@ def top_navbar(active_page: str = "Home"):
             ic = svg_icon(icon_name, size=13, color="var(--muted)", stroke_width=1.9)
 
         links.append(
-            f'<a href="{target}" target="_self" style="text-decoration: none;">'
-            f'<span class="{cls}" style="display: inline-flex; align-items: center; gap: 5px; background-color: {bg}; color: {color}; '
+            f'<a class="{cls}" href="{target}" target="_self" style="display: inline-flex; align-items: center; gap: 5px; background-color: {bg}; color: {color}; '
             f'border: 1px solid {border}; font-size: 0.765rem; font-weight: {fw}; padding: 4px 8px; '
-            f'border-radius: 7px; box-shadow: {shadow}; cursor: pointer; white-space: nowrap;">'
-            f"{ic}<span>{label}</span></span></a>"
+            f'border-radius: 7px; box-shadow: {shadow}; cursor: pointer; white-space: nowrap; text-decoration: none;">'
+            f"{ic}<span>{label}</span></a>"
         )
 
     df_raw = st.session_state.get("df_raw")
@@ -800,7 +799,7 @@ def top_navbar(active_page: str = "Home"):
     status_text = f"{n_rows:,} rows" if n_rows > 0 else "Ready"
 
     html_bar = (
-        f'<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; '
+        f'<nav style="display: flex; align-items: center; justify-content: space-between; gap: 8px; '
         f"background-color: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border: 1px solid var(--border); "
         f'border-radius: var(--radius-card); padding: 7px 12px; margin-bottom: 1.15rem; box-shadow: var(--shadow-sm); overflow-x: auto;">'
         f'<div style="display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;">'
@@ -810,7 +809,7 @@ def top_navbar(active_page: str = "Home"):
         f'<span style="width: 6px; height: 6px; border-radius: 50%; background-color: var(--ok); display: inline-block;"></span>'
         f"<span>{html.escape(status_text)}</span>"
         f"</div>"
-        f"</div>"
+        f"</nav>"
     )
     st.markdown(html_bar, unsafe_allow_html=True)
 
@@ -885,10 +884,10 @@ def before_after_table(
 def render_sidebar(active_page: str = "Home"):
     """Render custom Linear/Stripe style sidebar with geometric brand logo, SVG stepper, and live progress."""
     with st.sidebar:
-        # Wordmark
+        # Wordmark (right-padded so floating sidebar collapse button sits cleanly beside it)
         st.markdown(
             f"""
-            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border);">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 34px 1rem 0; margin-bottom: 0.9rem; border-bottom: 1px solid var(--border);">
                 <div style="display: flex; align-items: center; gap: 9px;">
                     {brand_logo_svg(28)}
                     <span style="font-size: 1.0625rem; font-weight: 700; color: var(--text); letter-spacing: -0.025em;">CatalogIQ</span>
@@ -901,7 +900,7 @@ def render_sidebar(active_page: str = "Home"):
 
         # Stepper Navigation
         st.markdown(
-            '<div style="font-size: 0.675rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; padding-left: 6px;">Workspace</div>',
+            '<div style="font-size: 0.675rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; padding-left: 6px;">Workspace</div>',
             unsafe_allow_html=True,
         )
 
@@ -929,13 +928,12 @@ def render_sidebar(active_page: str = "Home"):
             ic = svg_icon(icon_name, size=15, color=icon_color, stroke_width=1.9)
 
             nav_html_parts.append(
-                f'<a href="{target_path}" target="_self" style="text-decoration: none; display: block;">'
-                f'<div class="{cls}" style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.825rem; padding: 7px 11px; border-radius: 7px; border-left: {border_left}; margin-bottom: 2px; display: flex; align-items: center; gap: 9px;">'
+                f'<a class="{cls}" href="{target_path}" target="_self" style="background-color: {bg}; color: {color}; font-weight: {fw}; font-size: 0.825rem; padding: 7px 11px; border-radius: 7px; border-left: {border_left}; margin-bottom: 2px; display: flex; align-items: center; gap: 9px; text-decoration: none;">'
                 f"{ic}<span>{label}</span>"
-                f"</div></a>"
+                f"</a>"
             )
 
-        st.markdown("".join(nav_html_parts), unsafe_allow_html=True)
+        st.markdown(f'<nav style="display: flex; flex-direction: column;">{"".join(nav_html_parts)}</nav>', unsafe_allow_html=True)
 
         st.markdown(
             "<hr style='border: none; border-top: 1px solid var(--border); margin: 1.15rem 0 1rem 0;'>",
