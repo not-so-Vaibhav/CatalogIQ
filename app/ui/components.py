@@ -861,10 +861,13 @@ def before_after_table(
                 else 'style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--text);"'
             )
 
+            raw_disp = raw_v.strip() or "—"
+            std_disp = std_v.strip() or "—"
+
             cols_html.append(
-                f'<td style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted);">{html.escape(raw_v[:40])}</td>'
+                f'<td style="padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 0.8125rem; color: var(--muted); line-height: 1.45; white-space: normal; word-break: break-word;">{html.escape(raw_disp)}</td>'
             )
-            cols_html.append(f"<td {tint}>{html.escape(std_v[:40])}</td>")
+            cols_html.append(f"<td {tint}>{html.escape(std_disp)}</td>")
 
         table_rows.append(f'<tr class="ciq-table-row">{"".join(cols_html)}</tr>')
 

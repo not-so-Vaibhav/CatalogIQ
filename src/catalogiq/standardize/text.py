@@ -115,14 +115,25 @@ class ExtractedTokens:
     variant_tokens: List[str] = field(default_factory=list)  # color, size, storage
 
 
+_BRACKETED_PROMO_PATTERN = re.compile(
+    r"(?i)[\[\(\{]\s*(?:100%\s*)?(?:original|genuine|authentic|fast\s+delivery|express\s+delivery|"
+    r"free\s+delivery|free\s+shipping|limited\s+edition|best\s+deal|best\s+seller|bestseller|"
+    r"special\s+offer|new\s+arrival|top\s+rated|super\s+saver)\s*[\]\)\}]"
+)
+
+_DUPLICATE_QTY_UNIT_PATTERN = re.compile(
+    r"\b(\d+(?:\.\d+)?)\s*(g|gm|gms|kg|ml|l|ltr|pcs|pc|pack)\s+\1\s*\2\b"
+)
+
+
 def clean_text(text: Optional[str]) -> str:
     """Standardize raw title text.
 
     1. Unicode NFKD -> ASCII fold
     2. Lowercase
-    3. Remove marketing fluff / buzzwords
-    4. Strip non-alphanumeric punctuation (except hyphens in alphanumeric codes)
-    5. Collapse redundant whitespace
+    3. Remove bracketed promotional tags (e.g. [Original], [Fast Delivery]) and marketing fluff
+    4. Fold possessive apostrophes (e.g. Kellogg's -> kelloggs) and strip punctuation
+    5. Collapse adjacent duplicated quantity+unit tokens (e.g. 1l 1 l -> 1 l) and whitespace
 
     Guaranteed idempotent: clean_text(clean_text(x)) == clean_text(x).
     """
@@ -137,10 +148,16 @@ def clean_text(text: Optional[str]) -> str:
     # 2. Lowercase
     cleaned = cleaned.lower()
 
-    # 3. Strip promotional fluff
+    # 3a. Strip bracketed promotional tags first (preserves bare "original" inside product names)
+    cleaned = _BRACKETED_PROMO_PATTERN.sub(" ", cleaned)
+
+    # 3b. Strip promotional fluff phrases from config/stopwords.yaml
     cleaned = FLUFF_REGEX.sub(" ", cleaned)
 
-    # 4. Remove brackets, quotes, exclamation, asterisks, commas
+    # 4a. Fold English possessive apostrophes so "kellogg's" -> "kelloggs" instead of "kellogg s"
+    cleaned = re.sub(r"(?<=[a-z])'(?=s\b)", "", cleaned)
+
+    # 4b. Remove brackets, quotes, exclamation, asterisks, commas
     cleaned = re.sub(r"[\[\]\(\)\{\}\"\'!?,:;~@#$%^&*+=<>|/\\_]", " ", cleaned)
 
     # Replace hyphens between letters with space (e.g. boat-rockerz -> boat rockerz)
@@ -151,8 +168,11 @@ def clean_text(text: Optional[str]) -> str:
     cleaned = re.sub(r"(?<![a-z0-9])-(?![a-z0-9])", " ", cleaned)
     cleaned = re.sub(r"\s+-\s+", " ", cleaned)
 
-    # 5. Collapse multiple spaces
+    # 5a. Collapse multiple spaces
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
+
+    # 5b. Collapse immediately duplicated quantity+unit mentions (e.g. "1l 1 l" -> "1 l")
+    cleaned = _DUPLICATE_QTY_UNIT_PATTERN.sub(r"\1 \2", cleaned)
 
     return cleaned
 

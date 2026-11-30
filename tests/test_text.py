@@ -59,3 +59,19 @@ def test_token_extraction():
     tokens_boat = extract_tokens("boAt Rockerz 450 Pro Bold Black")
     assert "pro" in tokens_boat.variant_tokens
     assert "black" in tokens_boat.variant_tokens
+
+
+def test_preserves_product_original_and_strips_bracketed_promos():
+    """Verify bare 'Original' stays in product variants while [Original] / [Fast Delivery] are stripped."""
+    assert clean_text("Kellogg's Corn Flakes Original - 475 GM") == "kelloggs corn flakes original 475 gm"
+    assert clean_text("Parle G Original Gluco Biscuits - 800 GM [Genuine]") == "parle g original gluco biscuits 800 gm"
+    assert clean_text("[Original] Samsung Galaxy M14 5G Silver") == "samsung galaxy m14 5g silver"
+    assert clean_text("[Fast Delivery] Soft Drink Bottle Pepsi 750ml") == "soft drink bottle pepsi 750ml"
+    assert clean_text("CELLO Puro Steel-X Water Bottle 1L 1 L") == "cello puro steel x water bottle 1 l"
+    # Verify idempotency across all new edge cases
+    for s in [
+        "Kellogg's Corn Flakes Original - 475 GM",
+        "[Fast Delivery] Soft Drink Bottle Pepsi 750ml",
+        "CELLO Puro Steel-X Water Bottle 1L 1 L",
+    ]:
+        assert clean_text(clean_text(s)) == clean_text(s)
