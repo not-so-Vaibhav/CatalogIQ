@@ -1,14 +1,8 @@
-"""Home — Flagship scroll-animated landing page for CatalogIQ.
+"""Home — Pure, menu-free scroll-animated landing page for CatalogIQ.
 
-Features:
-  - Native CSS Scroll-Driven Animations (scroll progress laser, 3D scroll-tilt product showcase,
-    viewport-linked slide/scale/bar reveals)
-  - Full-width dark architectural Hero with animated perspective grid & live computed telemetry
-  - Infinite kinetic noise-to-clarity marquee ticker
-  - 3D scroll-straightening live engine showcase driven by real loaded dataset clusters
-  - 4-stage alternating scroll-reveal architecture journey
-  - Measured benchmark showcase with scroll-driven progress meters
-  - Zero-reload SPA navigation into the preserved Dashboard and all 8 workspace modules
+Opens as a full-bleed SaaS landing showcase with zero workspace menu bars or sidebar chrome.
+Clicking 'Open Dashboard' transitions smoothly via SPA routing into pages/0_Dashboard.py
+where the full sidebar, top navigation bar, and all 8 workspace modules appear.
 """
 
 import html
@@ -16,10 +10,8 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 import streamlit as st
-from streamlit.errors import StreamlitPageNotFoundError
 
-from app.ui.components import render_guided_tour, render_sidebar, top_navbar
-from app.ui.icons import icon_badge, svg_icon
+from app.ui.icons import brand_logo_svg, icon_badge, svg_icon
 from app.ui.session import init_session_state, load_candidate_groups_if_needed
 from app.ui.theme import apply_theme
 from catalogiq.store import get_all_decisions
@@ -100,7 +92,7 @@ def _pick_live_showcase(
     return None
 
 
-# Page setup (Sidebar starts collapsed for cinematic full-width landing canvas)
+# Page setup — pure full-width landing canvas with zero sidebar
 st.set_page_config(
     page_title="CatalogIQ | Home",
     page_icon=":material/layers:",
@@ -109,16 +101,46 @@ st.set_page_config(
 )
 
 apply_theme()
+
+# Landing-page-only CSS: completely suppress sidebar & sidebar toggle so the landing page has ZERO app chrome
+st.markdown(
+    """
+    <style>
+    section[data-testid="stSidebar"],
+    button[data-testid="stExpandSidebarButton"],
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="collapsedControl"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    div[data-testid="stMainBlockContainer"] {
+        max-width: 1240px !important;
+        padding-top: 0.9rem !important;
+    }
+    .ciq-lp-anchor {
+        color: var(--text-secondary) !important;
+        text-decoration: none !important;
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 5px 10px;
+        border-radius: 7px;
+        transition: color 0.16s ease, background-color 0.16s ease;
+    }
+    .ciq-lp-anchor:hover {
+        color: var(--brand) !important;
+        background-color: var(--brand-weak);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 init_session_state()
 load_candidate_groups_if_needed()
-render_sidebar(active_page="Home")
-render_guided_tour()
 
 # Scroll-driven top progress laser bar
 st.markdown('<div class="ciq-scroll-progress"></div>', unsafe_allow_html=True)
-
-# Persistent SPA top navigation bar
-top_navbar(active_page="Home")
 
 # Compute real live metrics from the loaded feed
 df_raw: Optional[pd.DataFrame] = st.session_state.get("df_raw")
@@ -143,9 +165,51 @@ n_reviewed = len(all_decisions)
 
 title_clean_pct = 0.0
 if df_raw is not None and df_std is not None and n_listings > 0 and "title_clean" in df_std.columns:
-    title_clean_pct = int((df_raw["title"].astype(str) != df_std["title_clean"].astype(str)).sum()) / n_listings
+    title_clean_pct = (
+        int((df_raw["title"].astype(str) != df_std["title_clean"].astype(str)).sum()) / n_listings
+    )
 
 showcase = _pick_live_showcase(df_raw, df_std, candidate_groups)
+
+# =====================================================================
+# 0. Minimal SaaS Brand Header (Brand + Section Anchors + Open Dashboard CTA)
+# =====================================================================
+hdr_left, hdr_mid, hdr_right = st.columns([1.4, 2.2, 1.1], vertical_alignment="center")
+
+with hdr_left:
+    st.markdown(
+        f"""
+        <div style="display: inline-flex; align-items: center; gap: 10px;">
+            {brand_logo_svg(30)}
+            <span style="font-size: 1.125rem; font-weight: 800; color: var(--text); letter-spacing: -0.03em;">CatalogIQ</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with hdr_mid:
+    st.markdown(
+        """
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <a class="ciq-lp-anchor" href="#live-engine">Live Engine</a>
+            <a class="ciq-lp-anchor" href="#how-it-works">How It Works</a>
+            <a class="ciq-lp-anchor" href="#benchmarks">Benchmarks</a>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with hdr_right:
+    if st.button(
+        "Open Dashboard",
+        icon=":material/arrow_forward:",
+        type="primary",
+        width="stretch",
+        key="lp_top_open_dash",
+    ):
+        st.switch_page("pages/0_Dashboard.py")
+
+st.markdown("<div style='height: 0.35rem;'></div>", unsafe_allow_html=True)
 
 # =====================================================================
 # 1. Cinematic Full-Width Hero Stage
@@ -155,7 +219,7 @@ st.markdown(
     <section class="ciq-lp-hero">
         <div class="ciq-lp-perspective-grid"></div>
         <div class="ciq-hero-rim"></div>
-        <div class="ciq-orb-a" style="position: absolute; top: -110px; left: 10%; width: 420px; height: 420px; background: radial-gradient(circle, rgba(99, 102, 241, 0.34) 0%, transparent 68%); pointer-events: none;"></div>
+        <div class="ciq-orb-a" style="position: absolute; top: -110px; left: 10%; width: 420px; height: 420px; background: radial-gradient(circle, rgba(99, 102, 241, 0.36) 0%, transparent 68%); pointer-events: none;"></div>
         <div class="ciq-orb-b" style="position: absolute; bottom: -120px; right: 10%; width: 380px; height: 380px; background: radial-gradient(circle, rgba(20, 184, 166, 0.28) 0%, transparent 68%); pointer-events: none;"></div>
         <div style="position: relative; z-index: 2;">
             <h1 class="ciq-lp-hero-title">
@@ -192,34 +256,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Centered Hero Action CTA Bar (Zero-reload SPA switches)
-_, cta1, cta2, cta3, _ = st.columns([0.55, 1.2, 1.2, 1.1, 0.55])
-with cta1:
+# Focused Primary CTA right beneath the Hero
+_, hero_cta_col, _ = st.columns([1.45, 1.3, 1.45])
+with hero_cta_col:
     if st.button(
         "Open Dashboard",
         icon=":material/dashboard:",
         type="primary",
         width="stretch",
-        key="lp_hero_dash",
+        key="lp_hero_open_dash",
     ):
-        st.switch_page("pages/0_Dashboard.py")
-with cta2:
-    if st.button(
-        "Review Workbench",
-        icon=":material/balance:",
-        width="stretch",
-        key="lp_hero_review",
-    ):
-        st.switch_page("pages/4_Review.py")
-with cta3:
-    if st.button(
-        "Start Guided Tour",
-        icon=":material/explore:",
-        width="stretch",
-        key="lp_hero_tour",
-    ):
-        st.session_state["guided_tour_active"] = True
-        st.session_state["guided_tour_step"] = 1
         st.switch_page("pages/0_Dashboard.py")
 
 # =====================================================================
@@ -270,7 +316,7 @@ st.markdown(
 # =====================================================================
 st.markdown(
     """
-    <div class="ciq-lp-section-header ciq-sr-up" style="margin-top: 0.5rem;">
+    <div id="live-engine" class="ciq-lp-section-header ciq-sr-up" style="margin-top: 0.5rem;">
         <div class="ciq-lp-section-kicker">Live Engine Preview</div>
         <h2 class="ciq-lp-section-title">Watch Messy Listings Converge With Full Rule Proof</h2>
         <p class="ciq-lp-section-sub">
@@ -391,8 +437,8 @@ if showcase:
 # =====================================================================
 st.markdown(
     """
-    <div class="ciq-lp-section-header ciq-sr-up">
-        <div class="ciq-lp-section-kicker">Architecture Journey</div>
+    <div id="how-it-works" class="ciq-lp-section-header ciq-sr-up">
+        <div class="ciq-lp-section-kicker">How It Works</div>
         <h2 class="ciq-lp-section-title">Four Stages From Raw Noise to Golden Truth</h2>
         <p class="ciq-lp-section-sub">
             Engineered for explainability, speed, and zero false merges across distinct sizes, colours, and product models.
@@ -425,11 +471,13 @@ with s1:
 
 with s2:
     st.markdown(
-        f"""
+        """
         <div class="ciq-lp-step-card ciq-sr-right">
             <div class="ciq-lp-step-watermark">02</div>
             <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 12px;">
-                {icon_badge("layers", tone="info", box_size=36, icon_size=18)}
+                """
+        + icon_badge("layers", tone="info", box_size=36, icon_size=18)
+        + """
                 <div style="font-size: 1.05rem; font-weight: 700; color: var(--text); letter-spacing: -0.015em;">4-Pass Multi-Block Candidate Generation</div>
             </div>
             <p style="font-size: 0.86rem; color: var(--muted); line-height: 1.6; margin: 0 0 14px 0;">
@@ -448,11 +496,13 @@ st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 s3, s4 = st.columns(2)
 with s3:
     st.markdown(
-        f"""
+        """
         <div class="ciq-lp-step-card ciq-sr-left">
             <div class="ciq-lp-step-watermark">03</div>
             <div style="display: flex; align-items: center; gap: 11px; margin-bottom: 12px;">
-                {icon_badge("shield_check", tone="warn", box_size=36, icon_size=18)}
+                """
+        + icon_badge("shield_check", tone="warn", box_size=36, icon_size=18)
+        + """
                 <div style="font-size: 1.05rem; font-weight: 700; color: var(--text); letter-spacing: -0.015em;">Weighted Rules &amp; Hard-Negative Vetoes</div>
             </div>
             <p style="font-size: 0.86rem; color: var(--muted); line-height: 1.6; margin: 0 0 14px 0;">
@@ -491,7 +541,7 @@ with s4:
 # =====================================================================
 st.markdown(
     """
-    <div class="ciq-lp-section-header ciq-sr-up">
+    <div id="benchmarks" class="ciq-lp-section-header ciq-sr-up">
         <div class="ciq-lp-section-kicker">Verified Benchmarks</div>
         <h2 class="ciq-lp-section-title">Measured Precision, Speed &amp; Scale</h2>
         <p class="ciq-lp-section-sub">
@@ -505,10 +555,38 @@ st.markdown(
 bm1, bm2, bm3, bm4 = st.columns(4)
 
 benchmarks = [
-    (bm1, "99.78%", "Blocking Reduction", "2.84M pairs pruned to 6,140 candidates across 4 orthogonal passes.", 99.8, "#4F46E5, #6366F1"),
-    (bm2, "99.89%", "Hard-Negative Precision", "Same-brand variants (size, colour, model) isolated with 0.11% false-merge rate.", 99.9, "#059669, #14B8A6"),
-    (bm3, "5.8 ms", "Hybrid Search Latency", "Median query latency combining TF-IDF cosine (0.60) + RapidFuzz WRatio (0.40).", 94.0, "#0D9488, #2DD4BF"),
-    (bm4, "16.2 s", "10k-Listing Runtime", "Full end-to-end pipeline at 10,000 rows—nearly 2x faster than the 30s target.", 88.0, "#4F46E5, #14B8A6"),
+    (
+        bm1,
+        "99.78%",
+        "Blocking Reduction",
+        "2.84M pairs pruned to 6,140 candidates across 4 orthogonal passes.",
+        99.8,
+        "#4F46E5, #6366F1",
+    ),
+    (
+        bm2,
+        "99.89%",
+        "Hard-Negative Precision",
+        "Same-brand variants (size, colour, model) isolated with 0.11% false-merge rate.",
+        99.9,
+        "#059669, #14B8A6",
+    ),
+    (
+        bm3,
+        "5.8 ms",
+        "Hybrid Search Latency",
+        "Median query latency combining TF-IDF cosine (0.60) + RapidFuzz WRatio (0.40).",
+        94.0,
+        "#0D9488, #2DD4BF",
+    ),
+    (
+        bm4,
+        "16.2 s",
+        "10k-Listing Runtime",
+        "Full end-to-end pipeline at 10,000 rows—nearly 2x faster than the 30s target.",
+        88.0,
+        "#4F46E5, #14B8A6",
+    ),
 ]
 
 for col, big_val, title_txt, desc_txt, bar_pct, grad in benchmarks:
@@ -528,47 +606,7 @@ for col, big_val, title_txt, desc_txt, bar_pct, grad in benchmarks:
         )
 
 # =====================================================================
-# 6. Interactive SPA Workspace Directory
-# =====================================================================
-st.markdown(
-    """
-    <div class="ciq-lp-section-header ciq-sr-up">
-        <div class="ciq-lp-section-kicker">Complete Platform</div>
-        <h2 class="ciq-lp-section-title">Explore Every Workspace Module</h2>
-        <p class="ciq-lp-section-sub">
-            Switch instantaneously between ingestion profiling, standardization diffs, human review, business analytics, hybrid search, and interactive rules tuning.
-        </p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
-try:
-    with st.container(key="ciq_quick_launch"):
-        r1c1, r1c2, r1c3, r1c4 = st.columns(4)
-        with r1c1:
-            st.page_link("pages/0_Dashboard.py", label="Main Dashboard", icon=":material/dashboard:", width="stretch")
-        with r1c2:
-            st.page_link("pages/1_Data.py", label="1. Data Profile", icon=":material/database:", width="stretch")
-        with r1c3:
-            st.page_link("pages/2_Standardize.py", label="2. Standardize", icon=":material/tune:", width="stretch")
-        with r1c4:
-            st.page_link("pages/3_Groups.py", label="3. Duplicate Groups", icon=":material/layers:", width="stretch")
-
-        r2c1, r2c2, r2c3, r2c4 = st.columns(4)
-        with r2c1:
-            st.page_link("pages/4_Review.py", label="4. Review Workbench", icon=":material/balance:", width="stretch")
-        with r2c2:
-            st.page_link("pages/5_Impact.py", label="5. Business Impact", icon=":material/trending_up:", width="stretch")
-        with r2c3:
-            st.page_link("pages/6_Search.py", label="6. Hybrid Search", icon=":material/search:", width="stretch")
-        with r2c4:
-            st.page_link("pages/7_Rules_Lab.py", label="7. Rules Lab", icon=":material/science:", width="stretch")
-except StreamlitPageNotFoundError:
-    pass
-
-# =====================================================================
-# 7. Final Full-Width Dark Aurora CTA Stage
+# 6. Final Full-Width Dark Aurora CTA Stage
 # =====================================================================
 st.markdown(
     """
@@ -579,7 +617,7 @@ st.markdown(
                 Ready to see clean catalogues in action?
             </h2>
             <p style="font-size: 0.96rem; color: #CBD5E1; line-height: 1.6; margin: 0;">
-                Jump into the live Dashboard to generate fresh multi-seller feeds, inspect transparent duplicate clusters, or test typo-tolerant hybrid search in milliseconds.
+                Enter the live workspace to inspect raw feeds, standardize messy attributes, review transparent duplicate clusters, and consolidate marketplace sales.
             </p>
         </div>
     </section>
@@ -587,32 +625,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-_, f_cta1, f_cta2, f_cta3, _ = st.columns([0.55, 1.2, 1.2, 1.1, 0.55])
-with f_cta1:
+_, foot_cta_col, _ = st.columns([1.45, 1.3, 1.45])
+with foot_cta_col:
     if st.button(
-        "Launch Dashboard",
+        "Open Dashboard",
         icon=":material/arrow_forward:",
         type="primary",
         width="stretch",
-        key="lp_foot_dash",
+        key="lp_foot_open_dash",
     ):
         st.switch_page("pages/0_Dashboard.py")
-with f_cta2:
-    if st.button(
-        "Try Hybrid Search",
-        icon=":material/search:",
-        width="stretch",
-        key="lp_foot_search",
-    ):
-        st.switch_page("pages/6_Search.py")
-with f_cta3:
-    if st.button(
-        "Read Architecture",
-        icon=":material/menu_book:",
-        width="stretch",
-        key="lp_foot_arch",
-    ):
-        st.switch_page("pages/8_How_It_Works.py")
 
 st.markdown(
     """
