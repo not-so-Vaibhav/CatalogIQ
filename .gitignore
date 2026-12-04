@@ -27,10 +27,14 @@ build/
 .AppleDouble
 .LSOverride
 
-# SQLite temp files
+# SQLite databases & temp files
+*.db
 *.db-wal
 *.db-shm
 *.db-journal
+
+# Precomputed binary caches
+*.pkl
 
 # Streamlit run cache / secrets
 .streamlit/secrets.toml
